@@ -390,13 +390,14 @@ func _start_idle_effects(sprite: Sprite2D, side: String, expression: String) -> 
 	var intensity_multiplier := 1.0
 	var shake_enabled := false
 	
-	match expression:
-		"worried", "nervous", "scared", "cry", "angry", "surprised", "chief_crazy_pointing", "chief_shouting", "chief_shouting_messenger", "excited", "asking_money":
+	var base_expr := expression.trim_prefix("casual_").trim_prefix("officer_")
+	match base_expr:
+		"worried", "nervous", "scared", "fear", "cry", "angry", "surprised", "shocked", "chief_crazy_pointing", "chief_shouting", "chief_shouting_messenger", "excited", "asking_money":
 			intensity_multiplier = 1.5
 			shake_enabled = true
-		"tired_at_factory", "sad", "serious":
+		"tired", "panting", "tired_at_factory", "tired_factory", "sad", "sad_factory", "serious", "serious_factory":
 			intensity_multiplier = 0.8
-		"happy", "tired_but_happy_factory", "chief_smile", "chief_pointing_smile":
+		"happy", "smile", "smiling", "tired_but_happy_factory", "chief_smile", "chief_pointing_smile":
 			intensity_multiplier = 1.2
 		_:
 			intensity_multiplier = 1.0
@@ -516,14 +517,15 @@ func _play_dialogue_change_effect(sprite: Sprite2D, side: String, expression: St
 	var effect_type := "gentle"  # По умолчанию мягкий эффект
 	var effect_intensity := 1.0
 	
-	match expression:
-		"worried", "nervous", "scared", "cry", "nervous_factory", "chief_crazy_pointing", "chief_shouting", "chief_shouting_messenger", "asking_money":
+	var base_expr := expression.trim_prefix("casual_").trim_prefix("officer_")
+	match base_expr:
+		"worried", "nervous", "scared", "fear", "cry", "nervous_factory", "surprised_factory", "chief_crazy_pointing", "chief_shouting", "chief_shouting_messenger", "asking_money":
 			effect_type = "shake"
 			effect_intensity = 1.2
-		"angry", "serious", "surprised", "determined_factory", "excited":
+		"angry", "angry_factory", "serious", "serious_factory", "surprised", "shocked", "determined", "determined_factory", "determined_fabric", "excited":
 			effect_type = "pop"
 			effect_intensity = 1.1
-		"happy", "tired_but_happy_factory", "chief_smile", "chief_pointing_smile":
+		"happy", "smile", "smiling", "tired_but_happy_factory", "chief_smile", "chief_pointing_smile":
 			effect_type = "bounce"
 			effect_intensity = 1.0
 		_:

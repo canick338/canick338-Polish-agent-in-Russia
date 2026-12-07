@@ -571,6 +571,9 @@ func _open_missions() -> void:
 	if int(Variables.get_variable("factory_visit_count", 0)) >= 1:
 		_add_mission_card(vbox, "🏭 Завод Обломова: смены тяжелые, Бронислав скрывает реальных заказчиков.", Color(0.3, 0.6, 0.9), false)
 		has_intel = true
+	if int(Variables.get_variable("has_soviet_keychain", 0)) == 1:
+		_add_mission_card(vbox, "🔑 УЛИКА: В промзоне найден тяжёлый стальной брелок «Пропуск О-13» (светится в темноте).", Color(0.85, 0.7, 0.2), false)
+		has_intel = true
 	if int(Variables.get_variable("oblomov_secret_found", 0)) == 1:
 		_add_mission_card(vbox, "📄 ДОКУМЕНТ: Карл Обломов — куратор Варшавской линии, контактное лицо Обоянского отделения.", Color(0.9, 0.2, 0.2), false)
 		has_intel = true

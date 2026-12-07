@@ -1,6 +1,9 @@
 [
     {
-        "args": ["polish_shop", ""],
+        "args": [
+            "polish_shop",
+            ""
+        ],
         "name": "background",
         "type": "command"
     },
@@ -21,7 +24,9 @@
                                 "type": "dialogue"
                             },
                             {
-                                "args": ["res://Story/00_Warsaw/jewish_shop_menu.json"],
+                                "args": [
+                                    "res://Story/00_Warsaw/jewish_shop_menu.json"
+                                ],
                                 "name": "scene",
                                 "type": "command"
                             }
@@ -31,12 +36,18 @@
                                 "condition": "money>=60",
                                 "then": [
                                     {
-                                        "args": ["money", "-60"],
+                                        "args": [
+                                            "money",
+                                            "-60"
+                                        ],
                                         "name": "set",
                                         "type": "command"
                                     },
                                     {
-                                        "args": ["warsaw_ticket_bought", 1],
+                                        "args": [
+                                            "warsaw_ticket_bought",
+                                            1
+                                        ],
                                         "name": "set",
                                         "type": "command"
                                     },
@@ -49,12 +60,14 @@
                                     },
                                     {
                                         "character": "danila",
-                                        "expression": "serious",
+                                        "expression": "casual_serious",
                                         "text": "Наконец-то. Теперь я готов.",
                                         "type": "dialogue"
                                     },
                                     {
-                                        "args": ["res://Story/00_Warsaw/jewish_shop_menu.json"],
+                                        "args": [
+                                            "res://Story/00_Warsaw/jewish_shop_menu.json"
+                                        ],
                                         "name": "scene",
                                         "type": "command"
                                     }
@@ -70,7 +83,9 @@
                                 "type": "dialogue"
                             },
                             {
-                                "args": ["res://Story/00_Warsaw/jewish_shop_menu.json"],
+                                "args": [
+                                    "res://Story/00_Warsaw/jewish_shop_menu.json"
+                                ],
                                 "name": "scene",
                                 "type": "command"
                             }
@@ -86,12 +101,18 @@
                         "type": "if",
                         "then": [
                             {
-                                "args": ["money", "-25"],
+                                "args": [
+                                    "money",
+                                    "-25"
+                                ],
                                 "name": "set",
                                 "type": "command"
                             },
                             {
-                                "args": ["hunger", "+40"],
+                                "args": [
+                                    "hunger",
+                                    "+40"
+                                ],
                                 "name": "set",
                                 "type": "command"
                             },
@@ -108,7 +129,9 @@
                                 "type": "dialogue"
                             },
                             {
-                                "args": ["res://Story/00_Warsaw/jewish_shop_menu.json"],
+                                "args": [
+                                    "res://Story/00_Warsaw/jewish_shop_menu.json"
+                                ],
                                 "name": "scene",
                                 "type": "command"
                             }
@@ -122,7 +145,9 @@
                                 "type": "dialogue"
                             },
                             {
-                                "args": ["res://Story/00_Warsaw/jewish_shop_menu.json"],
+                                "args": [
+                                    "res://Story/00_Warsaw/jewish_shop_menu.json"
+                                ],
                                 "name": "scene",
                                 "type": "command"
                             }
@@ -138,12 +163,18 @@
                         "type": "if",
                         "then": [
                             {
-                                "args": ["money", "-20"],
+                                "args": [
+                                    "money",
+                                    "-20"
+                                ],
                                 "name": "set",
                                 "type": "command"
                             },
                             {
-                                "args": ["energy", "+50"],
+                                "args": [
+                                    "energy",
+                                    "+50"
+                                ],
                                 "name": "set",
                                 "type": "command"
                             },
@@ -160,7 +191,9 @@
                                 "type": "dialogue"
                             },
                             {
-                                "args": ["res://Story/00_Warsaw/jewish_shop_menu.json"],
+                                "args": [
+                                    "res://Story/00_Warsaw/jewish_shop_menu.json"
+                                ],
                                 "name": "scene",
                                 "type": "command"
                             }
@@ -174,7 +207,9 @@
                                 "type": "dialogue"
                             },
                             {
-                                "args": ["res://Story/00_Warsaw/jewish_shop_menu.json"],
+                                "args": [
+                                    "res://Story/00_Warsaw/jewish_shop_menu.json"
+                                ],
                                 "name": "scene",
                                 "type": "command"
                             }
@@ -187,7 +222,7 @@
                 "children": [
                     {
                         "character": "danila",
-                        "expression": "neutral",
+                        "expression": "casual_neutral",
                         "text": "До встречи, Шломо.",
                         "type": "dialogue"
                     },
@@ -199,12 +234,16 @@
                         "type": "dialogue"
                     },
                     {
-                        "args": ["fade_out"],
+                        "args": [
+                            "fade_out"
+                        ],
                         "name": "transition",
                         "type": "command"
                     },
                     {
-                        "args": ["WorldMap"],
+                        "args": [
+                            "WorldMap"
+                        ],
                         "name": "scene",
                         "type": "command"
                     }
@@ -214,4 +253,3 @@
         "type": "choice"
     }
 ]
-

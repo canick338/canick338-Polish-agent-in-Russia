@@ -20,13 +20,13 @@
                 "character": "danila",
                 "side": "left",
                 "animation": "enter",
-                "expression": "tired",
+                "expression": "casual_tired",
                 "text": "(Мысли) Мой живот издал звук, похожий на рёв умирающего кашалота. Запах пиццы сводит с ума. Разведка не дала мне ни гроша на командировку, так что придётся горбатиться за подножный корм.",
                 "type": "dialogue"
             },
             {
                 "character": "danila",
-                "expression": "serious",
+                "expression": "casual_serious",
                 "text": "(Мысли) Какая унизительная доля для агента с лицензией на убийство — просить работу в дешёвой итальянской забегаловке на окраине Варшавы. Но выбора нет.",
                 "type": "dialogue"
             },
@@ -37,7 +37,7 @@
             },
             {
                 "character": "danila",
-                "expression": "neutral",
+                "expression": "casual_neutral",
                 "text": "День добрый. Мне нужна работа. Прямо сейчас. Любая черноухая, лишь бы платили деньги или хотя бы едой.",
                 "type": "dialogue"
             },
@@ -69,7 +69,7 @@
                             {
                                 "character": "danila",
                                 "side": "left",
-                                "expression": "sad",
+                                "expression": "casual_sad",
                                 "text": "Шеф Марио, прошу вас. Я быстро учусь. Дайте мне шанс, я могу мыть посуду, таскать муку...",
                                 "type": "dialogue"
                             },
@@ -96,7 +96,7 @@
                             {
                                 "character": "danila",
                                 "side": "left",
-                                "expression": "angry",
+                                "expression": "casual_angry",
                                 "text": "Слушай сюда, макаронник. Твоя забегаловка пустует. Тебе нужны руки, а мне деньги. Не выёживайся и дай работу.",
                                 "type": "dialogue"
                             },
@@ -132,7 +132,7 @@
                             {
                                 "character": "danila",
                                 "side": "left",
-                                "expression": "determined_factory",
+                                "expression": "casual_determined",
                                 "text": "НИ СТАГУ НАЗАД! ЗА ПАРМЕЗАН И ДВОР СТРЕЛЯЮ В УПОР! КИЯЯЯЯЯЯ!",
                                 "type": "dialogue"
                             },
@@ -172,7 +172,7 @@
             },
             {
                 "character": "danila",
-                "expression": "serious",
+                "expression": "casual_serious",
                 "text": "Отлично. Что мне нужно делать? Резать колбасу? Стоять на кассе?",
                 "type": "dialogue"
             },
@@ -197,19 +197,19 @@
             },
             {
                 "character": "danila",
-                "expression": "surprised",
+                "expression": "casual_surprised",
                 "text": "(Мысли) 'Крыса'. Шпион. Перебежчик. Доносчик.",
                 "type": "dialogue"
             },
             {
                 "character": "danila",
-                "expression": "thinking",
+                "expression": "casual_thinking",
                 "text": "(Мысли) Так вот почему Марио так легко меня взял. Он связан с криминальным подпольем Варшавы! Возможно, он даже часть синдиката Обломова. И теперь он даёт мне заказное убийство информатора.",
                 "type": "dialogue"
             },
             {
                 "character": "danila",
-                "expression": "determined",
+                "expression": "casual_determined",
                 "text": "(Вслух) Считай, что проблема уже устранена, босс. Никто ничего не услышит.",
                 "type": "dialogue"
             },
@@ -242,7 +242,7 @@
                 "character": "danila",
                 "side": "left",
                 "animation": "enter",
-                "expression": "angry",
+                "expression": "casual_angry",
                 "text": "СТОЯТЬ, СУКА! НИ С МЕСТА, ИЛИ Я СЛОМАЮ ТЕБЕ ШЕЮ!",
                 "type": "dialogue"
             },
@@ -261,7 +261,7 @@
             },
             {
                 "character": "danila",
-                "expression": "serious",
+                "expression": "casual_serious",
                 "text": "Заткнись! НА КОГО ТЫ РАБОТАЕШЬ?! Кто тебя послал?! Русские? Фасовщики Карла Обломова?! Отвечай, 'крыса', пока я не начал отрезать тебе пальцы!",
                 "type": "dialogue"
             },
@@ -280,7 +280,7 @@
                             {
                                 "character": "danila",
                                 "side": "left",
-                                "expression": "thinking",
+                                "expression": "casual_thinking",
                                 "text": "(Мысли) Ля как поёт. Профессионал. Легенда простого бомжа продумана до мелочей. Но меня не проведёшь.",
                                 "type": "dialogue"
                             }
@@ -291,7 +291,7 @@
             },
             {
                 "character": "danila",
-                "expression": "angry",
+                "expression": "casual_angry",
                 "text": "Знаю я ваши 'лепёшки'! Ты сливаешь рецепты секретного соуса конкурентам! Признавайся, сколько тебе платят?!",
                 "type": "dialogue"
             },
@@ -310,7 +310,7 @@
             },
             {
                 "character": "danila",
-                "expression": "surprised",
+                "expression": "casual_surprised",
                 "text": "Шеф Марио! Я поймал вашу 'крысу'! Я прижал его к стене, ещё пара минут физического давления, и он сдаст весь свой синдикат!",
                 "type": "dialogue"
             },
@@ -335,19 +335,19 @@
             },
             {
                 "character": "danila",
-                "expression": "sad",
+                "expression": "casual_sad",
                 "text": "...Оу.",
                 "type": "dialogue"
             },
             {
                 "character": "danila",
-                "expression": "tired",
+                "expression": "casual_tired",
                 "text": "(Мысли) Кажется, курс контршпионажа в Академии немного повредил мою способность адекватно воспринимать реальность. Я чуть не задушил невинного бездомного.",
                 "type": "dialogue"
             },
             {
                 "character": "danila",
-                "expression": "neutral",
+                "expression": "casual_neutral",
                 "text": "(Отпуская бомжа) Извините, уважаемый. Обознался. Подумал, вы из мафии.",
                 "type": "dialogue"
             },
@@ -393,7 +393,7 @@
                             {
                                 "character": "danila",
                                 "side": "left",
-                                "expression": "tired",
+                                "expression": "casual_tired",
                                 "text": "Пожалуй, на сегодня с меня хватит экшена. Мука, вода, соль, дрожжи... Немного оливкового масла.",
                                 "type": "dialogue"
                             },
@@ -440,7 +440,7 @@
                             {
                                 "character": "danila",
                                 "side": "left",
-                                "expression": "determined_factory",
+                                "expression": "casual_determined",
                                 "text": "ТЕСТО ДОЛЖНО ЗНАТЬ СВОЁ МЕСТО! ОНО ДОЛЖНО ПОДЧИНЯТЬСЯ МОЕЙ ВОЛЕ! ОРА-ОРА-ОРА-ОРА-ОРА-ОРА-ОРА!!!",
                                 "type": "dialogue"
                             },
@@ -456,7 +456,7 @@
                             },
                             {
                                 "character": "danila",
-                                "expression": "panting",
+                                "expression": "casual_tired",
                                 "text": "И... ФИНАЛЬНЫЙ АППЕРКОТ ТЕСТУ! СМАШ!",
                                 "type": "dialogue"
                             },
@@ -512,7 +512,7 @@
                             {
                                 "character": "danila",
                                 "side": "left",
-                                "expression": "thinking",
+                                "expression": "casual_thinking",
                                 "text": "А зачем напрягаться и пачкать руки? Через дорогу есть отличный дискаунтер 'Бедронка'. Там скидка на замороженные полуфабрикаты.",
                                 "type": "dialogue"
                             },
@@ -542,7 +542,7 @@
                             },
                             {
                                 "character": "danila",
-                                "expression": "fear",
+                                "expression": "casual_worried",
                                 "text": "Ладно, ладно, ухожу! Псих...",
                                 "type": "dialogue"
                             },
@@ -561,13 +561,13 @@
             },
             {
                 "character": "danila",
-                "expression": "tired",
+                "expression": "casual_tired",
                 "text": "(Мысли) Фух... Ну и адский выдался денёк в этой пиццерии. Но хотя бы перекусил браком и заработал пару грошей.",
                 "type": "dialogue"
             },
             {
                 "character": "danila",
-                "expression": "serious",
+                "expression": "casual_serious",
                 "text": "(Мысли) Если мне снова понадобятся быстрые деньги, чтобы добить сумму в 60 злотых для Шломо, я всегда могу вернуться к Марио и снова побить тесто.",
                 "type": "dialogue"
             },
@@ -641,7 +641,7 @@
             {
                 "character": "danila",
                 "side": "left",
-                "expression": "tired",
+                "expression": "casual_tired",
                 "text": "(Мысли) Я чувствую себя так, будто меня самого запекли в духовке при 300 градусах. Но зато я жив, и у меня есть деньги.",
                 "type": "dialogue"
             },

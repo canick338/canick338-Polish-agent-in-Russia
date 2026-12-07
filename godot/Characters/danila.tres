@@ -1,30 +1,42 @@
-[gd_resource type="Resource" script_class="Character" load_steps=17 format=3]
+[gd_resource type="Resource" script_class="Character" load_steps=30 format=3]
 
 [ext_resource type="Script" path="res://Characters/Character.gd" id="1"]
 [ext_resource type="Texture2D" path="res://Characters/danilastay.png" id="2"]
 [ext_resource type="Texture2D" path="res://Characters/Danila/danila_happy.png" id="3"]
 [ext_resource type="Texture2D" path="res://Characters/Danila/saddaniel.png" id="4"]
-[ext_resource type="Texture2D" path="res://Characters/Danila/malicioussmile.png" id="5"]
+[ext_resource type="Texture2D" path="res://Characters/Danila/danila_officer_angry.png" id="5"]
 [ext_resource type="Texture2D" path="res://Characters/Danila/danila_serious.png" id="6"]
 [ext_resource type="Texture2D" path="res://Characters/Danila/danila_thinking.png" id="7"]
-[ext_resource type="Texture2D" path="res://Characters/Danila/saddaniel.png" id="8"]
+[ext_resource type="Texture2D" path="res://Characters/Danila/danila_worried.png" id="8"]
 [ext_resource type="Texture2D" path="res://Characters/Danila/danila_surprised.png" id="9"]
 [ext_resource type="Texture2D" path="res://Characters/Danila/danila_cry.png" id="10"]
 [ext_resource type="Texture2D" path="res://Characters/Danila/danila_salutes.png" id="11"]
-[ext_resource type="Texture2D" path="res://Characters/Danila/danila_tired_at_factory.png" id="12"]
-[ext_resource type="Texture2D" path="res://Characters/Danila/danila_tired_but_happy_factory.png" id="13"]
-[ext_resource type="Texture2D" path="res://Characters/Danila/danila_determined_fabric.png" id="14"]
-[ext_resource type="Texture2D" path="res://Characters/Danila/danila_nervous_fabric.png" id="15"]
-[ext_resource type="Texture2D" path="res://Characters/Danila/danilla_on_factory_thinking.png" id="16"]
-[ext_resource type="Texture2D" path="res://Characters/Danila/danilla_on_factory_stay_sad.png" id="17"]
+[ext_resource type="Texture2D" path="res://Characters/Danila/danila_officer_tired.png" id="12"]
+[ext_resource type="Texture2D" path="res://Characters/Danila/malicioussmile.png" id="13"]
+[ext_resource type="Texture2D" path="res://Characters/Danila/danila_tired_at_factory.png" id="14"]
+[ext_resource type="Texture2D" path="res://Characters/Danila/danila_tired_but_happy_factory.png" id="15"]
+[ext_resource type="Texture2D" path="res://Characters/Danila/danila_determined_fabric.png" id="16"]
+[ext_resource type="Texture2D" path="res://Characters/Danila/danila_nervous_fabric.png" id="17"]
+[ext_resource type="Texture2D" path="res://Characters/Danila/danilla_on_factory_thinking.png" id="18"]
+[ext_resource type="Texture2D" path="res://Characters/Danila/danilla_on_factory_stay_sad.png" id="19"]
+[ext_resource type="Texture2D" path="res://Characters/Danila/danila_casual_neutral.png" id="20"]
+[ext_resource type="Texture2D" path="res://Characters/Danila/danila_casual_serious.png" id="21"]
+[ext_resource type="Texture2D" path="res://Characters/Danila/danila_casual_happy.png" id="22"]
+[ext_resource type="Texture2D" path="res://Characters/Danila/danila_casual_thinking.png" id="23"]
+[ext_resource type="Texture2D" path="res://Characters/Danila/danila_casual_sad.png" id="24"]
+[ext_resource type="Texture2D" path="res://Characters/Danila/danila_casual_tired.png" id="25"]
+[ext_resource type="Texture2D" path="res://Characters/Danila/danila_casual_angry.png" id="26"]
+[ext_resource type="Texture2D" path="res://Characters/Danila/danila_casual_surprised.png" id="27"]
+[ext_resource type="Texture2D" path="res://Characters/Danila/danila_casual_worried.png" id="28"]
+[ext_resource type="Texture2D" path="res://Characters/Danila/danila_casual_determined.png" id="29"]
 
 [resource]
 script = ExtResource("1")
 id = "danila"
 display_name = "CHAR_DANILA"
-bio = "Опытный агент польской разведки, работает под прикрытием бизнесмена из Варшавы. Хорошо владеет русским языком, но иногда совершает культурные ошибки."
-age = 35
-default_image = "neutral"
+bio = "Выпускник варшавского приюта Святого Лаврентия и новобранец Польской Разведки (Агент Ноль). Упрямый, язвительный и живучий — готов на любую подработку, чтобы выбраться со дна и выполнить миссию."
+age = 18
+default_image = "casual_neutral"
 images = {
 "neutral": ExtResource("2"),
 "happy": ExtResource("3"),
@@ -33,24 +45,47 @@ images = {
 "sad": ExtResource("4"),
 "angry": ExtResource("5"),
 "serious": ExtResource("6"),
-"serious_factory": ExtResource("6"),
+"determined": ExtResource("6"),
 "thinking": ExtResource("7"),
 "worried": ExtResource("8"),
+"fear": ExtResource("8"),
+"nervous": ExtResource("8"),
 "surprised": ExtResource("9"),
 "shocked": ExtResource("9"),
 "cry": ExtResource("10"),
 "salute": ExtResource("11"),
 "tired": ExtResource("12"),
 "panting": ExtResource("12"),
-"tired_at_factory": ExtResource("12"),
-"tired_but_happy_factory": ExtResource("13"),
-"determined": ExtResource("14"),
-"determined_fabric": ExtResource("14"),
-"determined_factory": ExtResource("14"),
-"fear": ExtResource("15"),
-"nervous": ExtResource("15"),
-"nervous_factory": ExtResource("15"),
-"thinking_factory": ExtResource("16"),
-"sad_factory": ExtResource("17")
+"officer_tired": ExtResource("12"),
+"officer_angry": ExtResource("5"),
+"malicious": ExtResource("13"),
+"smirk": ExtResource("13"),
+"tired_at_factory": ExtResource("14"),
+"tired_factory": ExtResource("14"),
+"tired_but_happy_factory": ExtResource("15"),
+"determined_fabric": ExtResource("16"),
+"determined_factory": ExtResource("16"),
+"serious_factory": ExtResource("16"),
+"angry_factory": ExtResource("16"),
+"nervous_factory": ExtResource("17"),
+"surprised_factory": ExtResource("17"),
+"thinking_factory": ExtResource("18"),
+"neutral_factory": ExtResource("18"),
+"sad_factory": ExtResource("19"),
+"casual_neutral": ExtResource("20"),
+"casual_serious": ExtResource("21"),
+"casual_happy": ExtResource("22"),
+"casual_smile": ExtResource("22"),
+"casual_smiling": ExtResource("22"),
+"casual_thinking": ExtResource("23"),
+"casual_sad": ExtResource("24"),
+"casual_tired": ExtResource("25"),
+"casual_panting": ExtResource("25"),
+"casual_angry": ExtResource("26"),
+"casual_surprised": ExtResource("27"),
+"casual_shocked": ExtResource("27"),
+"casual_worried": ExtResource("28"),
+"casual_nervous": ExtResource("28"),
+"casual_fear": ExtResource("28"),
+"casual_determined": ExtResource("29")
 }
-

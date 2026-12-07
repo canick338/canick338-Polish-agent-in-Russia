@@ -20,19 +20,19 @@
                 "character": "danila",
                 "side": "left",
                 "animation": "enter",
-                "expression": "serious",
+                "expression": "casual_serious",
                 "text": "(Мысли) Осыпающаяся штукатурка, ржавые решетки на окнах и вывеска, на которой стёрлась половина букв. Идеальное прикрытие.",
                 "type": "dialogue"
             },
             {
                 "character": "danila",
-                "expression": "thinking",
+                "expression": "casual_thinking",
                 "text": "(Мысли) Тот старик у подворотни не врал. Меня пропустили внутрь без единого вопроса. Охранник на входе просто посмотрел в мои глаза и молча нажал кнопку турникета.",
                 "type": "dialogue"
             },
             {
                 "character": "danila",
-                "expression": "sad",
+                "expression": "casual_sad",
                 "text": "(Мысли) Видимо, взгляд сироты, которому нечего терять, здесь вместо пропуска.",
                 "type": "dialogue"
             },
@@ -66,7 +66,7 @@
             },
             {
                 "character": "danila",
-                "expression": "serious",
+                "expression": "casual_serious",
                 "text": "Я Данила. Пришёл вербоваться.",
                 "type": "dialogue"
             },
@@ -118,7 +118,7 @@
                             },
                             {
                                 "character": "danila",
-                                "expression": "sad",
+                                "expression": "casual_sad",
                                 "text": "(Мысли) Ой... Зря я это сказал. Он аж покраснел от злости.",
                                 "type": "dialogue"
                             }
@@ -134,7 +134,7 @@
             },
             {
                 "character": "danila",
-                "expression": "surprised",
+                "expression": "casual_surprised",
                 "text": "Ай! Что за чёрт?! Это... шаурма?",
                 "type": "dialogue"
             },
@@ -154,7 +154,7 @@
             },
             {
                 "character": "danila",
-                "expression": "thinking",
+                "expression": "casual_thinking",
                 "text": "(Мысли) Сумасшедший старик. Но... ладно. Кебаб так кебаб. Засуну его в глубокий карман кожанки.",
                 "type": "dialogue"
             },
@@ -349,7 +349,10 @@
                 "condition": "academy_stage==2",
                 "then": [
                     {
-                        "args": ["officer_school", ""],
+                        "args": [
+                            "officer_school",
+                            ""
+                        ],
                         "name": "background",
                         "type": "command"
                     },
@@ -424,7 +427,10 @@
                                         "type": "dialogue"
                                     },
                                     {
-                                        "args": ["energy", "-15"],
+                                        "args": [
+                                            "energy",
+                                            "-15"
+                                        ],
                                         "name": "set",
                                         "type": "command"
                                     }
@@ -461,17 +467,24 @@
                         "type": "dialogue"
                     },
                     {
-                        "args": ["academy_stage", 3],
+                        "args": [
+                            "academy_stage",
+                            3
+                        ],
                         "name": "set",
                         "type": "command"
                     },
                     {
-                        "args": ["fade_out"],
+                        "args": [
+                            "fade_out"
+                        ],
                         "name": "transition",
                         "type": "command"
                     },
                     {
-                        "args": ["WorldMap"],
+                        "args": [
+                            "WorldMap"
+                        ],
                         "name": "scene",
                         "type": "command"
                     }
@@ -481,7 +494,10 @@
                 "condition": "academy_stage==3",
                 "then": [
                     {
-                        "args": ["officer_school", ""],
+                        "args": [
+                            "officer_school",
+                            ""
+                        ],
                         "name": "background",
                         "type": "command"
                     },
@@ -599,17 +615,24 @@
                         "type": "dialogue"
                     },
                     {
-                        "args": ["academy_stage", 4],
+                        "args": [
+                            "academy_stage",
+                            4
+                        ],
                         "name": "set",
                         "type": "command"
                     },
                     {
-                        "args": ["fade_out"],
+                        "args": [
+                            "fade_out"
+                        ],
                         "name": "transition",
                         "type": "command"
                     },
                     {
-                        "args": ["WorldMap"],
+                        "args": [
+                            "WorldMap"
+                        ],
                         "name": "scene",
                         "type": "command"
                     }
@@ -760,7 +783,12 @@
                                 "character": "",
                                 "text": "Физика беспощадна даже к амбалам. Нога Пшемека уезжает вперёд со скоростью болида 'Формулы-1'. 140 килограммов мышц с оглушительным грохотом обрушиваются спиной на бетон.",
                                 "type": "dialogue",
-                                "event": {"name": "play_music", "args": ["res://Assets/Audio/Music/Scenes/jojos-golden-wind.ogg"]}
+                                "event": {
+                                    "name": "play_music",
+                                    "args": [
+                                        "res://Assets/Audio/Music/Scenes/jojos-golden-wind.ogg"
+                                    ]
+                                }
                             },
                             {
                                 "args": [
@@ -863,10 +891,16 @@
                             {
                                 "character": "danila",
                                 "side": "left",
-                                "expression": "determined_factory",
+                                "expression": "angry",
                                 "text": "ОРА-ОРА-ОРА-ОРА! ЖРИ БЕТОН, КУСОК ДЕРЬМА!",
                                 "type": "dialogue",
-                                "event": {"name": "shake_and_play_sfx", "args": [1.5, "res://Assets/Audio/Music/Scenes/jojo-punch.ogg"]}
+                                "event": {
+                                    "name": "shake_and_play_sfx",
+                                    "args": [
+                                        1.5,
+                                        "res://Assets/Audio/Music/Scenes/jojo-punch.ogg"
+                                    ]
+                                }
                             },
                             {
                                 "character": "",
@@ -900,7 +934,9 @@
                                 "character": "",
                                 "text": "Голова Пшемека безвольно откидывается в сторону. Нокаут.",
                                 "type": "dialogue",
-                                "event": {"name": "stop_music"}
+                                "event": {
+                                    "name": "stop_music"
+                                }
                             }
                         ]
                     }

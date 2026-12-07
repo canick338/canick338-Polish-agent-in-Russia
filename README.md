@@ -66,10 +66,11 @@ python tools/validate_story.py
 
 ## Документация
 
+- [Стиль текста, юмор и голоса персонажей (Канон)](docs/WRITING_STYLE.md)
 - [Формат сценариев и работа с ресурсами](docs/STORY_FORMAT.md)
 - [Системы игры и мини-игры](docs/MINIGAMES_AND_SYSTEMS.md)
-- [Дизайн-документ сюжета](godot/Story/DESIGN_DOCUMENT.md)
-- [Описание сюжета](godot/Story/СЮЖЕТ.md) и [Персонажи](godot/Story/ПЕРСОНАЖИ.md)
+- [Дизайн-документ игры и экономики](godot/Story/DESIGN_DOCUMENT.md)
+- [Актуальный сюжет (Варшава + Обоянь)](godot/Story/СЮЖЕТ.md) и [Персонажи](godot/Story/ПЕРСОНАЖИ.md)
 
 ## Лицензия
 

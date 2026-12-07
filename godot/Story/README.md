@@ -6,7 +6,7 @@
 - `endings.json` — ветвящиеся концовки операции в Обояни.
 - `DESIGN_DOCUMENT.md`, `СЮЖЕТ.md`, `ПЕРСОНАЖИ.md` — дизайн-документ и лор.
 
-Подробный справочник формата JSON-сцен и всех команд находится в [docs/STORY_FORMAT.md](../../docs/STORY_FORMAT.md).
+Подробный справочник формата JSON-сцен находится в [docs/STORY_FORMAT.md](../../docs/STORY_FORMAT.md), а гайд по каноническому юмору и голосам персонажей — в [docs/WRITING_STYLE.md](../../docs/WRITING_STYLE.md).
 
 Проверка всех сцен на ошибки:
 ```bash

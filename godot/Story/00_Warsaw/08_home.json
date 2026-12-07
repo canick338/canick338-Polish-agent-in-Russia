@@ -11,13 +11,13 @@
         "character": "danila",
         "side": "left",
         "animation": "enter",
-        "expression": "tired",
+        "expression": "casual_tired",
         "text": "Моя съёмная конура. Мрачно, но крыша над головой есть.",
         "type": "dialogue"
     },
     {
         "character": "danila",
-        "expression": "thinking",
+        "expression": "casual_thinking",
         "text": "Сегодня день [current_day] из 7. Осталось [money] злотых. Нужно 60.",
         "type": "dialogue"
     },
@@ -28,7 +28,7 @@
                 "children": [
                     {
                         "character": "danila",
-                        "expression": "tired",
+                        "expression": "casual_tired",
                         "text": "Всё... Сил больше нет. Завтра новый день.",
                         "type": "dialogue"
                     },
@@ -46,13 +46,13 @@
                 "children": [
                     {
                         "character": "danila",
-                        "expression": "neutral",
+                        "expression": "casual_neutral",
                         "text": "Посмотрю, что в телефоне...",
                         "type": "dialogue"
                     },
                     {
                         "character": "danila",
-                        "expression": "thinking",
+                        "expression": "casual_thinking",
                         "text": "(Мысли) Надо проверить миссии и сообщения перед сном.",
                         "type": "dialogue"
                     }
@@ -63,7 +63,7 @@
                 "children": [
                     {
                         "character": "danila",
-                        "expression": "neutral",
+                        "expression": "casual_neutral",
                         "text": "Нет, ещё рано. Пора за дело.",
                         "type": "dialogue"
                     },

@@ -20,7 +20,9 @@
                 "type": "dialogue"
             },
             {
-                "args": ["res://Story/00_Warsaw/jewish_shop_menu.json"],
+                "args": [
+                    "res://Story/00_Warsaw/jewish_shop_menu.json"
+                ],
                 "name": "scene",
                 "type": "command"
             }
@@ -43,13 +45,13 @@
                 "character": "danila",
                 "side": "left",
                 "animation": "enter",
-                "expression": "serious",
+                "expression": "casual_serious",
                 "text": "(Мысли) Генерал Джонни отправил меня к стажёру... то есть связному по имени Шломо. Это место — типичный фасад.",
                 "type": "dialogue"
             },
             {
                 "character": "danila",
-                "expression": "thinking",
+                "expression": "casual_thinking",
                 "text": "(Мысли) Запах пыли, нафталина и старых книг бьёт в нос. Но я уверен: за правильную сумму здесь можно купить не только старинный портсигар, но и крылатую ракету.",
                 "type": "dialogue"
             },
@@ -73,7 +75,7 @@
                         "children": [
                             {
                                 "character": "danila",
-                                "expression": "serious",
+                                "expression": "casual_serious",
                                 "text": "Мне не нужны ваши канделябры. Я от Джонни. Мне нужен 'билет в один конец' и пакет новых документов.",
                                 "type": "dialogue"
                             },
@@ -91,7 +93,7 @@
                         "children": [
                             {
                                 "character": "danila",
-                                "expression": "thinking",
+                                "expression": "casual_thinking",
                                 "text": "Красивые часы. Век девятнадцатый? Швейцария?",
                                 "type": "dialogue"
                             },
@@ -104,7 +106,7 @@
                             },
                             {
                                 "character": "danila",
-                                "expression": "neutral",
+                                "expression": "casual_neutral",
                                 "text": "К сожалению, я здесь не за часами. Меня прислал 'любитель гантелей'. Мне нужны документы и особый проездной.",
                                 "type": "dialogue"
                             },
@@ -129,7 +131,7 @@
             },
             {
                 "character": "danila",
-                "expression": "serious",
+                "expression": "casual_serious",
                 "text": "В Обоянь. Русский город.",
                 "type": "dialogue"
             },
@@ -178,8 +180,8 @@
                                     },
                                     {
                                         "character": "danila",
-                                        "expression": "determined",
-                                        "text": "Вот. Пересчитай. Ровно пять сотен политых потом злотых и пара грошей мелочью.",
+                                        "expression": "casual_determined",
+                                        "text": "Вот. Пересчитай. Ровно шестьдесят политых потом злотых и пара грошей мелочью.",
                                         "type": "dialogue"
                                     },
                                     {
@@ -203,7 +205,7 @@
                                     },
                                     {
                                         "character": "danila",
-                                        "expression": "serious",
+                                        "expression": "casual_serious",
                                         "text": "Спасибо. И помните, вы меня никогда не видели, а я никогда здесь не был.",
                                         "type": "dialogue"
                                     },
@@ -226,7 +228,7 @@
                                     },
                                     {
                                         "character": "danila",
-                                        "expression": "fear",
+                                        "expression": "casual_worried",
                                         "text": "Что?! Как вы меня назвали?! Откуда вы знаете мой секретный позывной?!",
                                         "type": "dialogue"
                                     },
@@ -246,13 +248,13 @@
                                     },
                                     {
                                         "character": "danila",
-                                        "expression": "sad",
+                                        "expression": "casual_sad",
                                         "text": "(Мысли) Срань господня... Вся Варшава, включая продавцов антиквариата, знает, кто я такой, зачем еду и кого ловлю. И эти люди называют себя секретной польской разведкой?!",
                                         "type": "dialogue"
                                     },
                                     {
                                         "character": "danila",
-                                        "expression": "tired",
+                                        "expression": "casual_tired",
                                         "text": "(Вслух) Я... учту ваш совет. Прощайте.",
                                         "type": "dialogue"
                                     },
@@ -273,7 +275,9 @@
                                         "type": "command"
                                     },
                                     {
-                                        "args": ["WorldMap"],
+                                        "args": [
+                                            "WorldMap"
+                                        ],
                                         "name": "scene",
                                         "type": "command"
                                     }
@@ -281,7 +285,7 @@
                                 "else": [
                                     {
                                         "character": "danila",
-                                        "expression": "sad",
+                                        "expression": "casual_sad",
                                         "text": "Черт. У меня только [money] злотых. Я думал, мы сможем договориться о скидке для сотрудников...",
                                         "type": "dialogue"
                                     },
@@ -301,7 +305,7 @@
                                     },
                                     {
                                         "character": "danila",
-                                        "expression": "angry",
+                                        "expression": "casual_angry",
                                         "text": "(Мысли) Чёртов капитализм. Придётся снова идти горбатиться на Обломова или месить пиццу.",
                                         "type": "dialogue"
                                     },
@@ -314,7 +318,9 @@
                                         "type": "command"
                                     },
                                     {
-                                        "args": ["res://Story/00_Warsaw/jewish_shop_menu.json"],
+                                        "args": [
+                                            "res://Story/00_Warsaw/jewish_shop_menu.json"
+                                        ],
                                         "name": "scene",
                                         "type": "command"
                                     }
@@ -327,7 +333,7 @@
                         "children": [
                             {
                                 "character": "danila",
-                                "expression": "neutral",
+                                "expression": "casual_neutral",
                                 "text": "Я передумаю. Знаете, 60 злотых на дороге не валяются. Я приду позже.",
                                 "type": "dialogue"
                             },
@@ -347,7 +353,9 @@
                                 "type": "command"
                             },
                             {
-                                "args": ["res://Story/00_Warsaw/jewish_shop_menu.json"],
+                                "args": [
+                                    "res://Story/00_Warsaw/jewish_shop_menu.json"
+                                ],
                                 "name": "scene",
                                 "type": "command"
                             }

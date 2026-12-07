@@ -4,7 +4,10 @@
         "condition": "random_event_type==1",
         "then": [
             {
-                "args": ["warsaw_street", ""],
+                "args": [
+                    "warsaw_street",
+                    ""
+                ],
                 "name": "background",
                 "type": "command"
             },
@@ -12,7 +15,7 @@
                 "character": "danila",
                 "side": "left",
                 "animation": "enter",
-                "expression": "tired",
+                "expression": "casual_tired",
                 "text": "(Мысли) Парк Лейта. Здесь воздух пахнет мокрыми листьями, дешёвой махоркой и отчаянием. Идеальное место, чтобы подумать, где найти пару злотых на кусок хлеба.",
                 "type": "dialogue"
             },
@@ -31,7 +34,7 @@
             },
             {
                 "character": "danila",
-                "expression": "worried",
+                "expression": "casual_worried",
                 "text": "Чего? Какой ещё джем, дед?",
                 "type": "dialogue"
             },
@@ -44,23 +47,31 @@
             },
             {
                 "character": "danila",
-                "expression": "serious",
+                "expression": "casual_serious",
                 "text": "(Мысли) Очередной сумасшедший, повредившийся рассудком от палёного спирта. Несёт полнейший бред про банки с джемом. Жаль старика. Пойду-ка я отсюда.",
                 "type": "dialogue"
             },
             {
-                "args": ["energy", "-10"],
+                "args": [
+                    "energy",
+                    "-10"
+                ],
                 "name": "set",
                 "type": "command"
             },
             {
-                "args": ["fade_out"],
-                "name": "transition",
+                "args": [
+                    "rand_evt_1_done",
+                    1
+                ],
+                "name": "set",
                 "type": "command"
             },
             {
-                "args": ["WorldMap"],
-                "name": "scene",
+                "args": [
+                    "fade_out"
+                ],
+                "name": "transition",
                 "type": "command"
             }
         ],
@@ -69,7 +80,10 @@
                 "condition": "random_event_type==2",
                 "then": [
                     {
-                        "args": ["polish_gateway", ""],
+                        "args": [
+                            "polish_gateway",
+                            ""
+                        ],
                         "name": "background",
                         "type": "command"
                     },
@@ -77,7 +91,7 @@
                         "character": "danila",
                         "side": "left",
                         "animation": "enter",
-                        "expression": "determined_factory",
+                        "expression": "casual_determined",
                         "text": "(Мысли) Эта кирпичная кладка в углу... Один кирпич явно выпирает. Цемент вокруг него раскрошился. Может, уличные барыги спрятали там наличку? Пару сотен злотых мне бы сейчас очень пригодились.",
                         "type": "dialogue"
                     },
@@ -88,7 +102,7 @@
                     },
                     {
                         "character": "danila",
-                        "expression": "panting",
+                        "expression": "casual_tired",
                         "text": "Фух... вытащил. Посмотрим, что там за сокровища...",
                         "type": "dialogue"
                     },
@@ -99,28 +113,39 @@
                     },
                     {
                         "character": "danila",
-                        "expression": "tired",
+                        "expression": "casual_tired",
                         "text": "(Мысли) Заначка местных третьеклассников. Я только что потратил уйму сил, чтобы ограбить детвору на жвачку. День определённо не задался.",
                         "type": "dialogue"
                     },
                     {
-                        "args": ["energy", "-20"],
+                        "args": [
+                            "energy",
+                            "-20"
+                        ],
                         "name": "set",
                         "type": "command"
                     },
                     {
-                        "args": ["karma", "-1"],
+                        "args": [
+                            "karma",
+                            "-1"
+                        ],
                         "name": "set",
                         "type": "command"
                     },
                     {
-                        "args": ["fade_out"],
+                        "args": [
+                            "rand_evt_2_done",
+                            1
+                        ],
+                        "name": "set",
+                        "type": "command"
+                    },
+                    {
+                        "args": [
+                            "fade_out"
+                        ],
                         "name": "transition",
-                        "type": "command"
-                    },
-                    {
-                        "args": ["WorldMap"],
-                        "name": "scene",
                         "type": "command"
                     }
                 ]
@@ -129,7 +154,10 @@
                 "condition": "random_event_type==3",
                 "then": [
                     {
-                        "args": ["polish_shop", ""],
+                        "args": [
+                            "polish_shop",
+                            ""
+                        ],
                         "name": "background",
                         "type": "command"
                     },
@@ -137,14 +165,14 @@
                         "character": "danila",
                         "side": "left",
                         "animation": "enter",
-                        "expression": "thinking",
+                        "expression": "casual_thinking",
                         "text": "(Мысли) Холодно. В моей бетонной коробке теплее не станет. Надо как-то выживать.",
                         "type": "dialogue"
                     },
                     {
                         "character": "danila",
-                        "expression": "thinking_factory",
-                        "text": "(Мысли) Бомж сказал пойти в Академию Разведки. Звучит как бред сумасшедшего. Какая к чёрту разведка? Но он утверждал, что они берут всех подряд, кто готов выполнять грязную работу. Терять мне нечего...",
+                        "expression": "casual_thinking",
+                        "text": "(Мысли) Генерал Джонни отправил меня спасать страну на самоокупаемости. Бюджет, видите ли, ушёл на массажный кабинет и тренировочные кебабы. Приходится крутиться по переулкам, как в старые добрые приютские времена...",
                         "type": "dialogue"
                     },
                     {
@@ -167,7 +195,7 @@
                     {
                         "character": "danila",
                         "side": "left",
-                        "expression": "angry",
+                        "expression": "casual_angry",
                         "text": "(Обыденным тоном) Выкладывай всё, что наворовал за сегодня, мелкий ублюдок. Иначе отправлю тебя в тот же приют Святого Лаврентия, где гнил сам.",
                         "type": "dialogue"
                     },
@@ -178,33 +206,47 @@
                     },
                     {
                         "character": "danila",
-                        "expression": "serious",
+                        "expression": "casual_serious",
                         "text": "(Мысли) Нечестно? Извините, мораль осталась там, за забором приюта. Зато сегодня я смогу купить себе горячей еды.",
                         "type": "dialogue"
                     },
                     {
-                        "args": ["energy", "-5"],
+                        "args": [
+                            "energy",
+                            "-5"
+                        ],
                         "name": "set",
                         "type": "command"
                     },
                     {
-                        "args": ["money", "+25"],
+                        "args": [
+                            "money",
+                            "+25"
+                        ],
                         "name": "set",
                         "type": "command"
                     },
                     {
-                        "args": ["karma", "-2"],
+                        "args": [
+                            "karma",
+                            "-2"
+                        ],
                         "name": "set",
                         "type": "command"
                     },
                     {
-                        "args": ["fade_out"],
+                        "args": [
+                            "rand_evt_3_done",
+                            1
+                        ],
+                        "name": "set",
+                        "type": "command"
+                    },
+                    {
+                        "args": [
+                            "fade_out"
+                        ],
                         "name": "transition",
-                        "type": "command"
-                    },
-                    {
-                        "args": ["WorldMap"],
-                        "name": "scene",
                         "type": "command"
                     }
                 ]
@@ -212,7 +254,10 @@
         ],
         "else": [
             {
-                "args": ["factory_street", ""],
+                "args": [
+                    "factory_street",
+                    ""
+                ],
                 "name": "background",
                 "type": "command"
             },
@@ -220,7 +265,7 @@
                 "character": "danila",
                 "side": "left",
                 "animation": "enter",
-                "expression": "neutral",
+                "expression": "casual_neutral",
                 "text": "Иду мимо старой промзоны. Лужи на разбитом асфальте переливаются бензиновой радугой.",
                 "type": "dialogue"
             },
@@ -231,7 +276,7 @@
             },
             {
                 "character": "danila",
-                "expression": "surprised",
+                "expression": "casual_surprised",
                 "text": "Что за хрень? Тяжёлая.",
                 "type": "dialogue"
             },
@@ -242,34 +287,45 @@
             },
             {
                 "character": "danila",
-                "expression": "thinking",
+                "expression": "casual_thinking",
                 "text": "(Мысли) Можно попробовать сдать на металлолом местному старьёвщику. Даст пару грошей на пиво.",
                 "type": "dialogue"
             },
             {
                 "character": "danila",
-                "expression": "smiling",
+                "expression": "casual_happy",
                 "text": "(Мысли) Хотя нет, выглядит слишком необычно. И почему-то он светится в темноте... Слава Чернобылю, наверное. Оставлю пока себе, кушать не просит.",
                 "type": "dialogue"
             },
             {
-                "args": ["energy", "-10"],
+                "args": [
+                    "energy",
+                    "-10"
+                ],
                 "name": "set",
                 "type": "command"
             },
             {
-                "args": ["has_soviet_keychain", 1],
+                "args": [
+                    "has_soviet_keychain",
+                    1
+                ],
                 "name": "set",
                 "type": "command"
             },
             {
-                "args": ["fade_out"],
+                "args": [
+                    "rand_evt_4_done",
+                    1
+                ],
+                "name": "set",
+                "type": "command"
+            },
+            {
+                "args": [
+                    "fade_out"
+                ],
                 "name": "transition",
-                "type": "command"
-            },
-            {
-                "args": ["WorldMap"],
-                "name": "scene",
                 "type": "command"
             }
         ]

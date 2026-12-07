@@ -64,13 +64,13 @@ const GALLERY_DATABASE = {
 	"photo_polish_home": {
 		"title": "Съёмная квартира",
 		"description": "Скромное убежище агента на окраине Варшавы.",
-		"texture_path": "res://danilassets/location/PolishHomeDanillaAgent/Warsaw/DanilaHome/danila_home.png",
+		"texture_path": "res://danilassets/location/PolishHomeDanillaAgent/Warsaw/DanilaHome/PolishHomeDanila.png",
 		"category": "Варшава"
 	},
 	"photo_factory": {
 		"title": "Завод Обломова",
 		"description": "Конвейер повидла и не только. Место первой работы под прикрытием.",
-		"texture_path": "res://Backgrounds/factory_inside.png",
+		"texture_path": "res://Backgrounds/Factory/factory_inside_location.png",
 		"category": "Задание"
 	},
 	"test_warsaw_1": {

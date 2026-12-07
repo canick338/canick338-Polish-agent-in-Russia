@@ -36,6 +36,7 @@ const TIME_COLORS = [
 ]
 
 signal scene_requested(scene_path: String)
+signal transit_event_requested(event_path: String, destination_path: String)
 
 func _ready() -> void:
 	# Smooth fade in transition
@@ -583,23 +584,76 @@ func _on_node_clicked(scene_path: String) -> void:
 			scene_requested.emit("res://Story/00_Warsaw/factory_death_ending.json")
 			return
 		
-	# 15% шанс случайного события в пути (только в Варшаве, и не по пути домой/на вокзал/в туториал)
-	var is_safe_dest := scene_path.ends_with("08_home.json") \
+	# 1. Явный клик по «Прогулка по парку» (random_event.json):
+	# Всегда выбираем валидный тип события (приоритет — ещё не виденным, затем только повторяемым 2/3)
+	if scene_path.ends_with("random_event.json"):
+		var picked := _pick_random_event_type(true)
+		Variables.add_variable("random_event_type", picked)
+		Variables.add_variable("random_event_is_transit", 0)
+		scene_requested.emit(scene_path)
+		return
+
+	# 2. Дорожные случайные встречи (Transit Encounters):
+	# - Не прерывают сюжетные (priority == "main"), дом, вокзал, туториал
+	# - Только в Варшаве после брифинга (hq_briefed == 1)
+	# - Только если есть ещё НЕ виденные события (никаких навязчивых повторов) и нет кулдауна
+	# - НЕ угоняют пункт назначения и НЕ тратят время: после короткой сценки игрок сразу попадёт туда, куда шёл!
+	var node_meta := _find_node_meta_by_scene(scene_path)
+	var is_main_quest := str(node_meta.get("priority", "")) == "main"
+	var is_safe_dest := is_main_quest \
+		or scene_path.ends_with("08_home.json") \
 		or scene_path.ends_with("system_sleep.json") \
 		or scene_path.ends_with("05_train_to_oboyan.json") \
 		or scene_path.ends_with("01_intro_streets.json") \
-		or scene_path.ends_with("00_map_tutorial.json") \
-		or scene_path.ends_with("random_event.json")
+		or scene_path.ends_with("00_map_tutorial.json")
+
 	if current_location_id == "warsaw_center" and not is_safe_dest and int(Variables.get_variable("hq_briefed", 0)) == 1:
-		if randf() < 0.15:
-			var event_type = (randi() % 4) + 1
-			Variables.add_variable("random_event_type", event_type)
-			var event_path = "res://Story/00_Warsaw/random_event.json"
-			if FileAccess.file_exists(event_path):
-				scene_requested.emit(event_path)
-				return
+		var cooldown := int(Variables.get_variable("random_event_cooldown", 0))
+		if cooldown > 0:
+			Variables.add_variable("random_event_cooldown", cooldown - 1)
+		else:
+			var unseen := _pick_random_event_type(false)
+			if unseen != -1 and randf() < 0.20:
+				Variables.add_variable("random_event_type", unseen)
+				Variables.add_variable("random_event_is_transit", 1)
+				Variables.add_variable("random_event_cooldown", 2)
+				var event_path = "res://Story/00_Warsaw/random_event.json"
+				if FileAccess.file_exists(event_path):
+					transit_event_requested.emit(event_path, scene_path)
+					return
 			
 	scene_requested.emit(scene_path)
+
+
+func _find_node_meta_by_scene(scene_path: String) -> Dictionary:
+	if not manifest_data.has("locations"):
+		return {}
+	for loc in manifest_data["locations"]:
+		if loc.get("id", "") != current_location_id:
+			continue
+		for node in loc.get("nodes", []):
+			if node.get("scene", "") == scene_path:
+				return node
+	return {}
+
+
+func _pick_random_event_type(allow_repeatable_fallback: bool) -> int:
+	# Сначала собираем ещё не виденные события (1..4)
+	var unseen: Array[int] = []
+	for i in range(1, 5):
+		if int(Variables.get_variable("rand_evt_%d_done" % i, 0)) == 0:
+			unseen.append(i)
+	if not unseen.is_empty():
+		return unseen[randi() % unseen.size()]
+	if allow_repeatable_fallback:
+		# Повторяемые события для осознанной прогулки (без дублирования уникальной находки пропуска О-13)
+		var repeat_pool: Array[int] = [2, 3]
+		var last_type := int(Variables.get_variable("random_event_type", 0))
+		for candidate in repeat_pool:
+			if candidate != last_type:
+				return candidate
+		return repeat_pool[randi() % repeat_pool.size()]
+	return -1
 
 
 func _check_time_period(periods: Array, current_time: int) -> bool:

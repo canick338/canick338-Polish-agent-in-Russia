@@ -18,25 +18,25 @@
         "character": "danila",
         "side": "left",
         "animation": "enter",
-        "expression": "serious",
+        "expression": "casual_serious",
         "text": "(Мысли) Варшавский приют Святого Лаврентия. Тёмные кирпичные стены, которые помнили ещё послевоенные годы. Место, где учат выживать, а не жить. Место, которое я называл домом последние пятнадцать лет.",
         "type": "dialogue"
     },
     {
         "character": "danila",
-        "expression": "neutral",
+        "expression": "casual_neutral",
         "text": "(Мысли) Годы побоев за лишний кусок заплесневелого хлеба. Холодные, едва тёплые батареи морозной польской зимой. И этот вечный запах варёной капусты, въевшийся в кожу.",
         "type": "dialogue"
     },
     {
         "character": "danila",
-        "expression": "sad",
+        "expression": "casual_sad",
         "text": "(Мысли) Я помню, как мы дрались на заднем дворе за рваные кроссовки из гуманитарной помощи. Я помню воспитателя пана Марека с его тяжёлым кожаным ремнём. Я не сломался. Я просто... зачерствел.",
         "type": "dialogue"
     },
     {
         "character": "danila",
-        "expression": "serious",
+        "expression": "casual_serious",
         "text": "(Мысли) Но сегодня мой восемнадцатый день рождения. Система выплёвывает меня обратно на улицу, туда, откуда меня когда-то и подобрали.",
         "type": "dialogue"
     },
@@ -62,31 +62,31 @@
     },
     {
         "character": "danila",
-        "expression": "thinking",
+        "expression": "casual_thinking",
         "text": "(Мысли) Государство расщедрилось. Выделило мне эту тесную бетонную коробку на самой окраине Варшавы. Теперь это моя 'крепость'.",
         "type": "dialogue"
     },
     {
         "character": "danila",
-        "expression": "sad",
+        "expression": "casual_sad",
         "text": "(Мысли) Стены тонкие, как бумага. За левой стеной кто-то непрерывно кашляет. За правой — ругаются муж с женой. С потолка сыплется побелка, когда сосед сверху ходит. Здесь даже тараканы дохнут от тоски.",
         "type": "dialogue"
     },
     {
         "character": "danila",
-        "expression": "tired",
+        "expression": "casual_tired",
         "text": "(Мысли) Если я останусь здесь — сгнию заживо. Стану одним из тех серых теней, которые по утрам бредут на завод, а вечером напиваются дешёвой водкой 'Выборова'.",
         "type": "dialogue"
     },
     {
         "character": "danila",
-        "expression": "determined_factory",
+        "expression": "casual_determined",
         "text": "(Вслух) Нет. Я заслуживаю большего. Мне нужны деньги. Нужны связи. Нужно выбраться из этой дыры.",
         "type": "dialogue"
     },
     {
         "character": "danila",
-        "expression": "thinking",
+        "expression": "casual_thinking",
         "text": "Пойду на улицу. Вдруг кому-то нужны руки, которые не боятся грязной работы. Курьер, грузчик, вышибала — плевать. Лишь бы платили.",
         "type": "dialogue"
     },
@@ -114,7 +114,7 @@
         "character": "danila",
         "side": "left",
         "animation": "enter",
-        "expression": "worried",
+        "expression": "casual_worried",
         "text": "(Мысли) Желудок сводит спазмом. Я не ел со вчерашнего вечера, когда в приюте давали кашу. Надо найти подработку прямо сейчас. Иначе до завтра я просто не дотяну.",
         "type": "dialogue"
     },
@@ -139,7 +139,7 @@
                     {
                         "character": "danila",
                         "side": "left",
-                        "expression": "neutral",
+                        "expression": "casual_neutral",
                         "text": "Осталась одна. Извини, зажигалка не работает. Держи.",
                         "type": "dialogue"
                     },
@@ -165,7 +165,7 @@
                     {
                         "character": "danila",
                         "side": "left",
-                        "expression": "angry",
+                        "expression": "casual_angry",
                         "text": "Не курю. И тебе не советую. Лёгкие быстрее выплюнешь.",
                         "type": "dialogue"
                     },
@@ -191,7 +191,7 @@
                     {
                         "character": "danila",
                         "side": "left",
-                        "expression": "angry",
+                        "expression": "casual_angry",
                         "text": "Отвали, дед. И без тебя тошно. У самого ни гроша, ещё и ты тут пристал.",
                         "type": "dialogue"
                     },
@@ -216,7 +216,7 @@
     },
     {
         "character": "danila",
-        "expression": "sad",
+        "expression": "casual_sad",
         "text": "(Тяжело вздыхает) Ищу. Фасовочный завод, грузчик, мусорщик — сейчас уже плевать. Лишь бы зубы на полку не положить от голода.",
         "type": "dialogue"
     },
@@ -229,7 +229,7 @@
     },
     {
         "character": "danila",
-        "expression": "surprised",
+        "expression": "casual_surprised",
         "text": "Русский? Обоянь? Никогда не слышал.",
         "type": "dialogue"
     },
@@ -262,7 +262,7 @@
     },
     {
         "character": "danila",
-        "expression": "serious",
+        "expression": "casual_serious",
         "text": "Звучит мрачно. Но у меня нет выбора, дед. Без образования мозгами не заработаешь.",
         "type": "dialogue"
     },
@@ -275,7 +275,7 @@
     },
     {
         "character": "danila",
-        "expression": "surprised",
+        "expression": "casual_surprised",
         "text": "Что ты несёшь?",
         "type": "dialogue"
     },
@@ -288,7 +288,7 @@
     },
     {
         "character": "danila",
-        "expression": "thinking",
+        "expression": "casual_thinking",
         "text": "Шпионы? Дед, ты стекломоя перепил? Какая разведка? Кому в госбезопасности нужен сирота из трущоб с девятью классами образования?",
         "type": "dialogue"
     },
@@ -315,13 +315,13 @@
     },
     {
         "character": "danila",
-        "expression": "thinking",
+        "expression": "casual_thinking",
         "text": "(Мысли) Звучит как бред сумасшедшего... Пахнет как бред сумасшедшего. Но в его словах есть жуткая, холодная логика. Приют научил меня выживать в любых условиях. Чем не агентурная база?",
         "type": "dialogue"
     },
     {
         "character": "danila",
-        "expression": "neutral",
+        "expression": "casual_neutral",
         "text": "Где находится эта 'Академия'?",
         "type": "dialogue"
     },
@@ -356,13 +356,13 @@
                     {
                         "character": "danila",
                         "side": "left",
-                        "expression": "sad",
+                        "expression": "casual_sad",
                         "text": "Подавись. Это мои последние деньги на сегодня. Я рассчитывал купить на них хлеб и колбасу.",
                         "type": "dialogue"
                     },
                     {
                         "character": "danila",
-                        "expression": "serious",
+                        "expression": "casual_serious",
                         "text": "Но ты заработал их честно. За ценную наводку надо платить.",
                         "type": "dialogue"
                     },
@@ -395,7 +395,7 @@
                     {
                         "character": "danila",
                         "side": "left",
-                        "expression": "angry",
+                        "expression": "casual_angry",
                         "text": "Я же сказал — я пуст! Иди разводи глупых туристов в центре города, старый хрен. Адрес я и так на Голубятниковском форуме найду.",
                         "type": "dialogue"
                     },
@@ -427,13 +427,13 @@
     },
     {
         "character": "danila",
-        "expression": "serious",
+        "expression": "casual_serious",
         "text": "(Мысли) Академия Разведки... Звучит безумно, абсурдно и как билет в один конец. Но лучше бросить кости там, чем медленно гнить за фасовочным конвейером.",
         "type": "dialogue"
     },
     {
         "character": "danila",
-        "expression": "determined_factory",
+        "expression": "casual_determined",
         "text": "(Вслух) Пора взглянуть на карту города. Варшава, покажи мне свои секреты.",
         "type": "dialogue"
     },

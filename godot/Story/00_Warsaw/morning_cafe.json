@@ -16,7 +16,7 @@
         "character": "danila",
         "side": "left",
         "animation": "enter",
-        "expression": "neutral",
+        "expression": "casual_neutral",
         "text": "Одно кофе и бутерброд, пожалуйста.",
         "type": "dialogue"
     },
@@ -62,7 +62,7 @@
                     },
                     {
                         "character": "danila",
-                        "expression": "thinking",
+                        "expression": "casual_thinking",
                         "text": "(Мысли) Интересно... Что они знают? На заводе действительно что-то странное? Нужно запомнить.",
                         "type": "dialogue"
                     },
@@ -81,7 +81,7 @@
                 "children": [
                     {
                         "character": "danila",
-                        "expression": "neutral",
+                        "expression": "casual_neutral",
                         "text": "(Мысли) Не стоит совать нос в чужие дела. Пока что.",
                         "type": "dialogue"
                     }
@@ -92,7 +92,7 @@
     },
     {
         "character": "danila",
-        "expression": "neutral",
+        "expression": "casual_neutral",
         "text": "Неплохой кофе. По крайней мере, живот не бурчит.",
         "type": "dialogue"
     }

@@ -43,7 +43,7 @@
                         "type": "dialogue",
                         "character": "danila",
                         "text": "Решил зайти выпить. И посмотреть на лучшего бармена в Восточной Варшаве.",
-                        "expression": "smile",
+                        "expression": "casual_happy",
                         "side": "left"
                     },
                     {
@@ -57,7 +57,7 @@
                         "type": "dialogue",
                         "character": "danila",
                         "text": "Как скажешь. Слабость так слабость. Налей мне чего-нибудь, стресс.",
-                        "expression": "neutral",
+                        "expression": "casual_neutral",
                         "side": "left"
                     },
                     {
@@ -98,7 +98,7 @@
                         "type": "dialogue",
                         "character": "danila",
                         "text": "Мне как обычно.",
-                        "expression": "neutral",
+                        "expression": "casual_neutral",
                         "side": "left"
                     },
                     {
@@ -148,7 +148,7 @@
                                         "type": "dialogue",
                                         "character": "danila",
                                         "text": "Пиво. Обычное.",
-                                        "expression": "neutral",
+                                        "expression": "casual_neutral",
                                         "side": "left"
                                     },
                                     {
@@ -191,7 +191,7 @@
                                                 "type": "dialogue",
                                                 "character": "danila",
                                                 "text": "(Мысли) Кажется, я перебрал... Третья кружка была лишней...",
-                                                "expression": "tired",
+                                                "expression": "casual_tired",
                                                 "side": "left"
                                             },
                                             {
@@ -205,7 +205,7 @@
                                                 "type": "dialogue",
                                                 "character": "danila",
                                                 "text": "Всё нормально... просто комната немного вращается...",
-                                                "expression": "tired",
+                                                "expression": "casual_tired",
                                                 "side": "left"
                                             },
                                             {
@@ -235,7 +235,7 @@
                                                         "type": "dialogue",
                                                         "character": "danila",
                                                         "text": "(Бормочет) Ты хорошо пахнешь...",
-                                                        "expression": "tired",
+                                                        "expression": "casual_tired",
                                                         "side": "left"
                                                     },
                                                     {
@@ -267,7 +267,7 @@
                                                         "type": "dialogue",
                                                         "character": "danila",
                                                         "text": "(Мысли) Штирлиц был пьян. Но Штирлицу было тепло.",
-                                                        "expression": "tired",
+                                                        "expression": "casual_tired",
                                                         "side": "left"
                                                     }
                                                 ],
@@ -283,7 +283,7 @@
                                                         "type": "dialogue",
                                                         "character": "danila",
                                                         "text": "Не надо. Свежий воздух поможет.",
-                                                        "expression": "tired",
+                                                        "expression": "casual_tired",
                                                         "side": "left"
                                                     },
                                                     {
@@ -312,7 +312,7 @@
                                         "type": "dialogue",
                                         "character": "danila",
                                         "text": "Денег нет.",
-                                        "expression": "sad",
+                                        "expression": "casual_sad",
                                         "side": "left"
                                     },
                                     {
@@ -368,7 +368,7 @@
                                         "type": "dialogue",
                                         "character": "danila",
                                         "text": "Водку. И информацию.",
-                                        "expression": "serious",
+                                        "expression": "casual_serious",
                                         "side": "left"
                                     },
                                     {
@@ -404,14 +404,14 @@
                                         "type": "dialogue",
                                         "character": "danila",
                                         "text": "(Мысли) Обломов лично? Это шанс, который нельзя упустить.",
-                                        "expression": "thinking",
+                                        "expression": "casual_thinking",
                                         "side": "left"
                                     },
                                     {
                                         "type": "dialogue",
                                         "character": "danila",
                                         "text": "Спасибо. Это ценная информация.",
-                                        "expression": "serious",
+                                        "expression": "casual_serious",
                                         "side": "left"
                                     },
                                     {
@@ -472,7 +472,7 @@
                                                         "type": "dialogue",
                                                         "character": "danila",
                                                         "text": "(Мысли) Определённо волнуется.",
-                                                        "expression": "tired",
+                                                        "expression": "casual_tired",
                                                         "side": "left"
                                                     }
                                                 ],
@@ -503,7 +503,7 @@
                                         "type": "dialogue",
                                         "character": "danila",
                                         "text": "Кошелёк пуст.",
-                                        "expression": "sad",
+                                        "expression": "casual_sad",
                                         "side": "left"
                                     },
                                     {
@@ -524,7 +524,7 @@
                                 "type": "dialogue",
                                 "character": "danila",
                                 "text": "Просто посижу.",
-                                "expression": "neutral",
+                                "expression": "casual_neutral",
                                 "side": "left"
                             },
                             {
@@ -542,7 +542,7 @@
                                         "type": "dialogue",
                                         "character": "danila",
                                         "text": "(Мысли) Забавно. Она делает вид, что ей всё равно, но каждые полминуты украдкой бросает на меня взгляд.",
-                                        "expression": "smile",
+                                        "expression": "casual_happy",
                                         "side": "left"
                                     },
                                     {
@@ -554,7 +554,7 @@
                                         "type": "dialogue",
                                         "character": "danila",
                                         "text": "Я не просил печенье.",
-                                        "expression": "neutral",
+                                        "expression": "casual_neutral",
                                         "side": "left"
                                     },
                                     {
@@ -583,7 +583,7 @@
                 "type": "dialogue",
                 "character": "danila",
                 "text": "(Мысли) Пора идти. Дела не ждут.",
-                "expression": "tired",
+                "expression": "casual_tired",
                 "side": "left"
             }
         ],
@@ -618,7 +618,7 @@
                         "type": "dialogue",
                         "character": "danila",
                         "text": "Не помешал?",
-                        "expression": "neutral",
+                        "expression": "casual_neutral",
                         "side": "left"
                     },
                     {
@@ -644,7 +644,7 @@
                         "type": "dialogue",
                         "character": "danila",
                         "text": "Я много где бывал. И много чего делал. Вещи, которыми не гордятся.",
-                        "expression": "tired",
+                        "expression": "casual_tired",
                         "side": "left"
                     },
                     {
@@ -727,14 +727,14 @@
                                                 "type": "dialogue",
                                                 "character": "danila",
                                                 "text": "Я никому не скажу. Это будет нашей коммерческой тайной.",
-                                                "expression": "smile",
+                                                "expression": "casual_happy",
                                                 "side": "left"
                                             },
                                             {
                                                 "type": "dialogue",
                                                 "character": "danila",
                                                 "text": "(Мысли) Привязываться к гражданским — фатальная ошибка для агента. Но ради этого момента стоило нарушить все уставы КГБ.",
-                                                "expression": "thinking",
+                                                "expression": "casual_thinking",
                                                 "side": "left"
                                             },
                                             {
@@ -749,7 +749,7 @@
                                                 "type": "dialogue",
                                                 "character": "danila",
                                                 "text": "(Мысли) Пора. Варшава не спит, и мне тоже нельзя расслабляться.",
-                                                "expression": "serious",
+                                                "expression": "casual_serious",
                                                 "side": "left"
                                             },
                                             {
@@ -769,7 +769,7 @@
                                                 "type": "dialogue",
                                                 "character": "danila",
                                                 "text": "Спасибо. Я сам справлюсь.",
-                                                "expression": "neutral",
+                                                "expression": "casual_neutral",
                                                 "side": "left"
                                             },
                                             {
@@ -788,7 +788,7 @@
                                                 "type": "dialogue",
                                                 "character": "danila",
                                                 "text": "(Мысли) Пора. Варшава не спит, и мне тоже нельзя расслабляться.",
-                                                "expression": "serious",
+                                                "expression": "casual_serious",
                                                 "side": "left"
                                             },
                                             {
@@ -809,7 +809,7 @@
                                 "type": "dialogue",
                                 "character": "danila",
                                 "text": "Спасибо. Я сам.",
-                                "expression": "neutral",
+                                "expression": "casual_neutral",
                                 "side": "left"
                             },
                             {
@@ -823,7 +823,7 @@
                                 "type": "dialogue",
                                 "character": "danila",
                                 "text": "(Мысли) Пора. Варшава не спит, и мне тоже нельзя расслабляться.",
-                                "expression": "serious",
+                                "expression": "casual_serious",
                                 "side": "left"
                             },
                             {
@@ -900,7 +900,7 @@
                                 "type": "dialogue",
                                 "character": "danila",
                                 "text": "Ты оглох, мусор? Дама сказала, что ты больше не пьёшь.",
-                                "expression": "serious_factory",
+                                "expression": "casual_serious",
                                 "side": "left"
                             },
                             {
@@ -914,7 +914,7 @@
                                 "type": "dialogue",
                                 "character": "danila",
                                 "text": "Пшёл вон. Пока я не сделал из тебя инвалида.",
-                                "expression": "angry",
+                                "expression": "casual_angry",
                                 "side": "left"
                             },
                             {
@@ -926,7 +926,7 @@
                                 "type": "dialogue",
                                 "character": "danila",
                                 "text": "(Мысли) Вкусно. И правда домашнее. Но шпиону нельзя привлекать внимание... Чёрт, инстинкты сработали быстрее разума.",
-                                "expression": "thinking",
+                                "expression": "casual_thinking",
                                 "side": "left"
                             },
                             {
@@ -940,7 +940,7 @@
                                 "type": "dialogue",
                                 "character": "danila",
                                 "text": "Ага. И пока ты бы его доставала, он бы снёс тебе пол-лица.",
-                                "expression": "serious",
+                                "expression": "casual_serious",
                                 "side": "left"
                             },
                             {
@@ -966,7 +966,7 @@
                                 "type": "dialogue",
                                 "character": "danila",
                                 "text": "(Мысли) Она плачет. Я видел смерти товарищей, я пытал врагов, я выживал в тайге... Но женские слёзы — это то, к чему академия КГБ меня не готовила.",
-                                "expression": "tired",
+                                "expression": "casual_tired",
                                 "side": "left"
                             },
                             {
@@ -977,7 +977,7 @@
                                         "type": "dialogue",
                                         "character": "danila",
                                         "text": "(Мысли) Она пыталась быть сильной ради меня... Но она просто напуганная девушка.",
-                                        "expression": "thinking",
+                                        "expression": "casual_thinking",
                                         "side": "left"
                                     },
                                     {
@@ -1008,7 +1008,7 @@
                                                         "type": "dialogue",
                                                         "character": "danila",
                                                         "text": "Успокаиваю тебя. Говорят, это помогает.",
-                                                        "expression": "smile",
+                                                        "expression": "casual_happy",
                                                         "side": "left"
                                                     },
                                                     {
@@ -1027,7 +1027,7 @@
                                                         "type": "dialogue",
                                                         "character": "danila",
                                                         "text": "Всё закончилось. Ты в безопасности.",
-                                                        "expression": "neutral",
+                                                        "expression": "casual_neutral",
                                                         "side": "left"
                                                     },
                                                     {
@@ -1054,7 +1054,7 @@
                                                         "type": "dialogue",
                                                         "character": "danila",
                                                         "text": "Ты молодец. Главное, что всё обошлось. Будь сильнее.",
-                                                        "expression": "smile",
+                                                        "expression": "casual_happy",
                                                         "side": "left"
                                                     },
                                                     {
@@ -1074,7 +1074,7 @@
                                         "type": "dialogue",
                                         "character": "danila",
                                         "text": "Не реви. Главное, что всё обошлось.",
-                                        "expression": "neutral",
+                                        "expression": "casual_neutral",
                                         "side": "left"
                                     },
                                     {
@@ -1112,14 +1112,14 @@
                                 "type": "dialogue",
                                 "character": "danila",
                                 "text": "(Мысли) Воздух здесь настолько густой от сигаретного дыма и перегара, что его можно резать ножом и мазать на хлеб. Идеальное место для сбора агентурных данных.",
-                                "expression": "tired",
+                                "expression": "casual_tired",
                                 "side": "left"
                             },
                             {
                                 "type": "dialogue",
                                 "character": "danila",
                                 "text": "(Мысли) Пьяные языки не умеют держать секреты. Если Синдикат Обломова где-то и наследил, то местные работяги точно об этом болтают за кружкой тёплого нефильтрованного.",
-                                "expression": "thinking",
+                                "expression": "casual_thinking",
                                 "side": "left"
                             },
                             {
@@ -1157,7 +1157,7 @@
                                                 "type": "dialogue",
                                                 "character": "danila",
                                                 "text": "Давай помогу. Тактическая задумка, говоришь?",
-                                                "expression": "smile",
+                                                "expression": "casual_happy",
                                                 "side": "left"
                                             },
                                             {
@@ -1176,7 +1176,7 @@
                                                 "type": "dialogue",
                                                 "character": "danila",
                                                 "text": "(Молча скрещивает руки и ждёт)",
-                                                "expression": "serious",
+                                                "expression": "casual_serious",
                                                 "side": "left"
                                             },
                                             {
@@ -1227,7 +1227,7 @@
                                                         "type": "dialogue",
                                                         "character": "danila",
                                                         "text": "Налей кружку своего знаменитого разливного.",
-                                                        "expression": "neutral",
+                                                        "expression": "casual_neutral",
                                                         "side": "left"
                                                     },
                                                     {
@@ -1241,7 +1241,7 @@
                                                         "type": "dialogue",
                                                         "character": "danila",
                                                         "text": "(Мысли) Отличная дрянь. Отбивает все вкусовые рецепторы на неделю вперёд.",
-                                                        "expression": "thinking_factory",
+                                                        "expression": "casual_thinking",
                                                         "side": "left"
                                                     }
                                                 ],
@@ -1250,7 +1250,7 @@
                                                         "type": "dialogue",
                                                         "character": "danila",
                                                         "text": "Чёрт... У меня даже десятки нет.",
-                                                        "expression": "sad",
+                                                        "expression": "casual_sad",
                                                         "side": "left"
                                                     },
                                                     {
@@ -1298,7 +1298,7 @@
                                                         "type": "dialogue",
                                                         "character": "danila",
                                                         "text": "Пятьдесят злотых. Налей мне самой чистой 'Слёзы Зубра', Эрика. И скажи... что вообще в городе происходит?",
-                                                        "expression": "serious",
+                                                        "expression": "casual_serious",
                                                         "side": "left"
                                                     },
                                                     {
@@ -1312,7 +1312,7 @@
                                                         "type": "dialogue",
                                                         "character": "danila",
                                                         "text": "КХА! Ядрёная... Так что насчёт слухов?",
-                                                        "expression": "panting",
+                                                        "expression": "casual_tired",
                                                         "side": "left"
                                                     },
                                                     {
@@ -1333,7 +1333,7 @@
                                                         "type": "dialogue",
                                                         "character": "danila",
                                                         "text": "Ты слишком близко. Я чувствую запах твоего шампуня.",
-                                                        "expression": "surprised",
+                                                        "expression": "casual_surprised",
                                                         "side": "left"
                                                     },
                                                     {
@@ -1367,7 +1367,7 @@
                                                         "type": "dialogue",
                                                         "character": "danila",
                                                         "text": "Товарняки до Обояни? Интересно... Спасибо за водку, Эрика. И за болтливость.",
-                                                        "expression": "thinking",
+                                                        "expression": "casual_thinking",
                                                         "side": "left"
                                                     }
                                                 ],
@@ -1376,7 +1376,7 @@
                                                         "type": "dialogue",
                                                         "character": "danila",
                                                         "text": "Ой. Кошелёк-то пуст.",
-                                                        "expression": "sad",
+                                                        "expression": "casual_sad",
                                                         "side": "left"
                                                     },
                                                     {
@@ -1403,7 +1403,7 @@
                                 "type": "dialogue",
                                 "character": "danila",
                                 "text": "(Мысли) Пора уходить. От местной атмосферы начинает болеть голова.",
-                                "expression": "tired",
+                                "expression": "casual_tired",
                                 "side": "left"
                             },
                             {

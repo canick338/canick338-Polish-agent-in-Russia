@@ -10,6 +10,7 @@ const PAUSE_MENU_SCENE := preload("res://PauseMenu.tscn")
 const WORLD_MAP_SCENE := preload("res://WorldMap.tscn")
 
 var _current_scene_path: String = ""
+var _pending_destination_scene: String = ""
 var _scene_player: ScenePlayer = null
 var _casino_instance: Control = null
 var _main_menu_instance: Control = null
@@ -70,6 +71,7 @@ func show_main_menu() -> void:
 
 func return_to_main_menu() -> void:
 	"""Очищает все активные сцены и возвращает в главное меню"""
+	_pending_destination_scene = ""
 	if _scene_player:
 		_scene_player.queue_free()
 		_scene_player = null
@@ -126,15 +128,26 @@ func show_world_map() -> void:
 		_world_map_instance = WORLD_MAP_SCENE.instantiate()
 		add_child(_world_map_instance)
 		_world_map_instance.scene_requested.connect(_on_world_map_scene_requested)
+		if _world_map_instance.has_signal("transit_event_requested"):
+			_world_map_instance.transit_event_requested.connect(_on_world_map_transit_event_requested)
 	else:
 		push_error("WorldMap scene not found!")
 
 func _on_world_map_scene_requested(path: String) -> void:
+	_pending_destination_scene = ""
 	if _world_map_instance:
 		_world_map_instance.queue_free()
 		_world_map_instance = null
 		
 	_play_scene_from_path(path)
+
+func _on_world_map_transit_event_requested(event_path: String, destination_path: String) -> void:
+	"""Plays a short random transit encounter on the way to destination_path without losing the trip or time."""
+	_pending_destination_scene = destination_path
+	if _world_map_instance:
+		_world_map_instance.queue_free()
+		_world_map_instance = null
+	_play_scene_from_path(event_path)
 
 func _play_scene_from_path(path: String, start_node: int = 0, restored_background: String = "") -> void:
 	_current_scene_path = path
@@ -180,6 +193,7 @@ func get_current_state() -> Dictionary:
 
 func load_from_state(state: Dictionary) -> void:
 	"""Восстанавливает игру из сохранённого состояния."""
+	_pending_destination_scene = ""
 	var scene_path = state.get("scene_path", "")
 	var node_idx = int(state.get("node_index", 0))
 	var bg_id = str(state.get("background_id", ""))
@@ -235,6 +249,14 @@ func _on_main_menu_start_game() -> void:
 		_play_scene_from_path("res://Story/00_Warsaw/01_intro_streets.json")
 
 func _on_ScenePlayer_scene_finished() -> void:
+	# Если закончилась дорожная случайная встреча — доставляем игрока в изначально выбранную локацию БЕЗ траты времени
+	if _pending_destination_scene != "":
+		var dest := _pending_destination_scene
+		_pending_destination_scene = ""
+		Variables.add_variable("random_event_is_transit", 0)
+		_play_scene_from_path(dest)
+		return
+
 	if _scene_player and _scene_player.next_scene_path != "":
 		var next_path = _scene_player.next_scene_path
 		_scene_player.next_scene_path = ""
