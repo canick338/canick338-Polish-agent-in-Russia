@@ -43,7 +43,7 @@ func _ready() -> void:
 
 func show_image(texture_path: String, transition_time: float = 0.5) -> void:
 	"""Shows a new CG image with a fade transition."""
-	if not FileAccess.file_exists(texture_path):
+	if not ResourceLoader.exists(texture_path):
 		push_error("Cinematic image not found: " + texture_path)
 		return
 

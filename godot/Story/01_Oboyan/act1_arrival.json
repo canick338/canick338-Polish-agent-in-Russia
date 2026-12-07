@@ -129,7 +129,7 @@
 					{
 						"args": [
 							"suspicion_level",
-							"20"
+							"+20"
 						],
 						"name": "set",
 						"type": "command"
@@ -160,7 +160,7 @@
 					{
 						"args": [
 							"suspicion_level",
-							"5"
+							"+5"
 						],
 						"name": "set",
 						"type": "command"
@@ -168,7 +168,7 @@
 					{
 						"args": [
 							"friendship_anna",
-							"10"
+							"+10"
 						],
 						"name": "set",
 						"type": "command"
@@ -193,7 +193,7 @@
 					{
 						"args": [
 							"suspicion_level",
-							"10"
+							"+10"
 						],
 						"name": "set",
 						"type": "command"
@@ -322,7 +322,7 @@
 					{
 						"args": [
 							"suspicion_level",
-							"5"
+							"+5"
 						],
 						"name": "set",
 						"type": "command"
@@ -343,7 +343,7 @@
 					{
 						"args": [
 							"suspicion_level",
-							"15"
+							"+15"
 						],
 						"name": "set",
 						"type": "command"
@@ -366,7 +366,7 @@
 					{
 						"args": [
 							"suspicion_level",
-							"20"
+							"+20"
 						],
 						"name": "set",
 						"type": "command"
@@ -390,7 +390,10 @@
 		"type": "dialogue"
 	},
 	{
-		"args": ["oboyan_act1_done", 1],
+		"args": [
+			"oboyan_act1_done",
+			1
+		],
 		"name": "set",
 		"type": "command"
 	},

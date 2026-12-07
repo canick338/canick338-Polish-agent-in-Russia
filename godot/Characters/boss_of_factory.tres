@@ -17,8 +17,11 @@ position_offset = Vector2(0, 0)
 default_image = "neutral"
 images = {
 "neutral": ExtResource("2"),
+"serious": ExtResource("2"),
 "suspicious": ExtResource("3"),
+"sad": ExtResource("3"),
 "happy": ExtResource("4"),
-"angry": ExtResource("5")
+"angry": ExtResource("5"),
+"shocked": ExtResource("5")
 }
 

@@ -22,19 +22,29 @@ func _ready() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
-		# Toggle pause menu
 		if not get_tree().paused:
-			# Check if we are in main menu, usually we don't pause inside main menu
-			if _main_menu_instance != null:
+			if _main_menu_instance != null or get_node_or_null("SplashScreen") != null:
 				return
-				
 			show_pause_menu()
+	elif event is InputEventKey and event.pressed and not event.echo:
+		if _main_menu_instance != null or get_tree().paused:
+			return
+		if event.keycode == KEY_F5:
+			GameGlobal.capture_pending_screenshot()
+			GameGlobal.save_game(0)
+			if has_node("/root/NotificationLayer"):
+				get_node("/root/NotificationLayer").show_notification("Быстрое сохранение (F5)")
+		elif event.keycode == KEY_F9:
+			if GameGlobal.load_game(0):
+				if has_node("/root/NotificationLayer"):
+					get_node("/root/NotificationLayer").show_notification("Загружено быстрое сохранение (F9)")
 
 func show_pause_menu():
 	if PAUSE_MENU_SCENE:
+		# Capture clean gameplay frame BEFORE PauseMenu overlays the screen
+		GameGlobal.capture_pending_screenshot()
 		var menu = PAUSE_MENU_SCENE.instantiate()
 		add_child(menu)
-		# Menu script handles pausing the tree in _ready
 
 func _show_splash() -> void:
 	"""Показать заставку студии перед главным меню"""
@@ -126,7 +136,7 @@ func _on_world_map_scene_requested(path: String) -> void:
 		
 	_play_scene_from_path(path)
 
-func _play_scene_from_path(path: String, start_node: int = 0) -> void:
+func _play_scene_from_path(path: String, start_node: int = 0, restored_background: String = "") -> void:
 	_current_scene_path = path
 
 	if _scene_player:
@@ -135,13 +145,14 @@ func _play_scene_from_path(path: String, start_node: int = 0) -> void:
 	_scene_player = SCENE_PLAYER.instantiate()
 	add_child(_scene_player)
 	
+	AudioManager.play_scene_bgm(path)
 	var loader = JSONDialogueLoader.new()
 	var tree = loader.load_scene(path)
 	if tree:
 		_scene_player.load_scene(tree)
 		_scene_player.scene_finished.connect(_on_ScenePlayer_scene_finished)
 		_scene_player.restart_requested.connect(_on_ScenePlayer_restart_requested)
-		_scene_player.run_scene(start_node)
+		_scene_player.run_scene(start_node, restored_background)
 	else:
 		push_error("Failed to load scene from path: " + path)
 		show_world_map()
@@ -156,11 +167,13 @@ func get_current_state() -> Dictionary:
 	"""Returns current game state for saving."""
 	var state = {
 		"scene_path": _current_scene_path,
-		"node_index": 0
+		"node_index": 0,
+		"background_id": ""
 	}
 	
 	if _scene_player:
 		state["node_index"] = _scene_player.get_current_position()
+		state["background_id"] = _scene_player.get_current_background()
 	
 	return state
 
@@ -169,6 +182,7 @@ func load_from_state(state: Dictionary) -> void:
 	"""Восстанавливает игру из сохранённого состояния."""
 	var scene_path = state.get("scene_path", "")
 	var node_idx = int(state.get("node_index", 0))
+	var bg_id = str(state.get("background_id", ""))
 	
 	# Очищаем все активные сцены перед загрузкой
 	if _scene_player:
@@ -185,7 +199,7 @@ func load_from_state(state: Dictionary) -> void:
 		_main_menu_instance = null
 	
 	if scene_path != "":
-		_play_scene_from_path(scene_path, node_idx)
+		_play_scene_from_path(scene_path, node_idx, bg_id)
 	else:
 		show_world_map()
 

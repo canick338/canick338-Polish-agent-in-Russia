@@ -1,6 +1,6 @@
 ## Loads and plays a scene's dialogue sequences, delegating to other nodes to display images or text.
 class_name ScenePlayer
-extends Node
+extends Control
 
 signal scene_finished
 signal restart_requested
@@ -29,11 +29,26 @@ var _cutscene_player: Control = null
 var _minigame_instance: Control = null
 var _cinematic_layer: Control = null
 var _current_node_index := 0  # Track current position for save/load
+var _current_background_id := ""  # Track current background for save/load
+var _dialogue_history: Array[Dictionary] = []
+
+
+func _ready() -> void:
+	add_to_group("ScenePlayer")
 
 
 func get_current_position() -> int:
 	"""Returns the current dialogue node index for save/load."""
 	return _current_node_index
+
+
+func get_current_background() -> String:
+	return _current_background_id
+
+
+func get_dialogue_history() -> Array[Dictionary]:
+	return _dialogue_history
+
 
 @onready var _text_box := $TextBox
 @onready var _character_displayer := $CharacterDisplayer
@@ -41,55 +56,46 @@ func get_current_position() -> int:
 @onready var _background := $Background
 
 
-func run_scene(start_key: int = 0) -> void:
+func run_scene(start_key: int = 0, restored_background: String = "") -> void:
 	# Ensure all @onready variables are initialized
 	if not is_node_ready():
 		await ready
 	
 	# If resuming from a saved position, restore background
-	if start_key > 0:
+	if restored_background != "":
+		_apply_background(restored_background)
+	elif start_key > 0:
 		_restore_background_for_position(start_key)
 	
 	var key = start_key
 	_current_node_index = start_key
 	while key != KEY_END_OF_SCENE:
+		if not is_inside_tree():
+			return
 		_current_node_index = key  # Update position tracker
-		# Проверяем, что key валидный
 		if not _scene_data.has(key):
-			# В новом парсере блоки часто указывают на оригинальный индекс + 1, который может выходить за пределы
-			print("End of scene reached (key %d not found in %d nodes)." % [key, _scene_data.size()])
 			break
 		
 		var node: SceneTranspiler.BaseNode = _scene_data[key]
-		print("Processing node at key %d: type=%s (Script: %s), next=%d" % [key, node.get_class(), node.get_script().resource_path.get_file() if node.get_script() else "Native", node.next])
-		
-		# Debug for Minigame Node
-		if node is SceneTranspiler.MinigameCommandNode:
-			print(">>> FOUND MINIGAME NODE! Name: ", node.minigame_name)
 			
 		var character: Character = null
 		if "character" in node and node.character != "":
 			if node.character.begins_with("==="):
-				# System message or separator, not a real character
 				character = null
 			else:
 				character = ResourceDB.get_character(node.character)
 		else:
 			character = ResourceDB.get_narrator()
 		
-		# Проверка на null персонажа
 		if not character:
 			var char_id = node.character if "character" in node and node.character != "" else "narrator"
 			
-			# Don't error on system messages
 			if not char_id.begins_with("==="):
 				push_error("Character not found: " + char_id)
-				character = ResourceDB.get_narrator()  # Fallback на narrator
+				character = ResourceDB.get_narrator()
 			
-			# Если narrator тоже не найден, создаем минимальный fallback
 			if not character and not char_id.begins_with("==="):
 				push_error("Narrator not found! Creating fallback character.")
-				# Создаем минимальный Character ресурс программно
 				character = Character.new()
 				character.id = "narrator"
 				character.display_name = ""
@@ -100,16 +106,11 @@ func run_scene(start_key: int = 0) -> void:
 			var evt_name = node.event.get("name", "")
 			var evt_args = node.event.get("args", [])
 			if evt_name != "":
-				print("ScenePlayer emitting event: ", evt_name, evt_args)
 				scene_event.emit(evt_name, evt_args)
 				
-				# Natively handle specific built-in signals
 				if evt_name == "shake_camera":
-					var intensity = 1.0
-					if evt_args.size() > 0:
-						intensity = float(evt_args[0])
-					if _cinematic_layer:
-						_cinematic_layer.trigger_impact(intensity)
+					var intensity = float(evt_args[0]) if evt_args.size() > 0 else 1.0
+					_trigger_screen_shake(intensity)
 				elif evt_name == "play_music":
 					if evt_args.size() > 0:
 						AudioManager.play_bgm(str(evt_args[0]))
@@ -117,44 +118,24 @@ func run_scene(start_key: int = 0) -> void:
 					AudioManager.stop_bgm()
 				elif evt_name == "play_sfx":
 					if evt_args.size() > 0:
-						var vol = -5.0
-						if evt_args.size() > 1: vol = float(evt_args[1])
+						var vol = float(evt_args[1]) if evt_args.size() > 1 else -5.0
 						AudioManager.play_sfx(str(evt_args[0]), vol)
 				elif evt_name == "shake_and_play_sfx":
-					var intensity = 1.0
-					if evt_args.size() > 0:
-						intensity = float(evt_args[0])
-					if _cinematic_layer:
-						_cinematic_layer.trigger_impact(intensity)
+					var intensity = float(evt_args[0]) if evt_args.size() > 0 else 1.0
+					_trigger_screen_shake(intensity)
 					if evt_args.size() > 1:
-						var vol = -5.0
-						if evt_args.size() > 2: vol = float(evt_args[2])
+						var vol = float(evt_args[2]) if evt_args.size() > 2 else -5.0
 						AudioManager.play_sfx(str(evt_args[1]), vol)
 
 		if node is SceneTranspiler.BackgroundCommandNode:
-			if node.background == "black":
-				if _background:
-					_background.texture = null
-					# Ensure it looks black (if behind is black)
-					# Or we could have a black resource.
-					# For now, null texture usually means transparent/black depending on setup.
-					print("Background set to black (cleared).")
-			else:
-				var bg: Background = ResourceDB.get_background(node.background)
-				if bg and bg.texture:
-					if _background:
-						_background.texture = bg.texture
-						# Auto-unlock gallery photo for this background
-						_try_unlock_gallery_photo(node.background)
-					else:
-						push_error("Background node not ready!")
-				else:
-					push_error("Background not found: " + node.background)
+			_apply_background(node.background)
 			
 			# Handle transition if specified
 			if "transition" in node and node.transition != "" and TRANSITIONS.has(node.transition):
 				call(TRANSITIONS[node.transition])
 				await self.transition_finished
+				if not is_inside_tree():
+					return
 				
 			# Hide cinematic layer if we transition to a regular background
 			if _cinematic_layer and _cinematic_layer.visible:
@@ -162,31 +143,31 @@ func run_scene(start_key: int = 0) -> void:
 				_cinematic_layer.stop_idle()
 
 		# Displaying a character.
-		# Показываем персонажа только если он явно указан в узле
 		if "character" in node and node.character != "" and character:
-			var side: String = "left"  # По умолчанию слева
+			var side: String = "left"
 			if "side" in node and node.side != "":
 				side = node.side
 			var animation: String = node.animation if "animation" in node else ""
 			var expression: String = node.expression if "expression" in node else ""
 			
-			# Обновляем персонажа, но НЕ скрываем других - они остаются на экране
 			_character_displayer.display(character, side, expression, animation)
 			if not "line" in node:
 				await _character_displayer.display_finished
-		# НЕ скрываем персонажей при строках без персонажа - они остаются на экране для диалога
+				if not is_inside_tree():
+					return
 
 		# Normal text reply.
 		if "line" in node:
-			# Ensure screen is visible before showing text
 			await _ensure_visible()
+			if not is_inside_tree():
+				return
 			
-			# Убеждаемся, что text_box видим и готов к отображению
 			if not _text_box.visible:
 				_text_box.show()
 			await get_tree().process_frame
+			if not is_inside_tree():
+				return
 			
-			# Для строк без персонажа используем narrator (пустое имя)
 			var display_name = ""
 			if "character" in node and node.character != "" and character:
 				display_name = tr(character.display_name) if character else "Unknown"
@@ -194,73 +175,64 @@ func run_scene(start_key: int = 0) -> void:
 			var text_to_show = node.line
 			if "translation_key" in node and node.translation_key != "":
 				var translated = tr(node.translation_key)
-				
-				# DEBUG LOCALIZATION
-				print("LOCALE: ", TranslationServer.get_locale(), " | KEY: ", node.translation_key, " | TR: ", translated)
-				
-				# Only use translation if it returns something different from the key
-				if translated != node.translation_key:
+				if translated != node.translation_key and translated.strip_edges() != "":
 					text_to_show = translated
-				else:
-					print("MISSING TRANSLATION for: ", node.translation_key)
 			
-			_text_box.display(text_to_show, display_name)
+			var resolved_text: String = _text_box.display(text_to_show, display_name)
+			_record_history(display_name, resolved_text)
 			AudioManager.play_event("text_appear")
 			await _text_box.next_requested
+			if not is_inside_tree():
+				return
 			key = node.next
 
 		# Transition animation.
 		elif node is SceneTranspiler.TransitionCommandNode:
-			if node.transition != "":
+			if node.transition != "" and TRANSITIONS.has(node.transition):
 				AudioManager.play_event("transition_fade")
 				call(TRANSITIONS[node.transition])
 				if node.transition == "fade_out" and _character_displayer != null:
-					# Do not clear characters if we are in the middle of a cinematic sequence
 					if not (_cinematic_layer and _cinematic_layer.visible):
 						_character_displayer.clear_characters()
 				await self.transition_finished
+				if not is_inside_tree():
+					return
 			key = node.next
 
 		# Cutscene video playback
 		elif node is SceneTranspiler.CutsceneCommandNode:
 			await _play_cutscene(node.video_path, node.can_skip, node.auto_continue)
+			if not is_inside_tree():
+				return
 			key = node.next
 
 		# Minigame
 		elif node is SceneTranspiler.MinigameCommandNode:
 			await _play_minigame(node.minigame_name)
-			# После мини-игры переходим к следующему узлу (диалог "Мини-игра завершена.")
+			if not is_inside_tree():
+				return
 			key = node.next
-			print("After minigame, next key = ", key)
-			# Проверяем, что переменные установлены
-			var vars = Variables.get_stored_variables_list()
-			print("Variables after minigame: ", vars)
-			# Убеждаемся, что UI видим перед переходом к следующему узлу
 			if _text_box and not _text_box.visible:
 				_text_box.show()
-			# Небольшая задержка для стабилизации UI
 			await get_tree().process_frame
 
 		# Manage variables
 		elif node is SceneTranspiler.SetCommandNode:
 			if node.symbol == "system_pass_time":
 				AudioManager.play_event("time_pass")
-				var time = Variables.get_variable("current_time")
+				var time = int(Variables.get_variable("current_time", 0))
 				time += int(node.value)
 				if time >= 4:
 					time -= 4
-					var day = Variables.get_variable("current_day")
+					var day = int(Variables.get_variable("current_day", 1))
 					if day == 0: day = 1
 					Variables.add_variable("current_day", day + 1)
 				Variables.add_variable("current_time", time)
-				
+				Variables.add_variable("is_night", 1 if time == 3 else 0)
 			elif node.symbol == "system_sleep":
 				AudioManager.play_event("sleep")
-				# Управление временем и днями сна делегировано сюжетному JSON
-				
 			else:
 				Variables.add_variable(node.symbol, node.value)
-				
 			key = node.next
 
 		# Change to another scene
@@ -272,31 +244,56 @@ func run_scene(start_key: int = 0) -> void:
 				next_scene_path = node.scene_path
 				key = KEY_END_OF_SCENE
 
+		# Restart current scene
+		elif node is SceneTranspiler.RestartCommandNode:
+			restart_requested.emit()
+			return
+
+		# Shake screen / camera
+		elif node is SceneTranspiler.ShakeCommandNode:
+			_trigger_screen_shake(node.intensity)
+			key = node.next
+
+		# Wait pause
+		elif node is SceneTranspiler.WaitCommandNode:
+			if node.duration > 0.0:
+				await get_tree().create_timer(node.duration).timeout
+				if not is_inside_tree():
+					return
+			key = node.next
+
 		# Unlock Card/Dossier
 		elif node is SceneTranspiler.UnlockCommandNode:
 			AudioManager.play_event("unlock")
 			GameGlobal.unlock_card(node.card_id)
 			key = node.next
 
+		# Unlock Achievement
+		elif node is SceneTranspiler.AchievementCommandNode:
+			AudioManager.play_event("unlock")
+			if GameGlobal.has_method("unlock_achievement"):
+				GameGlobal.unlock_achievement(node.achievement_id)
+			key = node.next
+
 		# Cinematic CG
 		elif node is SceneTranspiler.CinematicCommandNode:
 			await _play_cinematic(node)
+			if not is_inside_tree():
+				return
 			key = node.next
 
 		# Choices.
 		elif node is SceneTranspiler.ChoiceTreeNode:
-			# Ensure screen is visible before showing choices
 			await _ensure_visible()
-			
-			# Temporary fix for the buttons not showing when there are consecutive choice nodes
-			await get_tree().process_frame
-			await get_tree().process_frame
-			await get_tree().process_frame
+			if not is_inside_tree():
+				return
 
 			AudioManager.play_event("choice_appear")
 			_text_box.display_choice(node.choices)
 
 			key = await _text_box.choice_made
+			if not is_inside_tree():
+				return
 			AudioManager.play_event("choice_select")
 
 			if key == KEY_RESTART_SCENE:
@@ -304,18 +301,11 @@ func run_scene(start_key: int = 0) -> void:
 				return
 		elif node is SceneTranspiler.ConditionalTreeNode:
 			var variables_list: Dictionary = Variables.get_stored_variables_list()
-			print("ScenePlayer: Condition Check. factory_jam_final_score = ", variables_list.get("factory_jam_final_score", "NOT_FOUND"))
-			print("ScenePlayer: All Variables: ", variables_list)
 
-			# Evaluate the if's condition
 			if _evaluate_condition(node.if_block.condition, variables_list):
 				key = node.if_block.next
 			else:
-				# Have to use this flag because we can't `continue` out of the
-				# elif loop
 				var elif_condition_fulfilled := false
-
-				# Evaluate the elif's conditions
 				for block in node.elif_blocks:
 					if _evaluate_condition(block.condition, variables_list):
 						key = block.next
@@ -324,18 +314,59 @@ func run_scene(start_key: int = 0) -> void:
 
 				if not elif_condition_fulfilled:
 					if node.else_block:
-						# Go to else
 						key = node.else_block.next
 					else:
-						# Move on
 						key = node.next
 
-		# Ensures we don't get stuck in an infinite loop if there's no line to display.
 		else:
 			key = node.next
 
-	_character_displayer.hide()
-	scene_finished.emit()
+	if is_inside_tree():
+		_character_displayer.hide()
+		scene_finished.emit()
+
+
+func _apply_background(bg_id: String) -> void:
+	_current_background_id = bg_id
+	if bg_id == "black":
+		if _background:
+			_background.texture = null
+		return
+	var bg: Background = ResourceDB.get_background(bg_id)
+	if bg and bg.texture:
+		if _background:
+			_background.texture = bg.texture
+			_try_unlock_gallery_photo(bg_id)
+		else:
+			push_error("Background node not ready!")
+	else:
+		push_error("Background not found: " + bg_id)
+
+
+func _record_history(speaker: String, line_text: String) -> void:
+	_dialogue_history.append({
+		"speaker": speaker,
+		"text": line_text,
+	})
+	if _dialogue_history.size() > 200:
+		_dialogue_history.pop_front()
+	if _text_box and _text_box.has_method("set_dialogue_history"):
+		_text_box.set_dialogue_history(_dialogue_history)
+
+
+func _trigger_screen_shake(intensity: float = 1.0) -> void:
+	if _cinematic_layer and _cinematic_layer.visible:
+		_cinematic_layer.trigger_impact(intensity)
+		return
+	var target: Control = _background if _background else self
+	var base_pos := target.position
+	var mag := 14.0 * clampf(intensity, 0.2, 3.0)
+	var tw := create_tween()
+	for i in range(6):
+		var decay := 1.0 - (float(i) / 6.0)
+		var off := Vector2(randf_range(-mag, mag) * decay, randf_range(-mag, mag) * decay)
+		tw.tween_property(target, "position", base_pos + off, 0.04)
+	tw.tween_property(target, "position", base_pos, 0.05)
 
 
 func load_scene(dialogue: SceneTranspiler.DialogueTree) -> void:
@@ -851,11 +882,12 @@ func _store_scene_data(data: Dictionary, path: String) -> void:
 const _BG_TO_GALLERY := {
 	"orphanhome": "photo_orphanage",
 	"polish_home": "photo_polish_home",
-	"pizzeria_inside": "photo_pizzeria",
-	"bar_inside": "photo_bar",
-	"polish_gateway": "photo_gateway",
+	"pizzeria_inside": "test_warsaw_3",
+	"bar_inside": "test_warsaw_4",
+	"polish_gateway": "test_warsaw_2",
+	"warsaw_street": "test_warsaw_2",
 	"factory_inside": "photo_factory",
-	"office": "photo_office",
+	"office": "test_warsaw_6",
 }
 
 func _try_unlock_gallery_photo(background_id: String) -> void:

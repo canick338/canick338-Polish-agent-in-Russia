@@ -150,7 +150,7 @@
                 {
                     "id": "jewish_shop",
                     "name": "Лавка Шломо",
-                    "description": "Купить билет и документы (500 zł).",
+                    "description": "Купить билет и документы (60 zł).",
                     "icon": "🛒",
                     "chibi": "worker",
                     "scene": "res://Story/00_Warsaw/10_jewish_shop.json",
@@ -253,6 +253,7 @@
                     "scene": "res://Story/01_Oboyan/act3_danger.json",
                     "requires": [
                         "oboyan_act2_done",
+                        "!oboyan_act3_done",
                         "!is_night"
                     ],
                     "priority": "main",

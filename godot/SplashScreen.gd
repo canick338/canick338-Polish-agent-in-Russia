@@ -7,6 +7,7 @@ signal splash_finished
 var _slides: Array[Dictionary] = []
 var _current_slide: int = -1
 var _skip_pressed: bool = false
+var _finishing: bool = false
 
 var _bg: ColorRect
 var _label_main: RichTextLabel
@@ -341,6 +342,7 @@ func _start_music() -> void:
 				var path = INTRO_MUSIC_FOLDER + "/" + clean
 				if ResourceLoader.exists(path):
 					_music_player = AudioStreamPlayer.new()
+					_music_player.bus = AudioManager.BUS_MUSIC if has_node("/root/AudioManager") else "Master"
 					_music_player.stream = load(path)
 					_music_player.volume_db = -80.0
 					add_child(_music_player)
@@ -353,6 +355,7 @@ func _start_music() -> void:
 func _preload_sounds() -> void:
 	# Create SFX player
 	_sfx_player = AudioStreamPlayer.new()
+	_sfx_player.bus = AudioManager.BUS_SFX if has_node("/root/AudioManager") else "Master"
 	_sfx_player.volume_db = -4.0
 	add_child(_sfx_player)
 	
@@ -680,21 +683,25 @@ func _wait(seconds: float) -> void:
 		elapsed += 0.05
 
 func _finish() -> void:
+	if _finishing:
+		return
+	_finishing = true
 	_show_lines(false)
 	
+	var fade_dur := 0.25 if _skip_pressed else 0.8
 	var tw = create_tween().set_parallel(true)
-	tw.tween_property(_bg, "color", Color.BLACK, 0.8)
-	tw.tween_property(_label_main, "modulate:a", 0.0, 0.6)
-	tw.tween_property(_label_sub, "modulate:a", 0.0, 0.6)
-	tw.tween_property(_skip_hint, "modulate:a", 0.0, 0.3)
+	tw.tween_property(_bg, "color", Color.BLACK, fade_dur)
+	tw.tween_property(_label_main, "modulate:a", 0.0, fade_dur * 0.8)
+	tw.tween_property(_label_sub, "modulate:a", 0.0, fade_dur * 0.8)
+	tw.tween_property(_skip_hint, "modulate:a", 0.0, 0.2)
 	for dot in _deco_dots:
-		tw.tween_property(dot, "modulate:a", 0.0, 0.3)
+		tw.tween_property(dot, "modulate:a", 0.0, 0.2)
 	if _music_player:
-		tw.tween_property(_music_player, "volume_db", -80.0, 1.5)
+		tw.tween_property(_music_player, "volume_db", -80.0, fade_dur)
 	await tw.finished
 	
-	# Brief hold then signal — menu will handle the reveal
-	await get_tree().create_timer(0.3).timeout
+	if not _skip_pressed:
+		await get_tree().create_timer(0.25).timeout
 	
 	if _music_player: _music_player.stop()
 	splash_finished.emit()

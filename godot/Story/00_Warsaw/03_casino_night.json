@@ -350,13 +350,5 @@
         "text": "Годы обучения пролетели быстро.",
         "translation_key": "PREQUEL_DANILA_3f970d9b",
         "type": "dialogue"
-    },
-    {
-        "name": "set",
-        "args": [
-            "system_pass_time",
-            1
-        ],
-        "type": "command"
     }
 ]

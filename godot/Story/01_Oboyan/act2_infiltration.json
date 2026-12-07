@@ -86,7 +86,7 @@
 					{
 						"args": [
 							"friendship_dima",
-							"5"
+							"+5"
 						],
 						"name": "set",
 						"type": "command"
@@ -111,7 +111,7 @@
 					{
 						"args": [
 							"friendship_dima",
-							"5"
+							"+5"
 						],
 						"name": "set",
 						"type": "command"
@@ -136,7 +136,7 @@
 					{
 						"args": [
 							"friendship_dima",
-							"5"
+							"+5"
 						],
 						"name": "set",
 						"type": "command"
@@ -184,7 +184,7 @@
 					{
 						"args": [
 							"suspicion_level",
-							"15"
+							"+15"
 						],
 						"name": "set",
 						"type": "command"
@@ -215,7 +215,7 @@
 					{
 						"args": [
 							"friendship_dima",
-							"5"
+							"+5"
 						],
 						"name": "set",
 						"type": "command"
@@ -240,7 +240,7 @@
 					{
 						"args": [
 							"friendship_dima",
-							"10"
+							"+10"
 						],
 						"name": "set",
 						"type": "command"
@@ -327,7 +327,7 @@
 					{
 						"args": [
 							"friendship_local",
-							"5"
+							"+5"
 						],
 						"name": "set",
 						"type": "command"
@@ -384,7 +384,7 @@
 					{
 						"args": [
 							"friendship_dima",
-							"10"
+							"+10"
 						],
 						"name": "set",
 						"type": "command"
@@ -392,7 +392,7 @@
 					{
 						"args": [
 							"suspicion_level",
-							"5"
+							"+5"
 						],
 						"name": "set",
 						"type": "command"
@@ -415,7 +415,7 @@
 					{
 						"args": [
 							"suspicion_level",
-							"5"
+							"+5"
 						],
 						"name": "set",
 						"type": "command"
@@ -440,7 +440,7 @@
 					{
 						"args": [
 							"friendship_dima",
-							"5"
+							"+5"
 						],
 						"name": "set",
 						"type": "command"
@@ -482,7 +482,7 @@
 					{
 						"args": [
 							"friendship_dima",
-							"15"
+							"+15"
 						],
 						"name": "set",
 						"type": "command"
@@ -507,7 +507,7 @@
 					{
 						"args": [
 							"friendship_dima",
-							"10"
+							"+10"
 						],
 						"name": "set",
 						"type": "command"
@@ -532,7 +532,7 @@
 					{
 						"args": [
 							"suspicion_level",
-							"20"
+							"+20"
 						],
 						"name": "set",
 						"type": "command"
@@ -562,12 +562,17 @@
 		"type": "dialogue"
 	},
 	{
-		"args": ["fade_out"],
+		"args": [
+			"fade_out"
+		],
 		"name": "transition",
 		"type": "command"
 	},
 	{
-		"args": ["black", ""],
+		"args": [
+			"black",
+			""
+		],
 		"name": "background",
 		"type": "command"
 	},
@@ -612,7 +617,10 @@
 						"type": "dialogue"
 					},
 					{
-						"args": ["oblomov_secret_found", 1],
+						"args": [
+							"oblomov_secret_found",
+							1
+						],
 						"name": "set",
 						"type": "command"
 					}
@@ -632,12 +640,17 @@
 		"type": "choice"
 	},
 	{
-		"args": ["oboyan_act2_done", 1],
+		"args": [
+			"oboyan_act2_done",
+			1
+		],
 		"name": "set",
 		"type": "command"
 	},
 	{
-		"args": ["fade_out"],
+		"args": [
+			"fade_out"
+		],
 		"name": "transition",
 		"type": "command"
 	}

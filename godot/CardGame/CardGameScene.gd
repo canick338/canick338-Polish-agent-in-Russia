@@ -258,7 +258,7 @@ func _on_exit_confirm():
 	if overlay:
 		overlay.visible = false
 	
-	# Определяем результат
+	game_state = "exited"
 	var player_won = player_match_wins > dealer_match_wins
 	card_game_finished.emit(player_won, player_match_wins, dealer_match_wins)
 
@@ -274,7 +274,7 @@ func _on_beg_pressed():
 func _on_boss_continue_pressed():
 	%BossOverlay.visible = false
 	loans_taken += 1
-	GameGlobal.add_money(30)
+	GameGlobal.add_money(30, "Аванс от Бронислава")
 	status_label.text = "Босс дал аванс, но он недоволен..."
 	_set_danila_emotion(TEX_DANI_SORRY)
 	start_betting_phase()
@@ -304,23 +304,24 @@ func _load_worker_assets():
 		tex_worker_smug = load(WORKER_PATH + "worker_smug.png")
 
 func _setup_audio():
-	# Card placement sounds from the boardgame pack
+	var sfx_bus := AudioManager.BUS_SFX if has_node("/root/AudioManager") else "Master"
 	card_sound = AudioStreamPlayer.new()
 	card_sound.name = "CardSound"
+	card_sound.bus = sfx_bus
 	add_child(card_sound)
 	if ResourceLoader.exists("res://boardgamePackAsset/Bonus/cardPlace1.ogg"):
 		card_sound.stream = load("res://boardgamePackAsset/Bonus/cardPlace1.ogg")
 	
-	# Chip sounds for bets and wins
 	chip_sound = AudioStreamPlayer.new()
 	chip_sound.name = "ChipSound"
+	chip_sound.bus = sfx_bus
 	add_child(chip_sound)
 	if ResourceLoader.exists("res://boardgamePackAsset/Bonus/chipsCollide1.ogg"):
 		chip_sound.stream = load("res://boardgamePackAsset/Bonus/chipsCollide1.ogg")
 	
-	# Card slide for busts and losses
 	card_slide_sound = AudioStreamPlayer.new()
 	card_slide_sound.name = "CardSlideSound"
+	card_slide_sound.bus = sfx_bus
 	add_child(card_slide_sound)
 	if ResourceLoader.exists("res://boardgamePackAsset/Bonus/cardSlide1.ogg"):
 		card_slide_sound.stream = load("res://boardgamePackAsset/Bonus/cardSlide1.ogg")
@@ -338,7 +339,7 @@ func start_betting_phase():
 	var tween = create_tween()
 	tween.tween_property(betting_overlay, "modulate:a", 1.0, 0.3)
 	
-	%InternalBalanceLabel.text = "ВАШ БАЛАНС: %d$" % GameGlobal.player_money
+	%InternalBalanceLabel.text = "ВАШ БАЛАНС: %s" % GameGlobal.format_money(GameGlobal.player_money)
 	
 	hit_button.visible = false
 	stand_button.visible = false
@@ -389,45 +390,46 @@ func _show_boss_game_over():
 	%BossOverlay/BossSprite.texture = boss_tex
 	%BossOverlay/BossText.text = "ТЫ ЧТО ТВОРИШЬ?! Я ВИЖУ ВСЁ!! ВОР!! \nУВОЛЕН!!!"
 	
-	GameGlobal.unlock_card("card_boss_angry")
+	GameGlobal.unlock_card("card_bronislav")
 	
 	# Glitch Effect
 	var mat = %BossOverlay/BossSprite.material as ShaderMaterial
 	if mat:
 		var tween = create_tween()
 		tween.set_parallel(true)
-		tween.tween_property(mat, "shader_parameter/shake_power", 0.1, 0.5).set_trans(Tween.TRANS_BOUNCE) # More intense
+		tween.tween_property(mat, "shader_parameter/shake_power", 0.1, 0.5).set_trans(Tween.TRANS_BOUNCE)
 		tween.tween_property(mat, "shader_parameter/color_rate", 0.05, 1.0)
 		
-		# Calm down smoothly
 		tween.chain().tween_interval(1.5)
 		tween.chain().tween_property(mat, "shader_parameter/shake_power", 0.0, 1.0).set_trans(Tween.TRANS_SINE)
 		tween.parallel().tween_property(mat, "shader_parameter/color_rate", 0.0, 1.0)
 	
-	# Camera Zoom & Shake
+	# Camera Zoom & Sequential Shake
 	var cam = $Camera2D
 	if cam:
-		# Center camera on screen for the effect
 		cam.anchor_mode = Camera2D.ANCHOR_MODE_DRAG_CENTER
 		cam.position = get_viewport_rect().size / 2
 		
-		var tween = create_tween()
-		tween.set_parallel(true)
-		tween.tween_property(cam, "zoom", Vector2(1.2, 1.2), 3.0).set_trans(Tween.TRANS_SINE) # Slow zoom in
-		# Simple shake loop simulation
+		var zoom_tw = create_tween()
+		zoom_tw.tween_property(cam, "zoom", Vector2(1.2, 1.2), 3.0).set_trans(Tween.TRANS_SINE)
+		
+		var shake_tw = create_tween()
 		for i in range(20):
 			var offset = Vector2(randf_range(-10, 10), randf_range(-10, 10))
-			tween.tween_property(cam, "offset", offset, 0.05)
-		tween.tween_property(cam, "offset", Vector2.ZERO, 0.1)
+			shake_tw.tween_property(cam, "offset", offset, 0.05)
+		shake_tw.tween_property(cam, "offset", Vector2.ZERO, 0.1)
 
 	# Show Game Over UI
 	await get_tree().create_timer(4.0).timeout
+	if not is_inside_tree() or game_state == "exited":
+		return
 	%BossOverlay/BossText.visible = false
 	%GameOverLabel.visible = true
 	%RestartButton.visible = true
 
 func _on_restart_pressed():
-	get_tree().change_scene_to_file("res://Main.tscn")
+	game_state = "exited"
+	card_game_finished.emit(false, 0, WINS_NEEDED)
 
 func _update_bet_buttons():
 	var balance = GameGlobal.player_money
@@ -455,7 +457,7 @@ func _on_bet_pressed(btn: Button):
 	elif "10" in txt: amount = 10
 	elif "BANK" in txt: amount = GameGlobal.player_money
 	
-	if amount > 0 and GameGlobal.remove_money(amount):
+	if amount > 0 and GameGlobal.remove_money(amount, "Ставка в «21»"):
 		current_bet = amount
 		if chip_sound and chip_sound.stream: chip_sound.play()
 		_start_first_round_of_match()
@@ -634,8 +636,8 @@ func _update_ui():
 		dealer_score_label.text = "Рабочий: ?"
 
 func _update_money_ui():
-	balance_label.text = "Баланс: %d$" % GameGlobal.player_money
-	current_bet_label.text = "Ставка: %d$" % current_bet
+	balance_label.text = "Баланс: %s" % GameGlobal.format_money(GameGlobal.player_money)
+	current_bet_label.text = "Ставка: %s" % GameGlobal.format_money(current_bet)
 
 func _update_match_score_ui():
 	match_score_label.text = "СЧЕТ МАТЧА: %d - %d" % [player_match_wins, dealer_match_wins]
@@ -649,6 +651,8 @@ func _on_hit_pressed():
 	_update_ui()
 	
 	await get_tree().create_timer(0.3).timeout
+	if not is_inside_tree() or game_state != "playing":
+		return
 	
 	if player_score > 21:
 		if card_slide_sound and card_slide_sound.stream: card_slide_sound.play()
@@ -677,6 +681,8 @@ func _on_stand_pressed():
 			
 		_set_worker_emotion(tex_worker_smug)
 		await get_tree().create_timer(1.0).timeout
+		if not is_inside_tree() or game_state != "playing":
+			return
 		var card = deal_card_to_dealer()
 		card.face_up = true
 		_update_scores()
@@ -730,15 +736,24 @@ func _process_round_result(result_code: String):
 		_set_worker_emotion(tex_worker_neutral)
 		
 	_update_match_score_ui()
-	_end_round_ui_state()
 	
-	# Проверка победы в матче
+	# Проверка победы в матче ДО показа кнопки следующего раунда
 	if player_match_wins >= WINS_NEEDED:
+		hit_button.visible = false
+		stand_button.visible = false
+		next_round_button.visible = false
 		await get_tree().create_timer(1.0).timeout
-		_finish_match(true)
+		if is_inside_tree() and game_state != "exited":
+			_finish_match(true)
 	elif dealer_match_wins >= WINS_NEEDED:
+		hit_button.visible = false
+		stand_button.visible = false
+		next_round_button.visible = false
 		await get_tree().create_timer(1.0).timeout
-		_finish_match(false)
+		if is_inside_tree() and game_state != "exited":
+			_finish_match(false)
+	else:
+		_end_round_ui_state()
 
 func _finish_match(player_won_match: bool):
 	game_state = "match_ended"
@@ -750,7 +765,7 @@ func _finish_match(player_won_match: bool):
 	if player_won_match:
 		if chip_sound and chip_sound.stream: chip_sound.play()
 		status_label.text = "ПОБЕДА В МАТЧЕ! ВЫ ЗАБИРАЕТЕ КУШ!"
-		GameGlobal.add_money(current_bet * 2)
+		GameGlobal.add_money(current_bet * 2, "Выигрыш в «21»")
 		_set_danila_emotion(TEX_DANI_HAPPY)
 		_set_worker_emotion(tex_worker_angry)
 	else:

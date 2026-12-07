@@ -35,6 +35,8 @@ var _heating_modifier: float = 1.0
 var _input_locked: bool = false
 var _start_warmup: float = 0.0 # Grace period at start
 var _score: int = 0
+var _score_accum: float = 0.0 # Fractional score accumulator so points work at 60+ FPS
+var _temp_warn_cooldown: float = 0.0
 var _pot_rotation_angle: float = 0.0 # For shader rotation
 
 # Ingredient Requests
@@ -96,13 +98,12 @@ func _ready():
 	
 	_start_game()
 	_update_money_display()
-	if "GameGlobal" in get_node("/root"):
-		# Connect cleanly
+	if has_node("/root/GameGlobal"):
 		if not GameGlobal.money_changed.is_connected(_on_money_changed):
 			GameGlobal.money_changed.connect(_on_money_changed)
 
 func _exit_tree():
-	if "GameGlobal" in get_node("/root"):
+	if has_node("/root/GameGlobal"):
 		if GameGlobal.money_changed.is_connected(_on_money_changed):
 			GameGlobal.money_changed.disconnect(_on_money_changed)
 
@@ -138,11 +139,10 @@ func _update_temperature(delta):
 	
 	# Update Pot Rotation Shader
 	if _is_stirring:
-		_pot_rotation_angle -= delta * 1.5 # Slower rotation (was 5.0)
-		if _pot_rotation_angle > TAU:
-			_pot_rotation_angle -= TAU
+		_pot_rotation_angle -= delta * 1.5
+		if _pot_rotation_angle < -TAU:
+			_pot_rotation_angle += TAU
 		if pot_visual.material:
-			# Pass positive angle to rotate texture Counter-Clockwise (or simple Other Way)
 			pot_visual.material.set_shader_parameter("angle", _pot_rotation_angle)
 	
 	# Update Stick Animation
@@ -211,15 +211,22 @@ func _update_progress(delta):
 	# Progress continues even if ingredient demanded, BUT failure comes if timer runs out.
 	if _temperature >= GREEN_ZONE_MIN and _temperature <= GREEN_ZONE_MAX:
 		_progress += PROGRESS_RATE * delta
-		_score += int(delta * 10) 
+		_score_accum += delta * 10.0
+		if _score_accum >= 1.0:
+			var pts := int(_score_accum)
+			_score += pts
+			_score_accum -= float(pts)
 		if _progress >= TOTAL_PROGRESS_REQD:
 			AudioManager.play_event("cook_win")
 			_win_game()
 	
-	# Danger zone warning
+	# Danger zone warning (rate-limited to 1/sec)
 	var in_danger = _temperature > DANGER_ZONE_MIN
 	danger_indicator.visible = in_danger
-	if in_danger and int(Time.get_ticks_msec()) % 1000 < 50:
+	if _temp_warn_cooldown > 0.0:
+		_temp_warn_cooldown -= delta
+	if in_danger and _temp_warn_cooldown <= 0.0:
+		_temp_warn_cooldown = 1.0
 		AudioManager.play_event("temp_warning")
 
 func _update_ingredients(delta):
@@ -292,10 +299,10 @@ func _apply_ingredient_effect(type: String):
 	match type:
 		"Пряности":
 			status_label.text = "ПРЯНОСТИ! Жгучий вкус!"
-			# Twist: Heat up much faster
-			_heating_modifier = 4.0 
+			_heating_modifier = 4.0
 			await get_tree().create_timer(3.0).timeout
-			_heating_modifier = 1.0
+			if is_inside_tree():
+				_heating_modifier = 1.0
 		"Ягоды":
 			status_label.text = "ЯГОДЫ! Лесной вкус!"
 			# Berries effect: Score bonus + Small visual bounce
@@ -351,29 +358,27 @@ func _update_visuals():
 	green_zone_rect.offset_bottom = bot_y - info # offset_bottom is relative to bottom edge, so negative
 
 func _start_game():
-	# Load balance
-	# Force hardcoded values to bypass potential Autoload caching issues in running game
-	if "GameGlobal" in get_node("/root") and GameGlobal.COOKING_BALANCE:
-		pass
-		# var b = GameGlobal.COOKING_BALANCE
-		# BASE_HEATING_RATE = b.get("heating_rate", 5.0)
-		# COOLING_RATE = b.get("cooling_rate", 40.0)
-		# PROGRESS_RATE = b.get("progress_rate", 10.0)
-		# TOTAL_PROGRESS_REQD = b.get("total_progress", 100.0)
-		# INGREDIENT_TIMEOUT = b.get("ingredient_timeout", 8.0)
-		
-	# HARDCODED EXTREME VALUES (As per latest request)
-	BASE_HEATING_RATE = 7.0
-	COOLING_RATE = 18.0 # Adjusted for heating 7
-	PROGRESS_RATE = 3.4 # Requested speed
-	TOTAL_PROGRESS_REQD = 100.0
-	INGREDIENT_TIMEOUT = 8.0
+	if has_node("/root/GameGlobal") and GameGlobal.COOKING_BALANCE:
+		var b = GameGlobal.COOKING_BALANCE
+		BASE_HEATING_RATE = float(b.get("heating_rate", 7.0))
+		COOLING_RATE = float(b.get("cooling_rate", 18.0))
+		PROGRESS_RATE = float(b.get("progress_rate", 3.4))
+		TOTAL_PROGRESS_REQD = float(b.get("total_progress", 100.0))
+		INGREDIENT_TIMEOUT = float(b.get("ingredient_timeout", 8.0))
+	else:
+		BASE_HEATING_RATE = 7.0
+		COOLING_RATE = 18.0
+		PROGRESS_RATE = 3.4
+		TOTAL_PROGRESS_REQD = 100.0
+		INGREDIENT_TIMEOUT = 8.0
 
 	_is_active = true
 	_score = 0
-	_progress = 0
-	_temperature = 20.0 # Start much safely (was 50.0)
-	_start_warmup = 2.0 # Give 2 seconds to prepare
+	_score_accum = 0.0
+	_temp_warn_cooldown = 0.0
+	_progress = 0.0
+	_temperature = 20.0
+	_start_warmup = 2.0
 	_ingredient_timer = 2.0
 	status_label.text = "Приготовься..."
 	
@@ -400,19 +405,24 @@ func _fail_game(reason: String):
 	_is_active = false
 	status_label.text = reason
 	await get_tree().create_timer(2.0).timeout
-	cooking_finished.emit(0) # Score 0 on fail
+	if is_inside_tree():
+		cooking_finished.emit(0)
 
 func _win_game():
 	_is_active = false
 	status_label.text = "ВАРКА ЗАВЕРШЕНА!"
 	await get_tree().create_timer(2.0).timeout
-	cooking_finished.emit(_score)
+	if is_inside_tree():
+		cooking_finished.emit(_score)
 
 func _update_money_display():
-	if "GameGlobal" in get_node("/root"):
-		money_label.text = str(GameGlobal.player_money)
+	if has_node("/root/GameGlobal"):
+		money_label.text = GameGlobal.format_money(GameGlobal.player_money)
 	else:
 		money_label.text = "0"
 
 func _on_money_changed(new_amount):
-	money_label.text = str(new_amount)
+	if has_node("/root/GameGlobal"):
+		money_label.text = GameGlobal.format_money(int(new_amount))
+	else:
+		money_label.text = str(new_amount)

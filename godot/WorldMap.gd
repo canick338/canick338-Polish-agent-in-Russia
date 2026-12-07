@@ -53,8 +53,6 @@ func _ready() -> void:
 	if get_node_or_null("%ToggleSidePanelButton"):
 		%ToggleSidePanelButton.pressed.connect(_toggle_side_panel)
 	
-	_generate_tscn_files_once()
-	
 	_create_tooltip_ui()
 	_refresh_map()
 	_update_side_panel_locations()
@@ -76,6 +74,8 @@ func _run_map_tutorial() -> void:
 	
 	# Small delay to let map render first
 	await get_tree().create_timer(0.5).timeout
+	if not is_inside_tree():
+		return
 	
 	var tutorial_path = "res://Story/00_Warsaw/00_map_tutorial.json"
 	if FileAccess.file_exists(tutorial_path):
@@ -370,7 +370,7 @@ func _update_time_hud() -> void:
 		
 	var money = GameGlobal.player_money
 	
-	_create_stat_panel(right_container, "ДЕНЬГИ", str(int(money)) + "$", y_offset, Color(0.2, 0.8, 0.3))
+	_create_stat_panel(right_container, "ДЕНЬГИ", GameGlobal.format_money(int(money)), y_offset, Color(0.2, 0.8, 0.3))
 	y_offset += 55
 	
 	_create_stat_panel(right_container, "СЫТОСТЬ", str(int(hunger)), y_offset, Color(0.9, 0.2, 0.2))
@@ -493,73 +493,33 @@ func _refresh_map() -> void:
 		else:
 			child.queue_free()
 	
-	# Map background color
+	# Map background texture (export-safe via ResourceLoader)
+	var map_res_path := ""
+	var fallback_color := Color(0.15, 0.2, 0.25)
 	if current_location_id == "warsaw_center":
-		var img_loaded = false
-		var img_path = ProjectSettings.globalize_path("res://Assets/Textures/Maps/map_bg_warsaw.png")
-		if FileAccess.file_exists(img_path):
-			var img = Image.load_from_file(img_path)
-			if img:
-				var tex = ImageTexture.create_from_image(img)
-				map_background.texture = tex
-				map_background.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-				map_background.modulate = Color(1.0, 1.0, 1.0)
-				img_loaded = true
-				
-		var fallback = map_background.get_node_or_null("MapColorFallback")
-		if fallback:
-			if img_loaded:
-				fallback.visible = false
-				fallback.material = null
-			else:
-				fallback.visible = true
-				fallback.color = Color(1.0, 1.0, 1.0, 0.0) # Hide fallback dots if image loaded
-				var sm = ShaderMaterial.new()
-				var shader = Shader.new()
-				shader.code = """
-shader_type canvas_item;
-uniform vec4 bg_color = vec4(0.85, 0.95, 0.85, 1.0); // Bright pale green
-uniform vec4 dot_color = vec4(0.5, 0.85, 0.6, 0.8);  // Cyan-green dots
-uniform float speed = 15.0;
-
-void fragment() {
-	vec2 uv = FRAGCOORD.xy;
-	uv.x += TIME * speed;
-	uv.y += TIME * speed * 0.5;
-	
-	vec2 grid = fract(uv / 30.0);
-	float dist = distance(grid, vec2(0.5));
-	
-	if (dist < 0.25) {
-		COLOR = dot_color;
-	} else {
-		COLOR = bg_color;
-	}
-}
-				"""
-				sm.shader = shader
-				fallback.material = sm
-			
+		map_res_path = "res://Assets/Textures/Maps/map_bg_warsaw.png"
 	elif current_location_id == "oboyan_center":
-		var img_loaded = false
-		var img_path = ProjectSettings.globalize_path("res://danilassets/location/Oboyan/oboyan_map.png")
-		if FileAccess.file_exists(img_path):
-			var img = Image.load_from_file(img_path)
-			if img:
-				var tex = ImageTexture.create_from_image(img)
-				map_background.texture = tex
-				map_background.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-				map_background.modulate = Color(1.0, 1.0, 1.0)
-				img_loaded = true
-				
-		var fallback = map_background.get_node_or_null("MapColorFallback")
-		if fallback:
-			if img_loaded:
-				fallback.visible = false
-				fallback.material = null
-			else:
-				fallback.visible = true
-				fallback.color = Color(0.22, 0.16, 0.1)
+		map_res_path = "res://danilassets/location/Oboyan/oboyan_map.png"
+		fallback_color = Color(0.22, 0.16, 0.1)
+
+	var img_loaded := false
+	if map_res_path != "" and ResourceLoader.exists(map_res_path):
+		var tex = load(map_res_path)
+		if tex is Texture2D:
+			map_background.texture = tex
+			map_background.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+			map_background.modulate = Color(1.0, 1.0, 1.0)
+			img_loaded = true
+
+	var fallback = map_background.get_node_or_null("MapColorFallback")
+	if fallback:
+		if img_loaded:
+			fallback.visible = false
+			fallback.material = null
+		else:
+			fallback.visible = true
+			fallback.material = null
+			fallback.color = fallback_color
 	
 	if not manifest_data.has("locations"): return
 	
@@ -574,6 +534,8 @@ void fragment() {
 	
 	if loc_data.has("nodes"):
 		for node in loc_data["nodes"]:
+			if not _check_time_period(node.get("time_period", []), time_idx):
+				continue
 			if _check_requirements(node.get("requires", [])):
 				var nid = node.get("id", "")
 				var existing_node = null
@@ -621,16 +583,32 @@ func _on_node_clicked(scene_path: String) -> void:
 			scene_requested.emit("res://Story/00_Warsaw/factory_death_ending.json")
 			return
 		
-	# 15% шанс случайного события в пути
-	if randf() < 0.15:
-		var event_type = (randi() % 4) + 1
-		Variables.add_variable("random_event_type", event_type)
-		var event_path = "res://Story/00_Warsaw/random_event.json"
-		if FileAccess.file_exists(event_path):
-			scene_requested.emit(event_path)
-			return
+	# 15% шанс случайного события в пути (только в Варшаве, и не по пути домой/на вокзал/в туториал)
+	var is_safe_dest := scene_path.ends_with("08_home.json") \
+		or scene_path.ends_with("system_sleep.json") \
+		or scene_path.ends_with("05_train_to_oboyan.json") \
+		or scene_path.ends_with("01_intro_streets.json") \
+		or scene_path.ends_with("00_map_tutorial.json") \
+		or scene_path.ends_with("random_event.json")
+	if current_location_id == "warsaw_center" and not is_safe_dest and int(Variables.get_variable("hq_briefed", 0)) == 1:
+		if randf() < 0.15:
+			var event_type = (randi() % 4) + 1
+			Variables.add_variable("random_event_type", event_type)
+			var event_path = "res://Story/00_Warsaw/random_event.json"
+			if FileAccess.file_exists(event_path):
+				scene_requested.emit(event_path)
+				return
 			
 	scene_requested.emit(scene_path)
+
+
+func _check_time_period(periods: Array, current_time: int) -> bool:
+	if periods.is_empty():
+		return true
+	for p in periods:
+		if int(p) == current_time:
+			return true
+	return false
 
 func _on_node_hovered(title: String, desc: String, icon: String, pos: Vector2, chibi_id: String, chibi_path: String) -> void:
 	_show_tooltip(title, desc, icon, pos, chibi_id)
@@ -808,8 +786,7 @@ func _create_map_node(data: Dictionary) -> void:
 		_hide_tooltip()
 	)
 	btn.pressed.connect(func():
-		_hide_tooltip()
-		scene_requested.emit(data.get("scene", ""))
+		_on_node_clicked(data.get("scene", ""))
 	)
 	container.add_child(btn)
 	
@@ -863,221 +840,6 @@ func _hide_tooltip() -> void:
 		
 	if _tooltip_root:
 		_tooltip_root.visible = false
-
-func _set_owner_recursive(node: Node, new_owner: Node) -> void:
-	if node != new_owner:
-		node.owner = new_owner
-	for child in node.get_children():
-		_set_owner_recursive(child, new_owner)
-
-func _generate_tscn_files_once() -> void:
-	var dir = DirAccess.open("res://")
-	if not dir.dir_exists("UI/WorldMap"):
-		dir.make_dir_recursive("UI/WorldMap")
-	
-	# --- MAP NODE ---
-	var m_path = "res://UI/WorldMap/MapNode.tscn"
-	if not FileAccess.file_exists(m_path):
-		var root = Control.new()
-		root.name = "MapNode"
-		
-		var shadow_badge = Panel.new()
-		shadow_badge.name = "ShadowBadge"
-		var sb_style = StyleBoxFlat.new()
-		sb_style.bg_color = Color.BLACK
-		shadow_badge.add_theme_stylebox_override("panel", sb_style)
-		shadow_badge.size = Vector2(80, 80)
-		shadow_badge.rotation_degrees = -8
-		shadow_badge.position = Vector2(0, -56)
-		shadow_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		root.add_child(shadow_badge)
-		
-		var badge = Panel.new()
-		badge.name = "Badge"
-		var b_style = StyleBoxFlat.new()
-		b_style.bg_color = Color(0.85, 0.15, 0.25)
-		b_style.border_width_left = 4; b_style.border_width_top = 4; b_style.border_width_right = 4; b_style.border_width_bottom = 4
-		b_style.border_color = Color.WHITE
-		badge.add_theme_stylebox_override("panel", b_style)
-		badge.size = Vector2(80, 80)
-		badge.rotation_degrees = 4
-		badge.position = Vector2(0, -60)
-		badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		root.add_child(badge)
-		
-		var tex = TextureRect.new()
-		tex.name = "Portrait"
-		tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		tex.size = Vector2(70, 70)
-		tex.position = Vector2(5, -15)
-		tex.rotation_degrees = -4
-		tex.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		badge.add_child(tex)
-		
-		var lbl_panel = PanelContainer.new()
-		var l_style = StyleBoxFlat.new()
-		l_style.bg_color = Color.WHITE
-		l_style.border_width_left = 4; l_style.border_width_top = 4; l_style.border_width_right = 4; l_style.border_width_bottom = 4
-		l_style.border_color = Color.BLACK
-		l_style.content_margin_left = 12; l_style.content_margin_right = 12; l_style.content_margin_top = 4; l_style.content_margin_bottom = 4
-		if "skew" in l_style: l_style.skew = Vector2(0.15, 0.0)
-		lbl_panel.add_theme_stylebox_override("panel", l_style)
-		lbl_panel.position = Vector2(-30, 25)
-		lbl_panel.rotation_degrees = -3
-		lbl_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		
-		var name_lbl = Label.new()
-		name_lbl.name = "NameLabel"
-		name_lbl.text = "LOCAL"
-		name_lbl.add_theme_font_size_override("font_size", 18)
-		name_lbl.add_theme_color_override("font_color", Color.BLACK)
-		lbl_panel.add_child(name_lbl)
-		root.add_child(lbl_panel)
-		
-		var btn = Button.new()
-		btn.name = "Button"
-		btn.flat = true
-		btn.size = Vector2(160, 140)
-		btn.position = Vector2(-30, -70)
-		btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		root.add_child(btn)
-		
-		var script_path = "res://UI/WorldMap/MapNode.gd"
-		if ResourceLoader.exists(script_path):
-			root.set_script(load(script_path))
-			
-		_set_owner_recursive(root, root)
-		var packed = PackedScene.new()
-		packed.pack(root)
-		ResourceSaver.save(packed, m_path)
-		
-	# --- GENERATE TOOLTIP ---
-	var t_path = "res://UI/WorldMap/Tooltip.tscn"
-	if not FileAccess.file_exists(t_path):
-		var root = Control.new()
-		root.name = "TooltipP5"
-		root.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		
-		var main_bg = PanelContainer.new()
-		main_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var main_style = StyleBoxFlat.new()
-		main_style.bg_color = Color.BLACK 
-		main_style.border_width_left = 6; main_style.border_width_top = 6; main_style.border_width_right = 6; main_style.border_width_bottom = 6
-		main_style.border_color = Color(0.85, 0.1, 0.2) 
-		main_style.content_margin_left = 4; main_style.content_margin_right = 4; main_style.content_margin_top = 4; main_style.content_margin_bottom = 4
-		main_bg.add_theme_stylebox_override("panel", main_style)
-		root.add_child(main_bg)
-		
-		var vbox = VBoxContainer.new()
-		vbox.add_theme_constant_override("separation", 0)
-		vbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		main_bg.add_child(vbox)
-		
-		var _tooltip_portrait_panel = PanelContainer.new()
-		_tooltip_portrait_panel.name = "PortraitContainer"
-		_tooltip_portrait_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var p_style = StyleBoxFlat.new()
-		p_style.bg_color = Color(0.1, 0.1, 0.1)
-		_tooltip_portrait_panel.add_theme_stylebox_override("panel", p_style)
-		
-		var _tooltip_portrait = TextureRect.new()
-		_tooltip_portrait.name = "Portrait"
-		_tooltip_portrait.custom_minimum_size = Vector2(250, 140)
-		_tooltip_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		_tooltip_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-		_tooltip_portrait_panel.add_child(_tooltip_portrait)
-		vbox.add_child(_tooltip_portrait_panel)
-		
-		var text_panel = PanelContainer.new()
-		text_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var t_style = StyleBoxFlat.new()
-		t_style.bg_color = Color.WHITE
-		t_style.border_width_left = 3; t_style.border_width_top = 4; t_style.border_width_right = 3; t_style.border_width_bottom = 3
-		t_style.border_color = Color.BLACK
-		t_style.content_margin_left = 12; t_style.content_margin_right = 12; t_style.content_margin_top = 10; t_style.content_margin_bottom = 10
-		text_panel.add_theme_stylebox_override("panel", t_style)
-		
-		var inner_v = VBoxContainer.new()
-		inner_v.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var _tooltip_title = Label.new()
-		_tooltip_title.name = "Title"
-		_tooltip_title.text = "TITLE"
-		_tooltip_title.add_theme_font_size_override("font_size", 20)
-		_tooltip_title.add_theme_color_override("font_color", Color.BLACK)
-		inner_v.add_child(_tooltip_title)
-		
-		var hbox = HBoxContainer.new()
-		hbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		hbox.add_theme_constant_override("separation", 12)
-		
-		var icon_panel = PanelContainer.new()
-		icon_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var i_style = StyleBoxFlat.new()
-		i_style.bg_color = Color(0.95, 0.8, 0.2)
-		i_style.border_width_left = 3; i_style.border_width_top = 3; i_style.border_width_right = 3; i_style.border_width_bottom = 3
-		i_style.border_color = Color.BLACK
-		if "skew" in i_style: i_style.skew = Vector2(0.1, 0.0)
-		i_style.content_margin_left = 6; i_style.content_margin_right = 6
-		icon_panel.add_theme_stylebox_override("panel", i_style)
-		icon_panel.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		var icon_lbl = Label.new()
-		icon_lbl.text = "!"
-		icon_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		icon_lbl.add_theme_font_size_override("font_size", 22)
-		icon_lbl.add_theme_color_override("font_color", Color.BLACK)
-		icon_panel.add_child(icon_lbl)
-		hbox.add_child(icon_panel)
-		
-		var _tooltip_desc = Label.new()
-		_tooltip_desc.name = "Desc"
-		_tooltip_desc.text = "Description here"
-		_tooltip_desc.add_theme_font_size_override("font_size", 16)
-		_tooltip_desc.add_theme_color_override("font_color", Color.BLACK)
-		_tooltip_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		_tooltip_desc.custom_minimum_size = Vector2(160, 0)
-		_tooltip_desc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		_tooltip_desc.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		hbox.add_child(_tooltip_desc)
-		
-		var go_panel = PanelContainer.new()
-		go_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var go_style = StyleBoxFlat.new()
-		go_style.bg_color = Color(0.95, 0.8, 0.2)
-		go_style.border_width_left = 4; go_style.border_width_top = 4; go_style.border_width_right = 4; go_style.border_width_bottom = 4
-		go_style.border_color = Color.BLACK
-		go_style.content_margin_left = 12; go_style.content_margin_right = 12
-		go_panel.add_theme_stylebox_override("panel", go_style)
-		go_panel.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		var go_lbl = Label.new()
-		go_lbl.text = "GO"
-		go_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		go_lbl.add_theme_color_override("font_color", Color.BLACK)
-		go_lbl.add_theme_font_size_override("font_size", 20)
-		go_panel.add_child(go_lbl)
-		hbox.add_child(go_panel)
-		
-		inner_v.add_child(hbox)
-		text_panel.add_child(inner_v)
-		vbox.add_child(text_panel)
-		
-		var tail = ColorRect.new()
-		tail.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		tail.color = Color(0.85, 0.1, 0.2)
-		tail.size = Vector2(40, 40)
-		tail.rotation_degrees = 45
-		tail.position = Vector2(160, -20)
-		tail.z_index = -1
-		text_panel.add_child(tail)
-		
-		var script_path = "res://UI/WorldMap/Tooltip.gd"
-		if ResourceLoader.exists(script_path):
-			root.set_script(load(script_path))
-			
-		_set_owner_recursive(root, root)
-		var packed = PackedScene.new()
-		packed.pack(root)
-		ResourceSaver.save(packed, t_path)
 
 func _update_side_panel_locations() -> void:
 	if not location_buttons_container: return
@@ -1269,7 +1031,7 @@ func _handle_exhaustion() -> void:
 	panel.add_theme_stylebox_override("panel", style)
 	
 	var text = Label.new()
-	text.text = "ВЫ ПОТЕРЯЛИ СОЗНАНИЕ ОТ ИСТОЩЕНИЯ.\nПока вы спали на улице, вас обокрали на %d$." % penalty
+	text.text = "ВЫ ПОТЕРЯЛИ СОЗНАНИЕ ОТ ИСТОЩЕНИЯ.\nПока вы спали на улице, вас обокрали на %s." % GameGlobal.format_money(penalty)
 	text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	text.add_theme_font_size_override("font_size", 24)
 	text.add_theme_color_override("font_color", Color.WHITE)
@@ -1368,30 +1130,41 @@ func _on_ambient_bark_timer_timeout() -> void:
 	_ambient_bark_timer.wait_time = randf_range(15.0, 30.0)
 	_ambient_bark_timer.start()
 	
-	# Only show bark if not in another scene
-	if get_tree().get_nodes_in_group("ScenePlayer").size() > 0 or has_node("TutorialScenePlayer"):
+	# Only show bark if not in another scene or tutorial
+	if get_tree().get_nodes_in_group("ScenePlayer").size() > 0 or has_node("TutorialCanvas"):
 		return
 		
 	var h = int(Variables.get_variable("hunger", 100))
 	var e = int(Variables.get_variable("energy", 100))
-	var is_night = Variables.get_variable("current_time", 0) == 3
+	var is_night = int(Variables.get_variable("current_time", 0)) == 3
+	var in_oboyan = current_location_id == "oboyan_center"
 	
 	var bark_text = ""
 	var bark_expr = "neutral"
 	
 	var r = randf()
 	if h < 30 and r < 0.6:
-		bark_text = "Живот крутит... Надо бы перекусить в пиццерии."
+		bark_text = "Живот крутит... Надо бы перекусить." if in_oboyan else "Живот крутит... Надо бы перекусить в пиццерии."
 		bark_expr = "sad"
 	elif e < 30 and r < 0.6:
-		bark_text = "Как же я устал... Сколы скоро отвалятся от недосыпа."
+		bark_text = "Как же я устал... Ноги скоро отвалятся от недосыпа."
 		bark_expr = "tired"
 	elif is_night and r < 0.5:
-		bark_text = "Варшава ночью красивая, но всё закрыто. Пора домой."
+		bark_text = "Ночь на дворе, всё закрыто. Пора на квартиру." if in_oboyan else "Варшава ночью красивая, но всё закрыто. Пора домой."
 		bark_expr = "thinking"
+	elif in_oboyan:
+		var oboyan_barks = [
+			{"t": "Тихий городок... Но расслабляться нельзя.", "e": "serious"},
+			{"t": "Главное — не сбиться с легенды про польского бизнесмена.", "e": "thinking"},
+			{"t": "Местные вроде дружелюбные, но кто знает, кто стучит в ФСБ.", "e": "worried"},
+			{"t": "Воздух другой... Провинциальная Россия, совсем не Варшава.", "e": "neutral"}
+		]
+		var choice = oboyan_barks[randi() % oboyan_barks.size()]
+		bark_text = choice.t
+		bark_expr = choice.e
 	else:
 		var generic = [
-			{"t": "Хороший день для заработка. Нужно 500 злотых.", "e": "danila_determined_fabric"},
+			{"t": "Надо подзаработать на билет до Обояни.", "e": "danila_determined_fabric"},
 			{"t": "Интересно, как там пацаны в детдоме?", "e": "sad"},
 			{"t": "Надо быть осторожнее, тут не все дружелюбные.", "e": "serious"},
 			{"t": "Воздух другой... Не такой, как дома.", "e": "neutral"},

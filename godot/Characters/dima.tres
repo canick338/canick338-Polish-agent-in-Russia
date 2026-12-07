@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="Character" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://Characters/Character.gd" id="1"]
+[ext_resource type="Texture2D" path="res://danilassets/characters/DimkaShow/09b6ffeb-2453-4879-9e0f-a73598673758.png" id="2"]
+[ext_resource type="Texture2D" path="res://danilassets/characters/DimkaShow/b6cda4ef-483f-4e6f-a887-8b2d333b9530.png" id="3"]
+[ext_resource type="Texture2D" path="res://danilassets/characters/DimkaShow/fc0cd361-018c-44e3-bcd8-4dfe61243beb.png" id="4"]
+
+[resource]
+script = ExtResource("1")
+id = "dima"
+display_name = "Дима"
+bio = "Местный житель Обояни и работник завода. Дружелюбный и общительный, может стать ценным источником информации."
+age = 32
+scale_multiplier = 1.0
+position_offset = Vector2(0, 0)
+default_image = "neutral"
+images = {
+"neutral": ExtResource("2"),
+"happy": ExtResource("3"),
+"laugh": ExtResource("3"),
+"surprised": ExtResource("4"),
+"serious": ExtResource("2"),
+"sad": ExtResource("2"),
+"disappointed": ExtResource("2"),
+"angry": ExtResource("4"),
+"suspicious": ExtResource("4")
+}

@@ -44,6 +44,13 @@ bld/
 *.save
 user://
 
+# Ignore exported builds and local archives
+*.exe
+*.pck
+*.rar
+*.zip
+godot/tmp_*.py
+
 # Ignore screenshots
 screenshots/
 *.png.import

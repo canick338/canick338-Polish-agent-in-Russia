@@ -73,12 +73,11 @@ func _build_home_screen() -> void:
 	if right_spacer: right_spacer.visible = false
 	
 	# Update header with time
-	var day = Variables.get_variable("current_day")
+	var day = int(Variables.get_variable("current_day", 1))
 	if day == 0: day = 1
-	var time_clocks = ["06:30", "12:00", "19:45", "23:30"]
+	var time_clocks = ["07:30", "13:00", "19:45", "23:30"]
 	var time_icons = ["🌅", "☀️", "🌇", "🌙"]
-	var time_names_ru = ["Утро", "День", "Вечер", "Ночь"]
-	var time_idx = Variables.get_variable("current_time")
+	var time_idx = int(Variables.get_variable("current_time", 0))
 	if time_idx < 0 or time_idx > 3: time_idx = 0
 	if header_label:
 		header_label.text = time_icons[time_idx] + " " + time_clocks[time_idx]
@@ -168,8 +167,7 @@ func _open_gallery() -> void:
 	_clear_content()
 	
 	var gallery_data = GameGlobal.get_gallery_data()
-	# ТЕСТ: Временно все фото открыты
-	var unlocked = gallery_data.keys()
+	var unlocked = GameGlobal.get_unlocked_photos()
 	
 	var categories := ["Все"]
 	for photo_id in gallery_data:
@@ -429,37 +427,49 @@ func _open_notifications() -> void:
 	vbox.add_theme_constant_override("separation", 12)
 	
 	var notifications: Array = []
-	
-	if Variables.get_variable("warsaw_prologue_stage") != 1:
-		notifications.append({"color": Color(0.2, 0.6, 1.0), "text": "Исследуй Улицы Варшавы, чтобы начать."})
-	
-	if Variables.get_variable("prologue_act_2_done") == 1 and Variables.get_variable("prologue_act_3_done") != 1:
-		notifications.append({"color": Color(0.6, 0.3, 0.9), "text": "Явитесь в Офис Разведки для получения задания."})
-	
-	var days_left = Variables.get_variable("days_left", -1)
-	if days_left >= 1:
-		notifications.append({"color": Color(0.9, 0.7, 0.1), "text": "Внимание! Осталось %d дней до вылета." % days_left})
-	elif days_left == 0 and Variables.get_variable("warsaw_ticket_bought") != 1:
-		notifications.append({"color": Color(0.9, 0.2, 0.2), "text": "ВРЕМЯ ВЫШЛО! Миссия провалена."})
-	
-	var money = GameGlobal.player_money
-	if money >= 500 and Variables.get_variable("warsaw_ticket_bought") != 1:
-		notifications.append({"color": Color(0.2, 0.8, 0.3), "text": "Накоплено %d zł. Можно идти к Шломо за билетом." % money})
-	
-	if Variables.get_variable("warsaw_ticket_bought") == 1 and Variables.get_variable("prologue_intro_done") != 1:
-		notifications.append({"color": Color(0.2, 0.8, 0.3), "text": "Билет куплен! Идите домой и ложитесь спать."})
-	
+	var in_oboyan := int(Variables.get_variable("warsaw_prologue_done", 0)) == 1
+
+	if not in_oboyan:
+		if int(Variables.get_variable("warsaw_prologue_stage", 0)) != 1:
+			notifications.append({"color": Color(0.2, 0.6, 1.0), "text": "Исследуй Улицы Варшавы, чтобы начать."})
+		elif int(Variables.get_variable("academy_stage", 0)) < 5:
+			notifications.append({"color": Color(0.2, 0.7, 0.9), "text": "Подай документы и пройди отбор в Академии Разведки."})
+		elif int(Variables.get_variable("hq_briefed", 0)) != 1:
+			notifications.append({"color": Color(0.6, 0.3, 0.9), "text": "Явитесь в Офис Главы Разведки для получения задания."})
+		else:
+			var money = GameGlobal.player_money
+			if money >= 60 and int(Variables.get_variable("warsaw_ticket_bought", 0)) != 1:
+				notifications.append({"color": Color(0.2, 0.8, 0.3), "text": "Накоплено %s. Можно идти к Шломо за билетом (60 zł)." % GameGlobal.format_money(money)})
+			elif int(Variables.get_variable("warsaw_ticket_bought", 0)) == 1:
+				notifications.append({"color": Color(0.2, 0.8, 0.3), "text": "Билет куплен! Отправляйтесь на Вокзал для отъезда в Обоянь."})
+
+		var days_left = int(Variables.get_variable("days_left", -1))
+		if days_left >= 1:
+			notifications.append({"color": Color(0.9, 0.7, 0.1), "text": "Внимание! Осталось %d дней до выезда." % days_left})
+		elif days_left == 0 and int(Variables.get_variable("warsaw_ticket_bought", 0)) != 1:
+			notifications.append({"color": Color(0.9, 0.2, 0.2), "text": "ВРЕМЯ ВЫШЛО! Миссия под угрозой."})
+	else:
+		var susp := int(Variables.get_variable("suspicion_level", 0))
+		if susp >= 60:
+			notifications.append({"color": Color(0.95, 0.2, 0.2), "text": "⚠️ Критический уровень подозрений (%d%%)! Будьте предельно осторожны." % susp})
+		elif int(Variables.get_variable("oboyan_act1_done", 0)) != 1:
+			notifications.append({"color": Color(0.3, 0.7, 1.0), "text": "Зарегистрируйтесь в администрации Обояни и освойтесь на месте."})
+		elif int(Variables.get_variable("oboyan_act2_done", 0)) != 1:
+			notifications.append({"color": Color(0.3, 0.8, 0.5), "text": "Заведите контакты среди местных и выясните правду о заводе."})
+		else:
+			notifications.append({"color": Color(0.95, 0.5, 0.2), "text": "Майор Волков проявляет интерес. Решите, как действовать дальше."})
+
 	if notifications.is_empty():
 		notifications.append({"color": Color(0.4, 0.4, 0.4), "text": "Новых уведомлений нет."})
-	
-	# Напоминание о сне ночью
+
 	var time_idx = int(Variables.get_variable("current_time", 0))
 	if time_idx == 3:
-		notifications.insert(0, {"color": Color(0.3, 0.3, 0.9), "text": "🌙 Ночь. Всё закрыто! Иди домой и ложись спать."})
-	
-	# Счётчик дней
+		notifications.insert(0, {"color": Color(0.3, 0.3, 0.9), "text": "🌙 Ночь. Всё закрыто! Пора возвращаться домой и ложиться спать."})
+
 	var day = int(Variables.get_variable("current_day", 1))
-	notifications.insert(0, {"color": Color(0.7, 0.7, 0.8), "text": "📅 День %d из 7" % day})
+	if day <= 0: day = 1
+	var day_text := "📅 День %d — Обоянь" % day if in_oboyan else "📅 День %d — Варшава" % day
+	notifications.insert(0, {"color": Color(0.7, 0.7, 0.8), "text": day_text})
 	
 	for notif in notifications:
 		var panel = PanelContainer.new()
@@ -512,26 +522,40 @@ func _open_missions() -> void:
 	vbox.add_child(main_header)
 	
 	var main_quest := "Неизвестно"
-	if Variables.get_variable("warsaw_prologue_stage") != 1:
-		main_quest = "Выйти на улицы Варшавы"
-	elif Variables.get_variable("prologue_act_2_done") != 1:
-		main_quest = "Пройти обучение в Академии Разведки"
-	elif Variables.get_variable("factory_done") != 1:
-		main_quest = "Устроиться на Завод Обломова"
-	elif Variables.get_variable("prologue_act_3_done") != 1:
-		main_quest = "Явиться в Офис Разведки"
-	elif Variables.get_variable("warsaw_ticket_bought") != 1:
-		main_quest = "Заработать 500zł и купить билет у Шломо"
-	elif Variables.get_variable("warsaw_prologue_done") != 1:
-		main_quest = "Отправиться в Обоянь"
-	elif Variables.get_variable("oboyan_act1_done") != 1:
+	if int(Variables.get_variable("warsaw_prologue_stage", 0)) != 1:
+		main_quest = "Пройти пролог на улицах Варшавы"
+	elif int(Variables.get_variable("academy_stage", 0)) < 5:
+		main_quest = "Пройти обучение в Академии Разведки (%d/5)" % int(Variables.get_variable("academy_stage", 0))
+	elif int(Variables.get_variable("hq_briefed", 0)) != 1:
+		main_quest = "Явиться в Офис Главы Разведки"
+	elif int(Variables.get_variable("warsaw_ticket_bought", 0)) != 1:
+		main_quest = "Заработать 60 zł и купить билет у Шломо"
+	elif int(Variables.get_variable("warsaw_prologue_done", 0)) != 1:
+		main_quest = "Отправиться на Вокзал — отъезд в Обоянь"
+	elif int(Variables.get_variable("oboyan_act1_done", 0)) != 1:
 		main_quest = "Прибыть в Обоянь и зарегистрироваться"
-	elif Variables.get_variable("oboyan_act2_done") != 1:
-		main_quest = "Войти в доверие к местным"
+	elif int(Variables.get_variable("oboyan_act2_done", 0)) != 1:
+		main_quest = "Войти в доверие к местным в Обояни"
+	elif int(Variables.get_variable("oboyan_act3_done", 0)) != 1:
+		main_quest = "Разобраться с проверкой майора Волкова"
 	else:
-		main_quest = "Продолжить миссию в Обояни"
+		main_quest = "Операция в Обояни завершена"
 	
 	_add_mission_card(vbox, main_quest, Color(0.95, 0.2, 0.3), true)
+
+	# === СТАТУС ПРИКРЫТИЯ (В ОБОЯНИ) ===
+	if int(Variables.get_variable("warsaw_prologue_done", 0)) == 1:
+		var cover_header = Label.new()
+		cover_header.text = "🕵️ СТАТУС ПРИКРЫТИЯ"
+		cover_header.add_theme_font_size_override("font_size", 16)
+		cover_header.add_theme_color_override("font_color", Color(1.0, 0.75, 0.3))
+		vbox.add_child(cover_header)
+
+		var susp = int(Variables.get_variable("suspicion_level", 0))
+		var dima = int(Variables.get_variable("friendship_dima", 0))
+		var anna = int(Variables.get_variable("friendship_anna", 0))
+		var susp_color = Color(0.95, 0.25, 0.25) if susp >= 50 else Color(0.9, 0.75, 0.2)
+		_add_mission_card(vbox, "Подозрения ФСБ: %d%% | Дружба с Димой: %d | Контакт с Анной: %d" % [susp, dima, anna], susp_color, false)
 	
 	# === РАЗВЕДДАННЫЕ ===
 	var intel_header = Label.new()
@@ -541,33 +565,40 @@ func _open_missions() -> void:
 	vbox.add_child(intel_header)
 	
 	var has_intel := false
-	if Variables.get_variable("cafe_overheard_factory") == 1:
+	if int(Variables.get_variable("cafe_overheard_factory", 0)) == 1:
 		_add_mission_card(vbox, "☕ Рабочие в кафе обсуждали подозрительные поставки на завод.", Color(0.3, 0.6, 0.9), false)
 		has_intel = true
-	if Variables.get_variable("bar_oblomov_hint") == 1:
-		_add_mission_card(vbox, "🍺 Коллега видел Бронислава говорящим по-русски ночью.", Color(0.3, 0.6, 0.9), false)
+	if int(Variables.get_variable("factory_visit_count", 0)) >= 1:
+		_add_mission_card(vbox, "🏭 Завод Обломова: смены тяжелые, Бронислав скрывает реальных заказчиков.", Color(0.3, 0.6, 0.9), false)
 		has_intel = true
-	if Variables.get_variable("oblomov_secret_found") == 1:
+	if int(Variables.get_variable("oblomov_secret_found", 0)) == 1:
 		_add_mission_card(vbox, "📄 ДОКУМЕНТ: Карл Обломов — куратор Варшавской линии, контактное лицо Обоянского отделения.", Color(0.9, 0.2, 0.2), false)
 		has_intel = true
 	if not has_intel:
 		_add_mission_card(vbox, "Пока ничего не найдено. Исследуй мир.", Color(0.4, 0.4, 0.4), false)
 	
-	# === СООБЩЕНИЯ ОТ ГЕНЕРАЛА ===
+	# === СООБЩЕНИЯ ===
 	var msg_header = Label.new()
 	msg_header.text = "💬 СООБЩЕНИЯ"
 	msg_header.add_theme_font_size_override("font_size", 16)
 	msg_header.add_theme_color_override("font_color", Color(0.2, 0.8, 0.4))
 	vbox.add_child(msg_header)
 	
-	if Variables.get_variable("prologue_act_2_done") == 1 and Variables.get_variable("prologue_act_3_done") != 1:
-		_add_message_card(vbox, "Генерал Джонни", "Марек, не забудь явиться в офис после смены на заводе. Есть что обсудить.", "🎖️")
-	if Variables.get_variable("prologue_act_3_done") == 1 and Variables.get_variable("warsaw_ticket_bought") != 1:
-		_add_message_card(vbox, "Генерал Джонни", "Помни: 500zł и к Шломо! Время не ждёт, агент.", "🎖️")
-	if Variables.get_variable("worker_trust") == 1:
-		_add_message_card(vbox, "Рабочий с завода", "Привет, заходи в бар вечером. Есть разговор.", "👷")
-	if Variables.get_variable("oboyan_act1_done") == 1:
+	var has_msgs := false
+	if int(Variables.get_variable("academy_stage", 0)) >= 5 and int(Variables.get_variable("hq_briefed", 0)) != 1:
+		_add_message_card(vbox, "Генерал Джонни", "Данила, поздравляю с выпуском. Явись в Офис Разведки — есть задание.", "🎖️")
+		has_msgs = true
+	if int(Variables.get_variable("hq_briefed", 0)) == 1 and int(Variables.get_variable("warsaw_ticket_bought", 0)) != 1:
+		_add_message_card(vbox, "Генерал Джонни", "Помни: 60 zł и к Шломо за пакетом документов! Время не ждёт, агент.", "🎖️")
+		has_msgs = true
+	if int(Variables.get_variable("factory_visit_count", 0)) >= 1:
+		_add_message_card(vbox, "Рабочий с завода", "Привет, заходи вечером в бар «Три Короны». Есть о чём поболтать.", "👷")
+		has_msgs = true
+	if int(Variables.get_variable("oboyan_act1_done", 0)) == 1:
 		_add_message_card(vbox, "Генерал Джонни", "Марек, доклад по обстановке. Не высовывайся и не спеши. Разведка — это терпение.", "🎖️")
+		has_msgs = true
+	if not has_msgs:
+		_add_mission_card(vbox, "Новых сообщений пока нет.", Color(0.4, 0.4, 0.4), false)
 	
 	scroll.add_child(vbox)
 	content_area.add_child(scroll)
@@ -682,15 +713,15 @@ func _add_shop_item(parent: Control, item_name: String, desc: String, base_price
 	
 	var buy_btn = Button.new()
 	var final_price = GameGlobal.get_karma_price(base_price)
-	buy_btn.text = "%d$" % final_price
+	buy_btn.text = GameGlobal.format_money(final_price)
 	if final_price < base_price:
-		buy_btn.add_theme_color_override("font_color", Color.GREEN) # Скидка от кармы
+		buy_btn.add_theme_color_override("font_color", Color.GREEN)
 	elif final_price > base_price:
-		buy_btn.add_theme_color_override("font_color", Color.RED) # Наценка от кармы
+		buy_btn.add_theme_color_override("font_color", Color.RED)
 		
-	buy_btn.custom_minimum_size = Vector2(80, 40)
+	buy_btn.custom_minimum_size = Vector2(90, 40)
 	buy_btn.pressed.connect(func():
-		if GameGlobal.purchase_with_karma(base_price):
+		if GameGlobal.purchase_with_karma(base_price, "Доставка: " + item_name):
 			buy_btn.text = "Куплено"
 			buy_btn.disabled = true
 			if restore_type == "energy" or restore_type == "both":
@@ -701,10 +732,13 @@ func _add_shop_item(parent: Control, item_name: String, desc: String, base_price
 			if get_parent() and get_parent().has_method("_update_time_hud"):
 				get_parent()._update_time_hud()
 		else:
-			buy_btn.text = "Нет $"
+			buy_btn.text = "Мало"
 			var tw = create_tween()
 			tw.tween_interval(1.0)
-			tw.tween_callback(func(): buy_btn.text = "%d$" % final_price)
+			tw.tween_callback(func():
+				if is_instance_valid(buy_btn):
+					buy_btn.text = GameGlobal.format_money(final_price)
+			)
 	)
 	hbox.add_child(buy_btn)
 	panel.add_child(hbox)
@@ -790,8 +824,9 @@ func _open_bank() -> void:
 	top_card_hbox.add_child(logo_vbox)
 	
 	var money = GameGlobal.player_money
+	var curr = GameGlobal.get_currency_symbol()
 	var amount_lbl = Label.new()
-	amount_lbl.text = "%d,00 PLN" % money
+	amount_lbl.text = "%d,00 %s" % [money, curr]
 	amount_lbl.add_theme_font_size_override("font_size", 36)
 	amount_lbl.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0))
 	
@@ -806,34 +841,47 @@ func _open_bank() -> void:
 	balance_panel.add_child(balance_vbox)
 	vbox.add_child(balance_panel)
 	
-	# Transaction history
+	# Transaction history (real log from GameGlobal)
 	var history_lbl = Label.new()
 	history_lbl.text = "История операций"
 	history_lbl.add_theme_font_size_override("font_size", 18)
 	history_lbl.add_theme_color_override("font_color", Color(0.8, 0.85, 0.9))
 	vbox.add_child(history_lbl)
 	
-	var transactions = [
-		{"desc": "Зарплата — Завод", "amount": "+80,00 PLN", "color": Color(0.3, 0.9, 0.3)},
-		{"desc": "Пиццерия", "amount": "+60,00 PLN", "color": Color(0.3, 0.9, 0.3)},
-		{"desc": "Магазин — Энергетик", "amount": "-20,00 PLN", "color": Color(0.9, 0.3, 0.3)},
-	]
-	
-	for tx in transactions:
-		var tx_hbox = HBoxContainer.new()
-		var tx_desc = Label.new()
-		tx_desc.text = tx["desc"]
-		tx_desc.add_theme_font_size_override("font_size", 14)
-		tx_desc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		
-		var tx_amount = Label.new()
-		tx_amount.text = tx["amount"]
-		tx_amount.add_theme_font_size_override("font_size", 14)
-		tx_amount.add_theme_color_override("font_color", tx["color"])
-		
-		tx_hbox.add_child(tx_desc)
-		tx_hbox.add_child(tx_amount)
-		vbox.add_child(tx_hbox)
+	var transactions = GameGlobal.get_transactions()
+	if transactions.is_empty():
+		var empty_lbl = Label.new()
+		empty_lbl.text = "Операций пока не было."
+		empty_lbl.add_theme_font_size_override("font_size", 14)
+		empty_lbl.add_theme_color_override("font_color", Color(0.55, 0.6, 0.65))
+		vbox.add_child(empty_lbl)
+	else:
+		var tx_scroll = ScrollContainer.new()
+		tx_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		tx_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		var tx_list = VBoxContainer.new()
+		tx_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tx_list.add_theme_constant_override("separation", 8)
+		for tx in transactions:
+			var amt: int = int(tx.get("amount", 0))
+			var tx_hbox = HBoxContainer.new()
+			var tx_desc = Label.new()
+			tx_desc.text = str(tx.get("desc", "Операция"))
+			tx_desc.add_theme_font_size_override("font_size", 14)
+			tx_desc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			tx_desc.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+			
+			var tx_amount = Label.new()
+			var sign_str = "+" if amt >= 0 else ""
+			tx_amount.text = "%s%d %s" % [sign_str, amt, curr]
+			tx_amount.add_theme_font_size_override("font_size", 14)
+			tx_amount.add_theme_color_override("font_color", Color(0.3, 0.9, 0.3) if amt >= 0 else Color(0.95, 0.35, 0.35))
+			
+			tx_hbox.add_child(tx_desc)
+			tx_hbox.add_child(tx_amount)
+			tx_list.add_child(tx_hbox)
+		tx_scroll.add_child(tx_list)
+		vbox.add_child(tx_scroll)
 	
 	content_area.add_child(vbox)
 
@@ -849,7 +897,8 @@ func _open_gov_services() -> void:
 	vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	
 	var welcome = Label.new()
-	welcome.text = "Witaj, Danila Markowski"
+	var is_cover = int(Variables.get_variable("warsaw_ticket_bought", 0)) == 1
+	welcome.text = "Witaj, Marek Kowalski (Прикрытие)" if is_cover else "Witaj, Danila Kowalski"
 	welcome.add_theme_font_size_override("font_size", 18)
 	welcome.add_theme_color_override("font_color", Color(0.9, 0.95, 1.0))
 	vbox.add_child(welcome)
@@ -923,22 +972,28 @@ func _open_gov_services() -> void:
 # 🎮 GAMES APP
 # ========================
 func _open_games() -> void:
-	_show_app_header("Игры")
+	_show_app_header("Активности")
 	_clear_content()
 	
 	var vbox = VBoxContainer.new()
-	vbox.add_theme_constant_override("separation", 20)
-	vbox.alignment = BoxContainer.ALIGNMENT_CENTER
-	vbox.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	vbox.add_theme_constant_override("separation", 12)
+	vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	
-	var lbl = Label.new()
-	lbl.text = "Раздел Игр пока в разработке.\nСкоро появятся новые развлечения!"
-	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	lbl.add_theme_font_size_override("font_size", 16)
-	lbl.add_theme_color_override("font_color", Color(0.6, 0.6, 0.65))
-	
-	vbox.add_child(lbl)
+	var intro = Label.new()
+	intro.text = "Рекорды и доступные мини-игры"
+	intro.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	intro.add_theme_font_size_override("font_size", 14)
+	intro.add_theme_color_override("font_color", Color(0.75, 0.8, 0.9))
+	vbox.add_child(intro)
+
+	var jam_score = int(Variables.get_variable("factory_jam_final_score", 0))
+	var cook_score = int(Variables.get_variable("cooking_score", 0))
+	var cards_won = int(Variables.get_variable("card_game_won", 0))
+
+	_add_mission_card(vbox, "🏭 Конвейер (Завод)\nПоследний счёт: %d банок" % jam_score, Color(0.9, 0.55, 0.2), false)
+	_add_mission_card(vbox, "🃏 Карты «21» (Казино)\nСтатус: %s" % ("Победа в матче" if cards_won == 1 else "Доступно в подсобке/казино"), Color(0.75, 0.3, 0.9), false)
+	_add_mission_card(vbox, "🍲 Варка (Кухня)\nПоследний счёт: %d очков" % cook_score, Color(0.3, 0.8, 0.4), false)
+
 	content_area.add_child(vbox)
 
 # ========================
@@ -948,6 +1003,7 @@ var radio_player: AudioStreamPlayer
 var current_station: int = -1
 var radio_playlist: Array[String] = []
 var radio_track_idx: int = 0
+var _radio_status_override: String = ""
 
 func _open_radio() -> void:
 	_show_app_header("Радио")
@@ -955,7 +1011,8 @@ func _open_radio() -> void:
 	
 	if not radio_player:
 		radio_player = AudioManager.get_radio_player()
-		radio_player.finished.connect(_on_radio_track_finished)
+		if not radio_player.finished.is_connected(_on_radio_track_finished):
+			radio_player.finished.connect(_on_radio_track_finished)
 	
 	var scroll = ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -1003,10 +1060,11 @@ func _open_radio() -> void:
 	]
 	
 	var freq_lbl = Label.new()
-	freq_lbl.text = "ВЫКЛ"
-	for st in stations:
-		if current_station == st["id"]:
-			freq_lbl.text = st["name"]
+	freq_lbl.text = _radio_status_override if _radio_status_override != "" else "ВЫКЛ"
+	if _radio_status_override == "":
+		for st in stations:
+			if current_station == st["id"]:
+				freq_lbl.text = st["name"]
 	
 	freq_lbl.name = "FreqLabel"
 	freq_lbl.add_theme_font_size_override("font_size", 42)
@@ -1063,12 +1121,9 @@ func _open_radio() -> void:
 		
 		btn.pressed.connect(func():
 			current_station = st["id"]
-			freq_lbl.text = st["name"]
-			_open_radio() # Refresh UI to show selected state
-			
 			radio_playlist.clear()
 			radio_track_idx = 0
-			AudioManager.stop_radio()
+			AudioManager.stop_radio(0.0)
 			
 			var d = DirAccess.open(st["folder"])
 			if d:
@@ -1084,10 +1139,12 @@ func _open_radio() -> void:
 					file = d.get_next()
 			
 			if radio_playlist.size() > 0:
+				_radio_status_override = ""
 				radio_playlist.shuffle()
 				_play_radio_track()
 			else:
-				freq_lbl.text = "ШУМ..."
+				_radio_status_override = "ШУМ..."
+			_open_radio()
 		)
 		stations_vbox.add_child(btn)
 	
@@ -1105,15 +1162,16 @@ func _open_radio() -> void:
 	off_btn.add_theme_stylebox_override("normal", off_style)
 	off_btn.pressed.connect(func():
 		current_station = -1
+		_radio_status_override = ""
 		AudioManager.stop_radio()
 		_open_radio()
 	)
 	vbox.add_child(off_btn)
 	
 	var info_lbl = Label.new()
-	info_lbl.text = "Закиньте сколько угодно музыки (.ogg) в папки\nAssets/Audio/Radio/ (Retro, Podcast, Classic, News)"
+	info_lbl.text = "Выберите станцию FM/AM для прослушивания во время прогулки."
 	info_lbl.add_theme_font_size_override("font_size", 11)
-	info_lbl.add_theme_color_override("font_color", Color(0.4, 0.4, 0.45))
+	info_lbl.add_theme_color_override("font_color", Color(0.45, 0.5, 0.55))
 	info_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	info_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	vbox.add_child(info_lbl)

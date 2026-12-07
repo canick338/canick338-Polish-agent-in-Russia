@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="Character" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://Characters/Character.gd" id="1"]
+[ext_resource type="Texture2D" path="res://Characters/Sophia/sophia_neutral.png" id="2"]
+[ext_resource type="Texture2D" path="res://Characters/Sophia/sophia_happy.png" id="3"]
+[ext_resource type="Texture2D" path="res://Characters/Sophia/sophia_sad.png" id="4"]
+[ext_resource type="Texture2D" path="res://Characters/Sophia/sophia_surprised.png" id="5"]
+[ext_resource type="Texture2D" path="res://Characters/Sophia/sophia_angry.png" id="6"]
+
+[resource]
+script = ExtResource("1")
+id = "anna"
+display_name = "Анна"
+bio = "Сотрудница администрации Обояни. Первой встречает Марека и помогает ему освоиться в городе."
+age = 27
+scale_multiplier = 1.0
+position_offset = Vector2(0, 0)
+default_image = "neutral"
+images = {
+"neutral": ExtResource("2"),
+"happy": ExtResource("3"),
+"sad": ExtResource("4"),
+"surprised": ExtResource("5"),
+"suspicious": ExtResource("6"),
+"angry": ExtResource("6")
+}

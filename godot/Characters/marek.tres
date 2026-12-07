@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="Character" load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://Characters/Character.gd" id="1"]
+[ext_resource type="Texture2D" path="res://Characters/danilastay.png" id="2"]
+[ext_resource type="Texture2D" path="res://Characters/Danila/danila_happy.png" id="3"]
+[ext_resource type="Texture2D" path="res://Characters/Danila/saddaniel.png" id="4"]
+[ext_resource type="Texture2D" path="res://Characters/Danila/malicioussmile.png" id="5"]
+[ext_resource type="Texture2D" path="res://Characters/Danila/danila_serious.png" id="6"]
+[ext_resource type="Texture2D" path="res://Characters/Danila/danila_thinking.png" id="7"]
+[ext_resource type="Texture2D" path="res://Characters/Danila/danila_surprised.png" id="8"]
+[ext_resource type="Texture2D" path="res://Characters/Danila/danila_nervous_fabric.png" id="9"]
+[ext_resource type="Texture2D" path="res://Characters/Danila/danila_tired_at_factory.png" id="10"]
+
+[resource]
+script = ExtResource("1")
+id = "marek"
+display_name = "Марек"
+bio = "Данила Ковальский под прикрытием польского бизнесмена Марека Ковальского в Обояни."
+age = 35
+scale_multiplier = 1.0
+position_offset = Vector2(0, 0)
+default_image = "neutral"
+images = {
+"neutral": ExtResource("2"),
+"happy": ExtResource("3"),
+"smile": ExtResource("3"),
+"sad": ExtResource("4"),
+"angry": ExtResource("5"),
+"serious": ExtResource("6"),
+"thinking": ExtResource("7"),
+"worried": ExtResource("9"),
+"nervous": ExtResource("9"),
+"surprised": ExtResource("8"),
+"confused": ExtResource("7"),
+"tired": ExtResource("10")
+}

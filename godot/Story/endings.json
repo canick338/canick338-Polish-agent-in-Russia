@@ -1,52 +1,173 @@
 [
 	{
 		"args": [
-			"good_ending"
+			"fade_in"
 		],
-		"name": "mark",
+		"name": "transition",
 		"type": "command"
+	},
+	{
+		"condition": "suspicion_level>=60",
+		"then": [
+			{
+				"args": [
+					"office"
+				],
+				"name": "background",
+				"type": "command"
+			},
+			{
+				"character": "",
+				"text": "КОНЦОВКА: ПРОВАЛ ПРИКРЫТИЯ. Ночной стук в дверь гостиницы оказался последним.",
+				"type": "dialogue"
+			},
+			{
+				"character": "volkov",
+				"side": "right",
+				"expression": "angry",
+				"text": "Гражданин «Ковальский», ваша командировка закончена. Подозрения подтвердились — вы арестованы.",
+				"type": "dialogue"
+			},
+			{
+				"character": "marek",
+				"side": "left",
+				"expression": "sad",
+				"text": "Слишком много ошибок... (Уровень подозрений: [suspicion_level]%).",
+				"type": "dialogue"
+			}
+		],
+		"elif": [
+			{
+				"condition": "mission_status=='retreat'",
+				"then": [
+					{
+						"args": [
+							"train_sad"
+						],
+						"name": "background",
+						"type": "command"
+					},
+					{
+						"character": "",
+						"text": "КОНЦОВКА: ЭКСТРЕННАЯ ЭВАКУАЦИЯ. Ночной поезд увозит вас обратно к границе.",
+						"type": "dialogue"
+					},
+					{
+						"character": "marek",
+						"side": "left",
+						"expression": "tired",
+						"text": "Данные собраны не полностью, но я остался на свободе. Иногда отступление — единственный разумный ход.",
+						"type": "dialogue"
+					},
+					{
+						"character": "chief",
+						"side": "right",
+						"expression": "chief_phone_on",
+						"text": "Жив — и ладно, агент. Разберёмся с тем, что успел добыть. (Подозрения: [suspicion_level]%).",
+						"type": "dialogue"
+					}
+				]
+			},
+			{
+				"condition": "friendship_anna>=10 and suspicion_level<30",
+				"then": [
+					{
+						"args": [
+							"train_station"
+						],
+						"name": "background",
+						"type": "command"
+					},
+					{
+						"character": "",
+						"text": "КОНЦОВКА: ИДЕАЛЬНЫЙ ПРИЗРАК. Железнодорожная станция Обояни. Неделя спустя.",
+						"type": "dialogue"
+					},
+					{
+						"character": "marek",
+						"side": "left",
+						"expression": "smile",
+						"text": "Миссия выполнена блестяще. Документы о заводе и связи Обломова у меня, а майор Волков так ничего и не доказал.",
+						"type": "dialogue"
+					},
+					{
+						"character": "anna",
+						"side": "right",
+						"expression": "happy",
+						"text": "Марек! Вы уже уезжаете? Жаль... Но если вернётесь в Обоянь, обязательно заходите.",
+						"type": "dialogue"
+					},
+					{
+						"character": "marek",
+						"side": "left",
+						"expression": "happy",
+						"text": "Обязательно, Анна. До встречи! (Подозрения: [suspicion_level]%, Дружба с Димой: [friendship_dima]).",
+						"type": "dialogue"
+					}
+				]
+			}
+		],
+		"else": [
+			{
+				"args": [
+					"train_station"
+				],
+				"name": "background",
+				"type": "command"
+			},
+			{
+				"character": "",
+				"text": "КОНЦОВКА: ХОРОШАЯ. Железнодорожная станция Обояни. Неделя спустя.",
+				"translation_key": "ENDINGS_b761056c",
+				"type": "dialogue"
+			},
+			{
+				"character": "marek",
+				"side": "left",
+				"expression": "serious",
+				"text": "Миссия выполнена. Информация получена.",
+				"translation_key": "ENDINGS_6b8b2125",
+				"type": "dialogue"
+			},
+			{
+				"character": "marek",
+				"side": "left",
+				"expression": "thinking",
+				"text": "Никто ничего не заподозрил... Или почти никто. (Подозрения: [suspicion_level]%).",
+				"type": "dialogue"
+			},
+			{
+				"character": "anna",
+				"side": "right",
+				"expression": "neutral",
+				"text": "Марек! Вы уже уезжаете?",
+				"translation_key": "ENDINGS_77545daa",
+				"type": "dialogue"
+			},
+			{
+				"character": "marek",
+				"side": "left",
+				"expression": "neutral",
+				"text": "Да, Анна. Дела завершены. Пора возвращаться.",
+				"translation_key": "ENDINGS_6de3a143",
+				"type": "dialogue"
+			},
+			{
+				"character": "anna",
+				"side": "right",
+				"expression": "sad",
+				"text": "Жаль... Было приятно познакомиться.",
+				"translation_key": "ENDINGS_aa848ae1",
+				"type": "dialogue"
+			}
+		],
+		"type": "if"
 	},
 	{
 		"args": [
-			"polish_home"
+			"fade_out"
 		],
-		"name": "background",
+		"name": "transition",
 		"type": "command"
-	},
-	{
-		"character": "",
-		"text": "Железнодорожная станция Обояни. Неделя спустя.",
-		"translation_key": "ENDINGS_b761056c",
-		"type": "dialogue"
-	},
-	{
-		"character": "marek",
-		"text": "Миссия выполнена. Информация получена.",
-		"translation_key": "ENDINGS_6b8b2125",
-		"type": "dialogue"
-	},
-	{
-		"character": "marek",
-		"text": "Никто ничего не заподозрил... Или почти никто.",
-		"translation_key": "ENDINGS_75271366",
-		"type": "dialogue"
-	},
-	{
-		"character": "anna",
-		"text": "Марек! Вы уже уезжаете?",
-		"translation_key": "ENDINGS_77545daa",
-		"type": "dialogue"
-	},
-	{
-		"character": "marek",
-		"text": "Да, Анна. Дела завершены. Пора возвращаться.",
-		"translation_key": "ENDINGS_6de3a143",
-		"type": "dialogue"
-	},
-	{
-		"character": "anna",
-		"text": "Жаль... Было приятно познакомиться.",
-		"translation_key": "ENDINGS_aa848ae1",
-		"type": "dialogue"
 	}
 ]

@@ -20,6 +20,8 @@ age = 55
 default_image = "chief_neutral"
 images = {
 "chief_neutral": ExtResource("2"),
+"neutral": ExtResource("2"),
+"serious": ExtResource("2"),
 "chief_smile": ExtResource("3"),
 "chief_pointing_smile": ExtResource("4"),
 "chief_crazy_pointing": ExtResource("5"),

@@ -9,6 +9,10 @@ const ACCELERATION_RATE: float = 0.05
 const MONEY_PER_POINT: int = 2
 const MIN_SCORE_TO_PAY: int = 8
 
+const TEX_CONVEYOR: Texture2D = preload("res://Factory/conveyor.png")
+const TEX_JAR_GOOD: Texture2D = preload("res://Factory/jar_filled.png")
+const TEX_JAR_BAD: Texture2D = preload("res://Factory/jar_filled_bad.png")
+
 # === ENUMS ===
 enum BasketPos { LT = 0, LB = 1, RT = 2, RB = 3 }
 enum Lane { LT = 0, LB = 1, RT = 2, RB = 3 }
@@ -23,6 +27,7 @@ var _spawn_timer: float = 0.0
 var _current_spawn_interval: float = SPAWN_INTERVAL_START
 var _input_cooldown: float = 0.0
 var _last_size: Vector2 = Vector2.ZERO
+var _result_emitted: bool = false
 
 # === DATA CLASSES ===
 class JarData:
@@ -66,15 +71,55 @@ func _ready() -> void:
 	_update_lane_visuals()
 	_update_basket_visuals()
 	_update_ui()
+	_setup_controls_hint_and_continue()
 	
 	# Auto-start after short delay
 	await get_tree().create_timer(1.0).timeout
+	if not is_inside_tree():
+		return
 	
 	# Reset global variable to ensure no stale high scores affect dialogue
 	if has_node("/root/Variables"):
 		get_node("/root/Variables").add_variable("factory_jam_final_score", 0)
 		
 	_start_game()
+
+
+func _setup_controls_hint_and_continue() -> void:
+	# Controls hint at bottom
+	var hint = Label.new()
+	hint.name = "ControlsHint"
+	hint.text = "Управление: WASD / Стрелки или клик по углу экрана (избегайте зелёных испорченных банок!)"
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hint.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	hint.offset_top = -42
+	hint.offset_bottom = -10
+	hint.add_theme_font_size_override("font_size", 18)
+	hint.add_theme_color_override("font_color", Color(0.95, 0.95, 0.9, 0.85))
+	hint.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.9))
+	hint.add_theme_constant_override("shadow_offset_y", 2)
+	$UI.add_child(hint)
+
+	# Continue button inside GameOverPanel so player can read their results
+	if _ui_game_over and not _ui_game_over.get_node_or_null("ContinueButton"):
+		var btn = Button.new()
+		btn.name = "ContinueButton"
+		btn.text = "ПРОДОЛЖИТЬ"
+		btn.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+		btn.offset_left = -120
+		btn.offset_top = -70
+		btn.offset_right = 120
+		btn.offset_bottom = -20
+		btn.add_theme_font_size_override("font_size", 22)
+		btn.pressed.connect(_emit_finished_once)
+		_ui_game_over.add_child(btn)
+
+
+func _emit_finished_once() -> void:
+	if _result_emitted:
+		return
+	_result_emitted = true
+	factory_game_finished.emit(_score, _score, MAX_LIVES - _lives)
 
 func _update_lane_visuals() -> void:
 	# Draw lines for visual reference
@@ -91,9 +136,8 @@ func _update_lane_visuals() -> void:
 			line.default_color = Color.WHITE
 			
 			# Apply Texture
-			var tex = load("res://Factory/conveyor.png")
-			if tex:
-				line.texture = tex
+			if TEX_CONVEYOR:
+				line.texture = TEX_CONVEYOR
 				line.texture_mode = Line2D.LINE_TEXTURE_TILE
 				line.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 
@@ -125,13 +169,16 @@ func _process(delta: float) -> void:
 		_input_cooldown -= delta
 
 func _input(event: InputEvent) -> void:
+	if _state == GameState.FINISHED:
+		if event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER]:
+			get_viewport().set_input_as_handled()
+			_emit_finished_once()
+		return
 	if _state != GameState.PLAYING: return
 	if _input_cooldown > 0: return
 
+	var old_pos = _current_basket
 	if event is InputEventKey and event.pressed:
-		var old_pos = _current_basket
-		
-		# Precise Control mapping
 		match event.keycode:
 			KEY_W, KEY_UP:
 				if _current_basket == BasketPos.LB: _current_basket = BasketPos.LT
@@ -145,9 +192,17 @@ func _input(event: InputEvent) -> void:
 			KEY_D, KEY_RIGHT:
 				if _current_basket == BasketPos.LT: _current_basket = BasketPos.RT
 				elif _current_basket == BasketPos.LB: _current_basket = BasketPos.RB
-		
-		if old_pos != _current_basket:
-			_update_basket_visuals()
+	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		var center: Vector2 = get_viewport_rect().size / 2.0
+		var is_left: bool = event.position.x < center.x
+		var is_top: bool = event.position.y < center.y
+		if is_left and is_top: _current_basket = BasketPos.LT
+		elif is_left and not is_top: _current_basket = BasketPos.LB
+		elif not is_left and is_top: _current_basket = BasketPos.RT
+		else: _current_basket = BasketPos.RB
+
+	if old_pos != _current_basket:
+		_update_basket_visuals()
 
 # === CORE LOGIC ===
 
@@ -165,7 +220,6 @@ func _end_game() -> void:
 	if _state == GameState.FINISHED: return
 	_state = GameState.FINISHED
 	
-	print("FactoryJam: Game Over. Score: %d" % _score)
 	AudioManager.play_event("match_defeat" if _score < MIN_SCORE_TO_PAY else "match_victory")
 	
 	_ui_game_over.visible = true
@@ -173,18 +227,17 @@ func _end_game() -> void:
 	var earned = 0
 	if _score >= MIN_SCORE_TO_PAY:
 		earned = _score * MONEY_PER_POINT
-		GameGlobal.add_money(earned)
-		_ui_final_score.text = "Смена окончена\nСчет: %d\nЗарплата: %d $" % [_score, earned]
+		GameGlobal.add_money(earned, "Зарплата — Завод")
+		_ui_final_score.text = "Смена окончена!\nСчёт: %d\nЗарплата: %s" % [_score, GameGlobal.format_money(earned)]
 	else:
-		_ui_final_score.text = "Смена окончена\nСчет: %d\nУволен (Мало очков)" % _score
+		_ui_final_score.text = "Смена окончена\nСчёт: %d\nНедостаточно банок (нужно %d+)" % [_score, MIN_SCORE_TO_PAY]
 	
-	# Sync with Story Variables
 	if has_node("/root/Variables"):
 		get_node("/root/Variables").add_variable("factory_jam_final_score", _score)
-		print("FactoryJam: Saved score to Variables as 'factory_jam_final_score': %d" % _score)
-		
-	print("FactoryJam: Emitting finished signal with Score: %d" % _score)
-	factory_game_finished.emit(_score, _score, MAX_LIVES - _lives)
+	
+	# Clear remaining jars on conveyor
+	for j in _active_jars.duplicate():
+		_remove_jar(j)
 
 func _process_spawner(delta: float) -> void:
 	_spawn_timer -= delta
@@ -225,9 +278,7 @@ func _spawn_jar() -> void:
 	var speed = BASE_JAR_SPEED
 	
 	var node = TextureRect.new()
-	# Use placeholders if textures missing
-	var tex = load("res://Factory/jar_filled.png")
-	if is_bad: tex = load("res://Factory/jar_filled_bad.png")
+	var tex = TEX_JAR_BAD if is_bad else TEX_JAR_GOOD
 	
 	if tex:
 		node.texture = tex

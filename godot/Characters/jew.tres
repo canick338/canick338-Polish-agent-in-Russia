@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="Character" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://Characters/Character.gd" id="1"]
+[ext_resource type="Texture2D" path="res://danilassets/characters/Evrey/33ca1bb7-b3af-4d65-a1a0-895d189828b6.png" id="2"]
+[ext_resource type="Texture2D" path="res://danilassets/characters/Evrey/80b8bdb3-f647-404f-87a4-87fce239b8e4.png" id="3"]
+[ext_resource type="Texture2D" path="res://danilassets/characters/Evrey/dd38390e-4d81-4e82-a98b-25ac4a642eaf.png" id="4"]
+
+[resource]
+script = ExtResource("1")
+id = "jew"
+display_name = "Шломо"
+bio = "Хозяин антикварной лавки в Варшаве и поставщик нелегальных документов и билетов для агентов разведки."
+age = 58
+scale_multiplier = 1.0
+position_offset = Vector2(0, 0)
+default_image = "neutral"
+images = {
+"neutral": ExtResource("2"),
+"smiling": ExtResource("3"),
+"laughing": ExtResource("3"),
+"happy": ExtResource("3"),
+"surprised": ExtResource("4"),
+"serious": ExtResource("2"),
+"angry": ExtResource("4")
+}

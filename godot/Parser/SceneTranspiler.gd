@@ -220,6 +220,49 @@ class CinematicCommandNode:
 		self.duration = 0.0
 
 
+## Node type for screen/camera shake command
+class ShakeCommandNode:
+	extends BaseNode
+
+	var target: String
+	var intensity: float
+
+	func _init(_next: int, _target: String = "camera", _intensity: float = 1.0) -> void:
+		super(_next)
+		self.target = _target
+		self.intensity = _intensity
+
+
+## Node type for unlocking achievements
+class AchievementCommandNode:
+	extends BaseNode
+
+	var achievement_id: String
+
+	func _init(_next: int, _achievement_id: String) -> void:
+		super(_next)
+		self.achievement_id = _achievement_id
+
+
+## Node type for timed pauses in dialogue scripts
+class WaitCommandNode:
+	extends BaseNode
+
+	var duration: float
+
+	func _init(_next: int, _duration: float = 0.5) -> void:
+		super(_next)
+		self.duration = _duration
+
+
+## Node type for explicitly restarting the current scene
+class RestartCommandNode:
+	extends BaseNode
+
+	func _init(_next: int = -2) -> void:
+		super(_next)
+
+
 ## Takes in a syntax tree from the SceneParser and turns it into a
 ## `DialogueTree` for the `ScenePlayer` to play.
 func transpile(syntax_tree: SceneParser.SyntaxTree, start_index: int) -> DialogueTree:

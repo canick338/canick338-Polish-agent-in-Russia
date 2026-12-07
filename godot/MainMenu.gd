@@ -29,6 +29,8 @@ var _music_time: float = 0.0
 # Base positions to avoid drifting
 var _danila_base_y: float = 0.0
 var _boss_base_y: float = 0.0
+var _intro_done: bool = false
+var _button_tweens: Dictionary = {}
 
 # Sounds (optional, placeholders for now)
 # @onready var hover_sound: AudioStreamPlayer = $HoverSound
@@ -191,6 +193,8 @@ func _setup_animations():
 	for btn in buttons:
 		if btn:
 			btn.modulate.a = 0
+			btn.disabled = true
+			btn.pivot_offset = btn.size / 2.0
 			btn.position.x += 30  # Will slide from right
 	
 	# Hide characters initially
@@ -202,41 +206,67 @@ func _setup_animations():
 	# Cinematic reveal sequence
 	_run_intro_sequence(buttons)
 
+func _unhandled_input(event: InputEvent) -> void:
+	if not _intro_done and (event.is_action_pressed("ui_accept") or event.is_action_pressed("ui_cancel")):
+		_finish_intro_immediately()
+		get_viewport().set_input_as_handled()
+	elif $ExitConfirmationOverlay and $ExitConfirmationOverlay.visible and event.is_action_pressed("ui_cancel"):
+		_on_cancel_exit_pressed()
+		get_viewport().set_input_as_handled()
+
+func _finish_intro_immediately() -> void:
+	if _intro_done:
+		return
+	_intro_done = true
+	modulate.a = 1.0
+	if danila_texture: danila_texture.modulate.a = 1.0
+	if boss_texture: boss_texture.modulate.a = 1.0
+	for btn in [start_button, load_button, collection_button, options_button, exit_button]:
+		if btn:
+			btn.modulate.a = 1.0
+			btn.disabled = false
+	_start_menu_music()
+	_pulse_active = true
+
 func _run_intro_sequence(buttons: Array) -> void:
-	# Phase 1: Fade in the whole menu background from black (1.5s)
+	# Phase 1: Fade in the whole menu background from black (1.0s)
 	var tw1 = create_tween()
-	tw1.tween_property(self, "modulate:a", 1.0, 1.5).set_trans(Tween.TRANS_SINE)
+	tw1.tween_property(self, "modulate:a", 1.0, 1.0).set_trans(Tween.TRANS_SINE)
 	await tw1.finished
+	if _intro_done or not is_inside_tree(): return
 	
-	# Phase 2: Characters slide in from sides (0.8s)
+	# Phase 2: Characters slide in from sides (0.6s)
 	var tw2 = create_tween().set_parallel(true)
 	if danila_texture:
 		var orig_x = danila_texture.position.x
 		danila_texture.position.x -= 80
-		tw2.tween_property(danila_texture, "position:x", orig_x, 0.8).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-		tw2.tween_property(danila_texture, "modulate:a", 1.0, 0.8)
+		tw2.tween_property(danila_texture, "position:x", orig_x, 0.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		tw2.tween_property(danila_texture, "modulate:a", 1.0, 0.6)
 	if boss_texture:
 		var orig_x2 = boss_texture.position.x
 		boss_texture.position.x += 80
-		tw2.tween_property(boss_texture, "position:x", orig_x2, 0.8).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-		tw2.tween_property(boss_texture, "modulate:a", 1.0, 0.8)
+		tw2.tween_property(boss_texture, "position:x", orig_x2, 0.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		tw2.tween_property(boss_texture, "modulate:a", 1.0, 0.6)
 	await tw2.finished
+	if _intro_done or not is_inside_tree(): return
 	
-	# Phase 3: Buttons cascade in from right, one by one
+	# Phase 3: Buttons cascade in from right, staggered smoothly
 	for i in range(buttons.size()):
+		if _intro_done or not is_inside_tree(): return
 		var btn = buttons[i]
 		if btn:
-			var orig_x = btn.position.x - 30  # Undo the +30 offset
+			var orig_x = btn.position.x - 30
 			var tw3 = create_tween().set_parallel(true)
-			tw3.tween_property(btn, "modulate:a", 1.0, 0.4).set_trans(Tween.TRANS_SINE)
-			tw3.tween_property(btn, "position:x", orig_x, 0.4).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+			tw3.tween_property(btn, "modulate:a", 1.0, 0.25).set_trans(Tween.TRANS_SINE)
+			tw3.tween_property(btn, "position:x", orig_x, 0.25).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 			await tw3.finished
+			if is_instance_valid(btn):
+				btn.disabled = false
 	
-	# Start menu music after reveal
-	_start_menu_music()
-	
-	# Activate beat pulse
-	_pulse_active = true
+	if not _intro_done:
+		_intro_done = true
+		_start_menu_music()
+		_pulse_active = true
 
 func _start_menu_music() -> void:
 	if has_node("/root/AudioManager"):
@@ -257,12 +287,11 @@ func _start_menu_music() -> void:
 
 func _on_start_pressed():
 	_pulse_active = false
-	# Stop menu music
+	if start_button: start_button.disabled = true
 	if has_node("/root/AudioManager"):
-		AudioManager.stop_bgm()
-	# Animate out
+		AudioManager.stop_bgm(0.4)
 	var tween = create_tween()
-	tween.tween_property(self, "modulate:a", 0.0, 0.5)
+	tween.tween_property(self, "modulate:a", 0.0, 0.4)
 	await tween.finished
 	start_game_requested.emit()
 
@@ -316,10 +345,15 @@ func _on_cancel_exit_pressed():
 	$VBoxContainer.visible = true # Show main buttons
 
 func _on_button_hover(btn: Button):
-	# Small pop effect
+	if btn.disabled:
+		return
+	btn.pivot_offset = btn.size / 2.0
+	if _button_tweens.has(btn) and _button_tweens[btn] and _button_tweens[btn].is_valid():
+		_button_tweens[btn].kill()
 	var tween = create_tween()
-	tween.tween_property(btn, "scale", Vector2(1.1, 1.1), 0.1).set_trans(Tween.TRANS_SINE)
-	tween.tween_property(btn, "scale", Vector2(1.0, 1.0), 0.1)
+	tween.tween_property(btn, "scale", Vector2(1.06, 1.06), 0.09).set_trans(Tween.TRANS_SINE)
+	tween.tween_property(btn, "scale", Vector2(1.0, 1.0), 0.09)
+	_button_tweens[btn] = tween
 
 func _on_character_hover(char_tex: TextureRect, highlight: TextureRect, entered: bool):
 	var target_scale = Vector2(1.05, 1.05) if entered else Vector2(1.0, 1.0)

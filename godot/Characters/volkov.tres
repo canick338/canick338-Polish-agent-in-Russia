@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="Character" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://Characters/Character.gd" id="1"]
+[ext_resource type="Texture2D" path="res://danilassets/characters/MajorRuslan/formidableMajor.png" id="2"]
+[ext_resource type="Texture2D" path="res://danilassets/characters/MajorRuslan/228e6ff1-783d-4cbd-8663-0b3882b4e355.png" id="3"]
+[ext_resource type="Texture2D" path="res://danilassets/characters/MajorRuslan/a383b6e1-d782-4cf7-b7f1-0090e0bc2cc0.png" id="4"]
+
+[resource]
+script = ExtResource("1")
+id = "volkov"
+display_name = "Майор Волков"
+bio = "Сотрудник ФСБ в Обояни. Пристально следит за любыми иностранцами в городе и проверяет легенду Марека."
+age = 44
+scale_multiplier = 1.0
+position_offset = Vector2(0, 0)
+default_image = "neutral"
+images = {
+"neutral": ExtResource("2"),
+"serious": ExtResource("2"),
+"suspicious": ExtResource("3"),
+"angry": ExtResource("4"),
+"happy": ExtResource("3")
+}

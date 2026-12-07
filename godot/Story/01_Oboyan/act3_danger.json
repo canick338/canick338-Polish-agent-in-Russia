@@ -60,7 +60,7 @@
 					{
 						"args": [
 							"suspicion_level",
-							"5"
+							"+5"
 						],
 						"name": "set",
 						"type": "command"
@@ -77,7 +77,7 @@
 					{
 						"args": [
 							"suspicion_level",
-							"15"
+							"+15"
 						],
 						"name": "set",
 						"type": "command"
@@ -94,7 +94,7 @@
 					{
 						"args": [
 							"suspicion_level",
-							"5"
+							"+5"
 						],
 						"name": "set",
 						"type": "command"
@@ -166,7 +166,7 @@
 					{
 						"args": [
 							"suspicion_level",
-							"10"
+							"+10"
 						],
 						"name": "set",
 						"type": "command"
@@ -191,7 +191,7 @@
 					{
 						"args": [
 							"suspicion_level",
-							"5"
+							"+5"
 						],
 						"name": "set",
 						"type": "command"
@@ -216,7 +216,7 @@
 					{
 						"args": [
 							"suspicion_level",
-							"15"
+							"+15"
 						],
 						"name": "set",
 						"type": "command"
@@ -252,7 +252,7 @@
 					{
 						"args": [
 							"suspicion_level",
-							"5"
+							"+5"
 						],
 						"name": "set",
 						"type": "command"
@@ -277,7 +277,7 @@
 					{
 						"args": [
 							"suspicion_level",
-							"20"
+							"+20"
 						],
 						"name": "set",
 						"type": "command"
@@ -336,7 +336,7 @@
 					{
 						"args": [
 							"suspicion_level",
-							"10"
+							"+10"
 						],
 						"name": "set",
 						"type": "command"
@@ -361,7 +361,7 @@
 					{
 						"args": [
 							"suspicion_level",
-							"15"
+							"+15"
 						],
 						"name": "set",
 						"type": "command"
@@ -386,7 +386,7 @@
 					{
 						"args": [
 							"suspicion_level",
-							"5"
+							"+5"
 						],
 						"name": "set",
 						"type": "command"
@@ -525,9 +525,78 @@
 	},
 	{
 		"args": [
+			"act3_finale"
+		],
+		"name": "jump",
+		"type": "command"
+	},
+	{
+		"args": [
+			"act3_escape"
+		],
+		"name": "mark",
+		"type": "command"
+	},
+	{
+		"character": "marek",
+		"mood": "worried",
+		"text": "Волков слишком близко. Нельзя рисковать — сворачиваем операцию и уходим первым же ночным поездом.",
+		"type": "dialogue"
+	},
+	{
+		"args": [
+			"act3_finale"
+		],
+		"name": "jump",
+		"type": "command"
+	},
+	{
+		"args": [
+			"act3_contact"
+		],
+		"name": "mark",
+		"type": "command"
+	},
+	{
+		"character": "marek",
+		"mood": "serious",
+		"text": "Передаю шифровку в Варшаву. Пусть Генерал Джонни знает, что майор Волков вышел на след.",
+		"type": "dialogue"
+	},
+	{
+		"args": [
+			"act3_finale"
+		],
+		"name": "jump",
+		"type": "command"
+	},
+	{
+		"args": [
+			"act3_finale"
+		],
+		"name": "mark",
+		"type": "command"
+	},
+	{
+		"args": [
+			"oboyan_act3_done",
+			1
+		],
+		"name": "set",
+		"type": "command"
+	},
+	{
+		"args": [
 			"fade_out"
 		],
 		"name": "transition",
+		"type": "command"
+	},
+	{
+		"args": [
+			"res://Story/endings.json"
+		],
+		"name": "scene",
 		"type": "command"
 	}
 ]

@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="Character" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://Characters/Character.gd" id="1"]
+[ext_resource type="Texture2D" path="res://Characters/Worker/worker_neutral.png" id="2"]
+[ext_resource type="Texture2D" path="res://Characters/Worker/worker_happy.png" id="3"]
+[ext_resource type="Texture2D" path="res://Characters/Worker/worker_angry.png" id="4"]
+[ext_resource type="Texture2D" path="res://Characters/Worker/worker_smug.png" id="5"]
+
+[resource]
+script = ExtResource("1")
+id = "serega"
+display_name = "Серёга"
+bio = "Рабочий с Обоянского завода, приятель Димы."
+age = 38
+scale_multiplier = 0.5
+position_offset = Vector2(0, 0)
+default_image = "neutral"
+images = {
+"neutral": ExtResource("2"),
+"happy": ExtResource("3"),
+"angry": ExtResource("4"),
+"smug": ExtResource("5"),
+"suspicious": ExtResource("4")
+}

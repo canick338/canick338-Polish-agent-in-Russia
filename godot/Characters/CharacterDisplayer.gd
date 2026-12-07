@@ -11,6 +11,8 @@ const ANIMATIONS := {"enter": "_enter", "leave": "_leave"}
 const SIDE_LEFT := "left"
 const SIDE_RIGHT := "right"
 const COLOR_WHITE_TRANSPARENT = Color(1.0, 1.0, 1.0, 0.0)
+const COLOR_SPEAKER_ACTIVE = Color(1.0, 1.0, 1.0, 1.0)
+const COLOR_SPEAKER_DIMMED = Color(0.68, 0.68, 0.72, 1.0)
 
 ## Keeps track of the character displayed on either side.
 var _left_character: Character = null
@@ -18,6 +20,8 @@ var _right_character: Character = null
 var _last_speaking_side: String = ""
 
 var _tween: Tween
+var _left_idle_gen: int = 0
+var _right_idle_gen: int = 0
 @onready var _left_sprite: Sprite2D = $Left
 @onready var _right_sprite: Sprite2D = $Right
 
@@ -168,33 +172,16 @@ func display(character: Character, side: String = SIDE_LEFT, expression := "", a
 			if animation == "" and should_play_effect:
 				_play_dialogue_change_effect(sprite, side, expression, is_new_character)
 				
+			# Обновляем подсветку активного спикера и затемнение слушателя
+			_highlight_speaking_side(side)
+
 			# Обновляем последнего говорящего
 			_last_speaking_side = side
 			
 			if animation == "":
-				# Запускаем idle эффекты с небольшой задержкой через Timer
-				var delay_timer := Timer.new()
-				delay_timer.wait_time = 0.25  # Задержка 0.25 сек
-				delay_timer.one_shot = true
-				add_child(delay_timer)
-				delay_timer.timeout.connect(func():
-					_start_idle_effects(sprite, side, expression)
-					delay_timer.queue_free()
-				)
-				delay_timer.start()
-			else:
-				# Для ручной анимации (enter) задерживаем дыхание, чтобы не перебивать движение
-				if animation == "enter":
-					var delay_anim_timer := Timer.new()
-					delay_anim_timer.wait_time = 0.55
-					delay_anim_timer.one_shot = true
-					add_child(delay_anim_timer)
-					delay_anim_timer.timeout.connect(func():
-						if is_instance_valid(sprite) and sprite.visible:
-							_start_idle_effects(sprite, side, expression)
-						delay_anim_timer.queue_free()
-					)
-					delay_anim_timer.start()
+				_schedule_idle_effects(sprite, side, expression, 0.25)
+			elif animation == "enter":
+				_schedule_idle_effects(sprite, side, expression, 0.55)
 	else:
 		if expression != "":
 			push_error("CharacterDisplayer.display: texture is null for expression: " + expression)
@@ -203,6 +190,36 @@ func display(character: Character, side: String = SIDE_LEFT, expression := "", a
 
 	if animation != "" and ANIMATIONS.has(animation):
 		call(ANIMATIONS[animation], side, sprite)
+
+
+func _highlight_speaking_side(active_side: String) -> void:
+	var active_sprite: Sprite2D = _left_sprite if active_side == SIDE_LEFT else _right_sprite
+	var other_sprite: Sprite2D = _right_sprite if active_side == SIDE_LEFT else _left_sprite
+	var tw := create_tween().set_parallel(true)
+	if active_sprite and active_sprite.visible:
+		tw.tween_property(active_sprite, "self_modulate", COLOR_SPEAKER_ACTIVE, 0.2)
+	if other_sprite and other_sprite.visible:
+		tw.tween_property(other_sprite, "self_modulate", COLOR_SPEAKER_DIMMED, 0.2)
+
+
+func _schedule_idle_effects(sprite: Sprite2D, side: String, expression: String, delay: float) -> void:
+	var gen := 0
+	if side == SIDE_LEFT:
+		_left_idle_gen += 1
+		gen = _left_idle_gen
+	else:
+		_right_idle_gen += 1
+		gen = _right_idle_gen
+
+	if not is_inside_tree():
+		return
+	await get_tree().create_timer(delay).timeout
+	if not is_inside_tree() or not is_instance_valid(sprite) or not sprite.visible:
+		return
+	var current_gen := _left_idle_gen if side == SIDE_LEFT else _right_idle_gen
+	if gen != current_gen:
+		return
+	_start_idle_effects(sprite, side, expression)
 
 
 ## Fades in and moves the character to the anchor position.
@@ -353,19 +370,10 @@ func _transition_character_to_side(character: Character, from_side: String, to_s
 	
 	# После завершения перехода запускаем idle эффекты
 	transition_tween.finished.connect(func():
-		# Эффект при смене диалога/эмоции
+		if not is_instance_valid(to_sprite) or not to_sprite.visible:
+			return
 		_play_dialogue_change_effect(to_sprite, to_side, expression, false)
-		
-		# Запускаем idle эффекты с задержкой
-		var delay_timer := Timer.new()
-		delay_timer.wait_time = 0.3
-		delay_timer.one_shot = true
-		add_child(delay_timer)
-		delay_timer.timeout.connect(func():
-			_start_idle_effects(to_sprite, to_side, expression)
-			delay_timer.queue_free()
-		)
-		delay_timer.start()
+		_schedule_idle_effects(to_sprite, to_side, expression, 0.3)
 	)
 
 
@@ -386,7 +394,7 @@ func _start_idle_effects(sprite: Sprite2D, side: String, expression: String) -> 
 		"worried", "nervous", "scared", "cry", "angry", "surprised", "chief_crazy_pointing", "chief_shouting", "chief_shouting_messenger", "excited", "asking_money":
 			intensity_multiplier = 1.5
 			shake_enabled = true
-		"tired_at_factory", "tired_but_happy_factory", "sad", "serious":
+		"tired_at_factory", "sad", "serious":
 			intensity_multiplier = 0.8
 		"happy", "tired_but_happy_factory", "chief_smile", "chief_pointing_smile":
 			intensity_multiplier = 1.2
@@ -476,49 +484,19 @@ func _start_idle_effects(sprite: Sprite2D, side: String, expression: String) -> 
 
 
 func _start_shake_effect(sprite: Sprite2D, side: String, intensity: float) -> void:
-	"""Эффект дрожания для нервных эмоций (более плавный, как в VN)"""
-	var original_pos: Vector2 = _left_current_position if side == SIDE_LEFT else _right_current_position
-	
-	# Используем Tween для более плавного дрожания
+	"""Эффект дрожания через sprite.offset (не конфликтует с position в дыхании/покачивании)"""
 	var shake_tween := create_tween()
 	shake_tween.set_loops()
 	
-	var shake_amount := 0.3 * intensity  # Уменьшено для более естественного вида
-	var shake_duration := 0.1  # Быстрое дрожание
+	var shake_amount := 0.8 * intensity
+	var shake_duration := 0.08
 	
-	# Создаем плавное дрожание через последовательные движения
-	# Вправо
-	shake_tween.tween_property(
-		sprite, "position:x",
-		original_pos.x + shake_amount,
-		shake_duration
-	).set_ease(Tween.EASE_IN_OUT)
-	# Влево
-	shake_tween.tween_property(
-		sprite, "position:x",
-		original_pos.x - shake_amount,
-		shake_duration
-	).set_ease(Tween.EASE_IN_OUT)
-	# Вверх
-	shake_tween.tween_property(
-		sprite, "position:y",
-		original_pos.y - shake_amount * 0.7,
-		shake_duration
-	).set_ease(Tween.EASE_IN_OUT)
-	# Вниз
-	shake_tween.tween_property(
-		sprite, "position:y",
-		original_pos.y + shake_amount * 0.7,
-		shake_duration
-	).set_ease(Tween.EASE_IN_OUT)
-	# Возврат к центру
-	shake_tween.tween_property(
-		sprite, "position",
-		original_pos,
-		shake_duration
-	).set_ease(Tween.EASE_IN_OUT)
+	shake_tween.tween_property(sprite, "offset", Vector2(shake_amount, 0.0), shake_duration).set_ease(Tween.EASE_IN_OUT)
+	shake_tween.tween_property(sprite, "offset", Vector2(-shake_amount, 0.0), shake_duration).set_ease(Tween.EASE_IN_OUT)
+	shake_tween.tween_property(sprite, "offset", Vector2(0.0, -shake_amount * 0.7), shake_duration).set_ease(Tween.EASE_IN_OUT)
+	shake_tween.tween_property(sprite, "offset", Vector2(0.0, shake_amount * 0.7), shake_duration).set_ease(Tween.EASE_IN_OUT)
+	shake_tween.tween_property(sprite, "offset", Vector2.ZERO, shake_duration).set_ease(Tween.EASE_IN_OUT)
 	
-	# Сохраняем tween
 	if side == SIDE_LEFT:
 		_left_idle_tweens.append(shake_tween)
 	else:
@@ -635,34 +613,28 @@ func _stop_idle_effects(side: String) -> void:
 	var original_scale: Vector2
 	
 	if side == SIDE_LEFT:
+		_left_idle_gen += 1
 		sprite = _left_sprite
 		idle_tweens = _left_idle_tweens
 		original_pos = _left_current_position
 		original_scale = _left_current_scale
 		_left_idle_tweens = []
 	else:
+		_right_idle_gen += 1
 		sprite = _right_sprite
 		idle_tweens = _right_idle_tweens
 		original_pos = _right_current_position
 		original_scale = _right_current_scale
 		_right_idle_tweens = []
 	
-	# Останавливаем все tween'ы
 	for tween in idle_tweens:
-		if tween:
+		if tween and tween.is_valid():
 			tween.kill()
-			
-			# Удаляем таймер дрожания, если есть
-			if tween.has_meta("shake_timer"):
-				var shake_timer: Timer = tween.get_meta("shake_timer")
-				if is_instance_valid(shake_timer):
-					shake_timer.queue_free()
 	
-	# Возвращаем спрайт в исходное состояние
-	# Возвращаем спрайт в исходное состояние
 	if sprite:
 		sprite.position = original_pos
 		sprite.scale = original_scale
+		sprite.offset = Vector2.ZERO
 
 func hide_all() -> void:
 	"""Скрыть всех персонажей"""
