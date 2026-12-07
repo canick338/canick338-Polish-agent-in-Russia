@@ -12,14 +12,22 @@ const SIDE_LEFT := "left"
 const SIDE_RIGHT := "right"
 const COLOR_WHITE_TRANSPARENT = Color(1.0, 1.0, 1.0, 0.0)
 const COLOR_SPEAKER_ACTIVE = Color(1.0, 1.0, 1.0, 1.0)
-const COLOR_SPEAKER_DIMMED = Color(0.68, 0.68, 0.72, 1.0)
+const COLOR_SPEAKER_SOFT_DIM = Color(0.92, 0.92, 0.94, 1.0)
+const COLOR_SPEAKER_CLASSIC_DIM = Color(0.78, 0.78, 0.82, 1.0)
+const COLOR_NARRATOR_NEUTRAL = Color(0.97, 0.97, 0.98, 1.0)
+const SCALE_SPEAKER_ACTIVE := 1.015
+const SCALE_SPEAKER_LISTENER := 0.988
 
 ## Keeps track of the character displayed on either side.
 var _left_character: Character = null
 var _right_character: Character = null
 var _last_speaking_side: String = ""
+var _neutral_gesture_index: int = 0
 
 var _tween: Tween
+var _focus_tween: Tween
+var _left_change_tween: Tween
+var _right_change_tween: Tween
 var _left_idle_gen: int = 0
 var _right_idle_gen: int = 0
 @onready var _left_sprite: Sprite2D = $Left
@@ -34,6 +42,8 @@ var _left_current_position: Vector2
 var _right_current_position: Vector2
 var _left_current_scale: Vector2
 var _right_current_scale: Vector2
+var _left_focus_scale_mult: float = 1.0
+var _right_focus_scale_mult: float = 1.0
 
 ## Tween'ы для эффектов (массив для хранения всех tween'ов)
 var _left_idle_tweens: Array[Tween] = []
@@ -59,6 +69,21 @@ func _ready() -> void:
 	_left_current_scale = _left_original_scale
 	_right_current_scale = _right_original_scale
 
+	if has_node("/root/GameGlobal"):
+		GameGlobal.speaker_focus_mode_changed.connect(_on_focus_mode_changed)
+
+
+func _exit_tree() -> void:
+	if has_node("/root/GameGlobal") and GameGlobal.speaker_focus_mode_changed.is_connected(_on_focus_mode_changed):
+		GameGlobal.speaker_focus_mode_changed.disconnect(_on_focus_mode_changed)
+
+
+func _on_focus_mode_changed(_new_mode: String) -> void:
+	if _last_speaking_side != "":
+		_highlight_speaking_side(_last_speaking_side, true)
+	else:
+		set_narrator_focus()
+
 
 func _unhandled_input(event: InputEvent) -> void:
 	# If the player presses enter before the character animations ended, we seek to the end.
@@ -67,14 +92,25 @@ func _unhandled_input(event: InputEvent) -> void:
 		_tween.kill()
 
 func clear_characters() -> void:
+	if _focus_tween and _focus_tween.is_valid():
+		_focus_tween.kill()
+	_kill_change_tween(SIDE_LEFT)
+	_kill_change_tween(SIDE_RIGHT)
 	if _left_sprite:
 		_left_sprite.hide()
 		_left_sprite.texture = null
+		_left_sprite.self_modulate = COLOR_SPEAKER_ACTIVE
+		_left_sprite.rotation_degrees = 0.0
 	if _right_sprite:
 		_right_sprite.hide()
 		_right_sprite.texture = null
+		_right_sprite.self_modulate = COLOR_SPEAKER_ACTIVE
+		_right_sprite.rotation_degrees = 0.0
 	_left_character = null
 	_right_character = null
+	_last_speaking_side = ""
+	_left_focus_scale_mult = 1.0
+	_right_focus_scale_mult = 1.0
 	_stop_idle_effects(SIDE_LEFT)
 	_stop_idle_effects(SIDE_RIGHT)
 
@@ -148,40 +184,35 @@ func display(character: Character, side: String = SIDE_LEFT, expression := "", a
 			if side == SIDE_LEFT:
 				_left_current_scale = _left_original_scale * c_scale
 				_left_current_position = _left_original_position + c_offset
-				sprite.scale = _left_current_scale
 				sprite.position = _left_current_position
 			else:
 				_right_current_scale = _right_original_scale * c_scale
 				_right_current_position = _right_original_position + c_offset
-				sprite.scale = _right_current_scale
 				sprite.position = _right_current_position
-				
+
 			sprite.texture = texture
 			sprite.show()
 			# ВАЖНО: Не скрываем другой спрайт - он должен оставаться видимым!
-			
-			
-			# Эффект при смене диалога/эмоции (применяем ПЕРЕД idle эффектами)
-			# Отыгрываем поп-эффект, только если:
-			# 1. Поменялась эмоция
-			# 2. Появился новый персонаж на этой стороне
-			# 3. Сменился активный спикер (персонаж начал говорить после другого)
-			var speaker_changed = (_last_speaking_side != side)
-			var should_play_effect = (is_expression_change or is_new_character or speaker_changed)
-			
+
+			var speaker_changed := (_last_speaking_side != side)
+			var should_play_effect := (is_expression_change or is_new_character or speaker_changed)
+
+			# Сначала обновляем глубину фокуса и мягкую подсветку (без резкого серого мигания)
+			_highlight_speaking_side(side, not (animation == "" and should_play_effect))
+
+			if is_new_character:
+				sprite.scale = _get_settled_scale(side)
+
 			if animation == "" and should_play_effect:
 				_play_dialogue_change_effect(sprite, side, expression, is_new_character)
-				
-			# Обновляем подсветку активного спикера и затемнение слушателя
-			_highlight_speaking_side(side)
 
 			# Обновляем последнего говорящего
 			_last_speaking_side = side
-			
+
 			if animation == "":
-				_schedule_idle_effects(sprite, side, expression, 0.25)
+				_schedule_idle_effects(sprite, side, expression, 0.40)
 			elif animation == "enter":
-				_schedule_idle_effects(sprite, side, expression, 0.55)
+				_schedule_idle_effects(sprite, side, expression, 0.58)
 	else:
 		if expression != "":
 			push_error("CharacterDisplayer.display: texture is null for expression: " + expression)
@@ -192,14 +223,97 @@ func display(character: Character, side: String = SIDE_LEFT, expression := "", a
 		call(ANIMATIONS[animation], side, sprite)
 
 
-func _highlight_speaking_side(active_side: String) -> void:
+func _get_focus_mode() -> String:
+	if has_node("/root/GameGlobal"):
+		return GameGlobal.speaker_focus_mode
+	return "soft"
+
+
+func _get_settled_scale(side: String) -> Vector2:
+	if side == SIDE_LEFT:
+		return _left_current_scale * _left_focus_scale_mult
+	return _right_current_scale * _right_focus_scale_mult
+
+
+func _kill_change_tween(side: String) -> void:
+	if side == SIDE_LEFT:
+		if _left_change_tween and _left_change_tween.is_valid():
+			_left_change_tween.kill()
+		_left_change_tween = null
+	else:
+		if _right_change_tween and _right_change_tween.is_valid():
+			_right_change_tween.kill()
+		_right_change_tween = null
+
+
+func _highlight_speaking_side(active_side: String, tween_active_scale: bool = true) -> void:
 	var active_sprite: Sprite2D = _left_sprite if active_side == SIDE_LEFT else _right_sprite
 	var other_sprite: Sprite2D = _right_sprite if active_side == SIDE_LEFT else _left_sprite
-	var tw := create_tween().set_parallel(true)
+	var other_side: String = SIDE_RIGHT if active_side == SIDE_LEFT else SIDE_LEFT
+	var both_visible: bool = (_left_sprite and _left_sprite.visible and _right_sprite and _right_sprite.visible)
+
+	var mode := _get_focus_mode()
+	var listener_color: Color = COLOR_SPEAKER_SOFT_DIM
+	match mode:
+		"none":
+			listener_color = COLOR_SPEAKER_ACTIVE
+		"classic":
+			listener_color = COLOR_SPEAKER_CLASSIC_DIM
+		_:
+			listener_color = COLOR_SPEAKER_SOFT_DIM
+
+	var active_mult := SCALE_SPEAKER_ACTIVE if both_visible else 1.0
+	var other_mult := SCALE_SPEAKER_LISTENER if both_visible else 1.0
+	if active_side == SIDE_LEFT:
+		_left_focus_scale_mult = active_mult
+		_right_focus_scale_mult = other_mult
+	else:
+		_right_focus_scale_mult = active_mult
+		_left_focus_scale_mult = other_mult
+
 	if active_sprite and active_sprite.visible:
-		tw.tween_property(active_sprite, "self_modulate", COLOR_SPEAKER_ACTIVE, 0.2)
+		active_sprite.z_index = 0
+		move_child(active_sprite, get_child_count() - 1)
 	if other_sprite and other_sprite.visible:
-		tw.tween_property(other_sprite, "self_modulate", COLOR_SPEAKER_DIMMED, 0.2)
+		other_sprite.z_index = 0
+
+	if _focus_tween and _focus_tween.is_valid():
+		_focus_tween.kill()
+	_focus_tween = create_tween().set_parallel(true)
+
+	if active_sprite and active_sprite.visible:
+		_focus_tween.tween_property(active_sprite, "self_modulate", COLOR_SPEAKER_ACTIVE, 0.30).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_SINE)
+		if tween_active_scale:
+			_focus_tween.tween_property(active_sprite, "scale", _get_settled_scale(active_side), 0.30).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_SINE)
+
+	if other_sprite and other_sprite.visible:
+		_focus_tween.tween_property(other_sprite, "self_modulate", listener_color, 0.32).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_SINE)
+		_focus_tween.tween_property(other_sprite, "scale", _get_settled_scale(other_side), 0.32).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_SINE)
+
+
+func set_narrator_focus() -> void:
+	"""Выравнивает обоих видимых персонажей, когда говорит рассказчик, чтобы никто не зависал затемнённым."""
+	_last_speaking_side = ""
+	_left_focus_scale_mult = 1.0
+	_right_focus_scale_mult = 1.0
+
+	var target_color: Color = COLOR_SPEAKER_ACTIVE if _get_focus_mode() == "none" else COLOR_NARRATOR_NEUTRAL
+	if _focus_tween and _focus_tween.is_valid():
+		_focus_tween.kill()
+
+	var any_visible := (_left_sprite and _left_sprite.visible) or (_right_sprite and _right_sprite.visible)
+	if not any_visible:
+		return
+
+	_focus_tween = create_tween().set_parallel(true)
+	if _left_sprite and _left_sprite.visible:
+		_left_sprite.z_index = 0
+		_focus_tween.tween_property(_left_sprite, "self_modulate", target_color, 0.32).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_SINE)
+		_focus_tween.tween_property(_left_sprite, "scale", _left_current_scale, 0.32).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_SINE)
+	if _right_sprite and _right_sprite.visible:
+		_right_sprite.z_index = 0
+		_focus_tween.tween_property(_right_sprite, "self_modulate", target_color, 0.32).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_SINE)
+		_focus_tween.tween_property(_right_sprite, "scale", _right_current_scale, 0.32).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_SINE)
 
 
 func _schedule_idle_effects(sprite: Sprite2D, side: String, expression: String, delay: float) -> void:
@@ -313,6 +427,8 @@ func _transition_character_to_side(character: Character, from_side: String, to_s
 	# Устанавливаем текстуру на новом спрайте
 	to_sprite.texture = texture
 	to_sprite.scale = to_scale
+	to_sprite.self_modulate = COLOR_SPEAKER_ACTIVE
+	to_sprite.rotation_degrees = 0.0
 	to_sprite.modulate = from_sprite.modulate  # Сохраняем прозрачность
 	
 	# Начальная позиция для нового спрайта (с противоположной стороны)
@@ -402,16 +518,16 @@ func _start_idle_effects(sprite: Sprite2D, side: String, expression: String) -> 
 		_:
 			intensity_multiplier = 1.0
 	
-	# Сохраняем оригинальную позицию и масштаб
+	# Сохраняем оригинальную позицию и масштаб (с учётом текущей глубины фокуса)
 	var original_pos: Vector2
 	var original_scale: Vector2
-	
+
 	if side == SIDE_LEFT:
 		original_pos = _left_current_position
-		original_scale = _left_current_scale
+		original_scale = _get_settled_scale(SIDE_LEFT)
 	else:
 		original_pos = _right_current_position
-		original_scale = _right_current_scale
+		original_scale = _get_settled_scale(SIDE_RIGHT)
 	
 	# Создаем отдельные tween'ы для каждого эффекта (параллельно)
 	# Эффект 1: Дыхание (естественное движение вверх-вниз, как в VN)
@@ -504,107 +620,99 @@ func _start_shake_effect(sprite: Sprite2D, side: String, intensity: float) -> vo
 		_right_idle_tweens.append(shake_tween)
 
 
-func _play_dialogue_change_effect(sprite: Sprite2D, side: String, expression: String, is_new: bool) -> void:
-	"""Эффект при смене диалога/эмоции (легкий shake или pop)"""
+func _play_dialogue_change_effect(sprite: Sprite2D, side: String, expression: String, _is_new: bool) -> void:
+	"""Разнообразные живые VN-жесты под эмоцию, чтобы смена спикера ощущалась органично."""
+	_kill_change_tween(side)
+
 	var original_pos: Vector2 = _left_current_position if side == SIDE_LEFT else _right_current_position
-	var original_scale: Vector2 = _left_current_scale if side == SIDE_LEFT else _right_current_scale
-	
-	# Сохраняем текущую позицию (на случай если уже есть idle эффекты)
-	var current_pos = sprite.position
-	var current_scale = sprite.scale
-	
-	# Определяем тип эффекта в зависимости от эмоции
-	var effect_type := "gentle"  # По умолчанию мягкий эффект
-	var effect_intensity := 1.0
-	
+	var settled_scale: Vector2 = _get_settled_scale(side)
+	var toward_center: float = 1.0 if side == SIDE_LEFT else -1.0
+
+	sprite.rotation_degrees = 0.0
+	sprite.offset = Vector2.ZERO
+
+	# Выбираем жест по эмоции (7 разных характеров вместо одного шаблонного эффекта)
+	var gesture := "nod"
 	var base_expr := expression.trim_prefix("casual_").trim_prefix("officer_")
 	match base_expr:
-		"worried", "nervous", "scared", "fear", "cry", "nervous_factory", "surprised_factory", "chief_crazy_pointing", "chief_shouting", "chief_shouting_messenger", "asking_money":
-			effect_type = "shake"
-			effect_intensity = 1.2
-		"angry", "angry_factory", "serious", "serious_factory", "surprised", "shocked", "determined", "determined_factory", "determined_fabric", "excited":
-			effect_type = "pop"
-			effect_intensity = 1.1
-		"happy", "smile", "smiling", "tired_but_happy_factory", "chief_smile", "chief_pointing_smile":
-			effect_type = "bounce"
-			effect_intensity = 1.0
+		"worried", "nervous", "scared", "fear", "cry", "shocked", "nervous_factory", "asking_money":
+			gesture = "shiver"
+		"angry", "angry_factory", "determined", "determined_factory", "determined_fabric", "chief_shouting", "chief_shouting_messenger", "chief_crazy_pointing":
+			gesture = "lunge"
+		"happy", "smile", "smiling", "tired_but_happy_factory", "chief_smile", "chief_pointing_smile", "excited":
+			gesture = "hop"
+		"sad", "sad_factory", "tired", "panting", "tired_at_factory", "tired_factory":
+			gesture = "slump"
+		"thinking", "thinking_factory", "thoughtful", "surprised", "surprised_factory":
+			gesture = "tilt"
+		"serious", "serious_factory":
+			gesture = "lean"
 		_:
-			effect_type = "gentle"
-			effect_intensity = 0.6
-	
+			# Спокойная речь: органично чередуем мягкий кивок и лёгкий наклон к собеседнику
+			_neutral_gesture_index = (_neutral_gesture_index + 1) % 3
+			gesture = "lean" if _neutral_gesture_index == 1 else "nod"
+
 	var change_tween := create_tween()
-	change_tween.set_parallel(false)  # Последовательно для правильной работы
-	
-	match effect_type:
-		"shake":
-			# Легкое дрожание при появлении
-			var shake_amount := 2.0 * effect_intensity  # Уменьшено с 3.0
-			var shake_duration := 0.15
-			
-			# Быстрое дрожание туда-обратно
-			change_tween.tween_property(
-				sprite, "position",
-				current_pos + Vector2(shake_amount, 0),
-				shake_duration * 0.3
-			).set_ease(Tween.EASE_IN_OUT)
-			change_tween.tween_property(
-				sprite, "position",
-				current_pos - Vector2(shake_amount, 0),
-				shake_duration * 0.3
-			).set_ease(Tween.EASE_IN_OUT)
-			change_tween.tween_property(
-				sprite, "position",
-				original_pos,  # Возврат к оригинальной позиции
-				shake_duration * 0.4
-			).set_ease(Tween.EASE_IN_OUT)
-		
-		"pop":
-			# Эффект "выпрыгивания" (как в VN)
-			var pop_scale := 1.03 * effect_intensity  # Уменьшено с 1.05
-			var pop_duration := 0.12
-			
-			change_tween.tween_property(
-				sprite, "scale",
-				current_scale * pop_scale,
-				pop_duration
-			).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
-			change_tween.tween_property(
-				sprite, "scale",
-				original_scale,
-				pop_duration
-			).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_BACK)
-		
-		"bounce":
-			# Легкий подпрыг (для радостных эмоций)
-			var bounce_amount := 3.0 * effect_intensity  # Уменьшено с 5.0
-			var bounce_duration := 0.15
-			
-			change_tween.tween_property(
-				sprite, "position:y",
-				current_pos.y - bounce_amount,
-				bounce_duration * 0.5
-			).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
-			change_tween.tween_property(
-				sprite, "position:y",
-				original_pos.y,
-				bounce_duration * 0.5
-			).set_ease(Tween.EASE_IN)
-		
-		"gentle":
-			# Очень легкий эффект (по умолчанию)
-			var gentle_scale := 1.015 * effect_intensity  # Уменьшено с 1.02
-			var gentle_duration := 0.08
-			
-			change_tween.tween_property(
-				sprite, "scale",
-				current_scale * gentle_scale,
-				gentle_duration
-			).set_ease(Tween.EASE_OUT)
-			change_tween.tween_property(
-				sprite, "scale",
-				original_scale,
-				gentle_duration
-			).set_ease(Tween.EASE_IN)
+	if side == SIDE_LEFT:
+		_left_change_tween = change_tween
+	else:
+		_right_change_tween = change_tween
+
+	match gesture:
+		"shiver":
+			# Быстрое нервное вздрагивание через offset + лёгкий шаг назад
+			var amt := 3.0
+			change_tween.tween_property(sprite, "scale", settled_scale * 0.99, 0.06).set_ease(Tween.EASE_OUT)
+			change_tween.parallel().tween_property(sprite, "offset", Vector2(amt, 0.0), 0.05)
+			change_tween.tween_property(sprite, "offset", Vector2(-amt, 0.0), 0.05)
+			change_tween.tween_property(sprite, "offset", Vector2(amt * 0.5, 0.0), 0.05)
+			change_tween.tween_property(sprite, "offset", Vector2.ZERO, 0.06)
+			change_tween.parallel().tween_property(sprite, "scale", settled_scale, 0.14).set_ease(Tween.EASE_OUT)
+
+		"lunge":
+			# Энергичный выпад вперёд к собеседнику (крик, решительность, злость)
+			change_tween.tween_property(sprite, "scale", settled_scale * 1.032, 0.10).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
+			change_tween.parallel().tween_property(sprite, "position", original_pos + Vector2(toward_center * 8.0, -3.0), 0.10).set_ease(Tween.EASE_OUT)
+			change_tween.parallel().tween_property(sprite, "rotation_degrees", toward_center * 0.9, 0.10).set_ease(Tween.EASE_OUT)
+			change_tween.tween_property(sprite, "scale", settled_scale, 0.18).set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_SINE)
+			change_tween.parallel().tween_property(sprite, "position", original_pos, 0.18).set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_SINE)
+			change_tween.parallel().tween_property(sprite, "rotation_degrees", 0.0, 0.18).set_ease(Tween.EASE_IN_OUT)
+
+		"hop":
+			# Живой приподнятый отклик (улыбка, радость, азарт)
+			change_tween.tween_property(sprite, "position:y", original_pos.y - 7.0, 0.11).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
+			change_tween.parallel().tween_property(sprite, "rotation_degrees", toward_center * 1.0, 0.11).set_ease(Tween.EASE_OUT)
+			change_tween.parallel().tween_property(sprite, "scale", settled_scale * 1.012, 0.11).set_ease(Tween.EASE_OUT)
+			change_tween.tween_property(sprite, "position:y", original_pos.y, 0.16).set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_SINE)
+			change_tween.parallel().tween_property(sprite, "rotation_degrees", 0.0, 0.16).set_ease(Tween.EASE_IN_OUT)
+			change_tween.parallel().tween_property(sprite, "scale", settled_scale, 0.16).set_ease(Tween.EASE_IN_OUT)
+
+		"slump":
+			# Тяжёлый выдох / опускание плеч (усталость, грусть)
+			change_tween.tween_property(sprite, "position:y", original_pos.y + 7.0, 0.18).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_SINE)
+			change_tween.parallel().tween_property(sprite, "scale", settled_scale * 0.992, 0.18).set_ease(Tween.EASE_OUT)
+			change_tween.tween_property(sprite, "position:y", original_pos.y, 0.24).set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_SINE)
+			change_tween.parallel().tween_property(sprite, "scale", settled_scale, 0.24).set_ease(Tween.EASE_IN_OUT)
+
+		"tilt":
+			# Лёгкий вопросительный наклон головы (размышление, удивление)
+			change_tween.tween_property(sprite, "rotation_degrees", -toward_center * 1.35, 0.14).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_SINE)
+			change_tween.parallel().tween_property(sprite, "scale", settled_scale, 0.14).set_ease(Tween.EASE_OUT)
+			change_tween.tween_property(sprite, "rotation_degrees", 0.0, 0.22).set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_SINE)
+
+		"lean":
+			# Мягкий наклон в сторону собеседника
+			change_tween.tween_property(sprite, "position:x", original_pos.x + toward_center * 6.0, 0.14).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_SINE)
+			change_tween.parallel().tween_property(sprite, "rotation_degrees", toward_center * 0.55, 0.14).set_ease(Tween.EASE_OUT)
+			change_tween.parallel().tween_property(sprite, "scale", settled_scale, 0.14).set_ease(Tween.EASE_OUT)
+			change_tween.tween_property(sprite, "position:x", original_pos.x, 0.22).set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_SINE)
+			change_tween.parallel().tween_property(sprite, "rotation_degrees", 0.0, 0.22).set_ease(Tween.EASE_IN_OUT)
+
+		"nod":
+			# Спокойный естественный кивок
+			change_tween.tween_property(sprite, "position:y", original_pos.y + 4.5, 0.11).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_SINE)
+			change_tween.parallel().tween_property(sprite, "scale", settled_scale, 0.11).set_ease(Tween.EASE_OUT)
+			change_tween.tween_property(sprite, "position:y", original_pos.y, 0.16).set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_SINE)
 
 
 func _stop_idle_effects(side: String) -> void:
@@ -619,30 +727,42 @@ func _stop_idle_effects(side: String) -> void:
 		sprite = _left_sprite
 		idle_tweens = _left_idle_tweens
 		original_pos = _left_current_position
-		original_scale = _left_current_scale
+		original_scale = _get_settled_scale(SIDE_LEFT)
 		_left_idle_tweens = []
 	else:
 		_right_idle_gen += 1
 		sprite = _right_sprite
 		idle_tweens = _right_idle_tweens
 		original_pos = _right_current_position
-		original_scale = _right_current_scale
+		original_scale = _get_settled_scale(SIDE_RIGHT)
 		_right_idle_tweens = []
-	
+
 	for tween in idle_tweens:
 		if tween and tween.is_valid():
 			tween.kill()
-	
+
 	if sprite:
 		sprite.position = original_pos
 		sprite.scale = original_scale
 		sprite.offset = Vector2.ZERO
+		sprite.rotation_degrees = 0.0
 
 func hide_all() -> void:
 	"""Скрыть всех персонажей"""
+	if _focus_tween and _focus_tween.is_valid():
+		_focus_tween.kill()
+	_kill_change_tween(SIDE_LEFT)
+	_kill_change_tween(SIDE_RIGHT)
 	_stop_idle_effects(SIDE_LEFT)
 	_stop_idle_effects(SIDE_RIGHT)
 	_left_sprite.hide()
 	_right_sprite.hide()
+	_left_sprite.self_modulate = COLOR_SPEAKER_ACTIVE
+	_right_sprite.self_modulate = COLOR_SPEAKER_ACTIVE
+	_left_sprite.rotation_degrees = 0.0
+	_right_sprite.rotation_degrees = 0.0
 	_left_character = null
 	_right_character = null
+	_last_speaking_side = ""
+	_left_focus_scale_mult = 1.0
+	_right_focus_scale_mult = 1.0

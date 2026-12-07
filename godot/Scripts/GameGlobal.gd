@@ -8,6 +8,7 @@ signal money_changed(new_amount)
 signal gallery_photo_unlocked(photo_id)
 signal achievement_unlocked(achievement_id)
 signal text_speed_changed(new_speed)
+signal speaker_focus_mode_changed(new_mode)
 
 const SAVE_VERSION: int = 2
 const SETTINGS_PATH := "user://settings.cfg"
@@ -137,6 +138,7 @@ const COOKING_BALANCE = {
 # === ТЕКУЩИЕ НАСТРОЙКИ (доступны всем сценам) ===
 var text_speed: float = 35.0
 var auto_read_delay: float = 1.8
+var speaker_focus_mode: String = "soft" # "soft" | "none" | "classic"
 
 # === СОСТОЯНИЕ ТЕКУЩЕГО ПРОХОЖДЕНИЯ ===
 var save_data: Dictionary = {
@@ -194,9 +196,16 @@ func apply_settings() -> void:
 	else:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
 
-	# 4. Text Speed
+	# 4. Text Speed & Speaker Focus Mode
 	text_speed = clampf(float(config.get_value("gameplay", "text_speed", 35.0)), 15.0, 120.0)
 	text_speed_changed.emit(text_speed)
+
+	var raw_focus := str(config.get_value("gameplay", "speaker_focus_mode", "soft"))
+	if raw_focus in ["soft", "none", "classic"]:
+		speaker_focus_mode = raw_focus
+	else:
+		speaker_focus_mode = "soft"
+	speaker_focus_mode_changed.emit(speaker_focus_mode)
 
 
 # === МЕТА-ПРОГРЕССИЯ ===

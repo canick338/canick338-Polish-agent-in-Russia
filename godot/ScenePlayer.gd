@@ -142,8 +142,9 @@ func run_scene(start_key: int = 0, restored_background: String = "") -> void:
 				_cinematic_layer.hide()
 				_cinematic_layer.stop_idle()
 
-		# Displaying a character.
-		if "character" in node and node.character != "" and character:
+		# Displaying a character (or balancing both sprites when the narrator speaks).
+		var has_speaker: bool = ("character" in node and node.character != "" and character != null)
+		if has_speaker:
 			var side: String = "left"
 			if "side" in node and node.side != "":
 				side = node.side
@@ -155,6 +156,8 @@ func run_scene(start_key: int = 0, restored_background: String = "") -> void:
 				await _character_displayer.display_finished
 				if not is_inside_tree():
 					return
+		elif "line" in node and _character_displayer != null:
+			_character_displayer.set_narrator_focus()
 
 		# Normal text reply.
 		if "line" in node:
@@ -169,8 +172,10 @@ func run_scene(start_key: int = 0, restored_background: String = "") -> void:
 				return
 			
 			var display_name = ""
-			if "character" in node and node.character != "" and character:
+			var speaker_id = ""
+			if has_speaker:
 				display_name = tr(character.display_name) if character else "Unknown"
+				speaker_id = character.id if "id" in character else str(node.character)
 			
 			var text_to_show = node.line
 			if "translation_key" in node and node.translation_key != "":
@@ -178,7 +183,7 @@ func run_scene(start_key: int = 0, restored_background: String = "") -> void:
 				if translated != node.translation_key and translated.strip_edges() != "":
 					text_to_show = translated
 			
-			var resolved_text: String = _text_box.display(text_to_show, display_name)
+			var resolved_text: String = _text_box.display(text_to_show, display_name, -1.0, speaker_id)
 			_record_history(display_name, resolved_text)
 			AudioManager.play_event("text_appear")
 			await _text_box.next_requested

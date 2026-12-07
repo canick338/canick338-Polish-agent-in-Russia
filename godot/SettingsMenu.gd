@@ -13,6 +13,7 @@ var sfx_slider: HSlider
 var ambience_slider: HSlider
 var text_speed_slider: HSlider
 var text_speed_val_label: Label
+var speaker_focus_option: OptionButton
 
 const SETTINGS_FILE = "user://settings.cfg"
 var _config = ConfigFile.new()
@@ -23,10 +24,10 @@ func _ready() -> void:
 	# Expand panel slightly to fit extra audio + text speed controls comfortably
 	var panel = get_node_or_null("Panel")
 	if panel:
-		panel.offset_top = -300
-		panel.offset_bottom = 300
-		panel.offset_left = -280
-		panel.offset_right = 280
+		panel.offset_top = -335
+		panel.offset_bottom = 335
+		panel.offset_left = -290
+		panel.offset_right = 290
 
 	_setup_extra_controls()
 	_load_settings()
@@ -110,6 +111,24 @@ func _setup_extra_controls() -> void:
 	main_container.add_child(ts_box)
 	main_container.move_child(ts_box, insert_idx + 3)
 
+	# 4. Speaker focus mode selector
+	var focus_box = HBoxContainer.new()
+	focus_box.name = "SpeakerFocusContainer"
+	var focus_lbl = Label.new()
+	focus_lbl.text = "Фокус спикера"
+	focus_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	focus_box.add_child(focus_lbl)
+
+	speaker_focus_option = OptionButton.new()
+	speaker_focus_option.name = "SpeakerFocusOption"
+	speaker_focus_option.add_item("Живой фокус", 0)
+	speaker_focus_option.add_item("Без затемнения", 1)
+	speaker_focus_option.add_item("Классика VN", 2)
+	speaker_focus_option.item_selected.connect(_on_speaker_focus_selected)
+	focus_box.add_child(speaker_focus_option)
+	main_container.add_child(focus_box)
+	main_container.move_child(focus_box, insert_idx + 4)
+
 
 func _add_slider_row(title: String, min_v: float, max_v: float, step_v: float, default_v: float, idx: int) -> HSlider:
 	var box = VBoxContainer.new()
@@ -146,6 +165,14 @@ func _load_settings() -> void:
 	if text_speed_val_label:
 		text_speed_val_label.text = "%d симв/с" % int(speed)
 
+	var focus_mode = str(_config.get_value("gameplay", "speaker_focus_mode", "soft"))
+	if speaker_focus_option:
+		match focus_mode:
+			"soft": speaker_focus_option.selected = 0
+			"none": speaker_focus_option.selected = 1
+			"classic": speaker_focus_option.selected = 2
+			_: speaker_focus_option.selected = 0
+
 	var is_fullscreen = bool(_config.get_value("display", "fullscreen", false))
 	if fullscreen_check:
 		fullscreen_check.button_pressed = is_fullscreen
@@ -175,6 +202,18 @@ func _on_text_speed_changed(value: float) -> void:
 	_save_settings()
 	GameGlobal.text_speed = value
 	GameGlobal.text_speed_changed.emit(value)
+
+
+func _on_speaker_focus_selected(index: int) -> void:
+	var mode = "soft"
+	match index:
+		0: mode = "soft"
+		1: mode = "none"
+		2: mode = "classic"
+	_config.set_value("gameplay", "speaker_focus_mode", mode)
+	_save_settings()
+	GameGlobal.speaker_focus_mode = mode
+	GameGlobal.speaker_focus_mode_changed.emit(mode)
 
 
 func _on_fullscreen_toggled(toggled: bool) -> void:

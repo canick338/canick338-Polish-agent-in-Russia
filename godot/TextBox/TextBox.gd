@@ -19,6 +19,21 @@ signal choice_made(target_id)
 @onready var _blinking_arrow: Control = $RichTextLabel/BlinkingArrow
 @onready var _anim_player: AnimationPlayer = $FadeAnimationPlayer
 
+const SPEAKER_NAME_COLORS := {
+	"danila": Color(0.80, 0.93, 1.0, 1.0),
+	"chief": Color(1.0, 0.74, 0.46, 1.0),
+	"erika": Color(1.0, 0.74, 0.85, 1.0),
+	"boss_of_factory": Color(0.96, 0.80, 0.54, 1.0),
+	"karl": Color(0.68, 0.96, 0.82, 1.0),
+	"mario": Color(1.0, 0.82, 0.50, 1.0),
+	"jew": Color(0.98, 0.90, 0.58, 1.0),
+	"hobo": Color(0.86, 0.88, 0.78, 1.0),
+	"worker": Color(0.86, 0.90, 0.94, 1.0),
+	"volkov": Color(1.0, 0.68, 0.62, 1.0),
+	"anna": Color(0.96, 0.78, 0.96, 1.0),
+}
+const DEFAULT_SPEAKER_COLOR := Color(0.97, 0.96, 0.92, 1.0)
+
 var _tween: Tween
 var _var_regex: RegEx
 var _auto_read_enabled: bool = false
@@ -299,7 +314,7 @@ func advance_dialogue() -> void:
 		_tween.custom_step(1000.0)
 
 
-func display(_text: String, character_name := "", speed := -1.0) -> String:
+func display(_text: String, character_name := "", speed := -1.0, character_id := "") -> String:
 	_is_showing_choice = false
 	_auto_timer.stop()
 
@@ -318,9 +333,11 @@ func display(_text: String, character_name := "", speed := -1.0) -> String:
 		_name_label.text = ""
 	else:
 		_name_background.show()
-		var was_empty = _name_label.text == ""
+		var prev_name := _name_label.text
+		var speaker_color: Color = SPEAKER_NAME_COLORS.get(character_id.to_lower(), DEFAULT_SPEAKER_COLOR)
+		_name_label.add_theme_color_override("font_color", speaker_color)
 		_name_label.text = character_name
-		if was_empty:
+		if prev_name == "" or prev_name != character_name:
 			_name_label.appear()
 
 	return final_text
