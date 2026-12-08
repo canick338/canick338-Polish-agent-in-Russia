@@ -118,7 +118,7 @@
                             },
                             {
                                 "character": "danila",
-                                "expression": "casual_sad",
+                                "expression": "casual_awkward",
                                 "text": "(Мысли) Ой... Зря я это сказал. Он аж покраснел от злости.",
                                 "type": "dialogue"
                             }
@@ -154,7 +154,7 @@
             },
             {
                 "character": "danila",
-                "expression": "casual_thinking",
+                "expression": "casual_facepalm",
                 "text": "(Мысли) Сумасшедший старик. Но... ладно. Кебаб так кебаб. Засуну его в глубокий карман кожанки.",
                 "type": "dialogue"
             },

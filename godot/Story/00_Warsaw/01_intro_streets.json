@@ -139,7 +139,7 @@
                     {
                         "character": "danila",
                         "side": "left",
-                        "expression": "casual_neutral",
+                        "expression": "casual_awkward",
                         "text": "Осталась одна. Извини, зажигалка не работает. Держи.",
                         "type": "dialogue"
                     },
@@ -288,7 +288,7 @@
     },
     {
         "character": "danila",
-        "expression": "casual_thinking",
+        "expression": "casual_skeptic",
         "text": "Шпионы? Дед, ты стекломоя перепил? Какая разведка? Кому в госбезопасности нужен сирота из трущоб с девятью классами образования?",
         "type": "dialogue"
     },
@@ -315,7 +315,7 @@
     },
     {
         "character": "danila",
-        "expression": "casual_thinking",
+        "expression": "casual_facepalm",
         "text": "(Мысли) Звучит как бред сумасшедшего... Пахнет как бред сумасшедшего. Но в его словах есть жуткая, холодная логика. Приют научил меня выживать в любых условиях. Чем не агентурная база?",
         "type": "dialogue"
     },
@@ -424,6 +424,62 @@
             }
         ],
         "type": "choice"
+    },
+    {
+        "character": "",
+        "text": "Бродяга порылся в бездонных карманах своего рваного плаща и сунул Даниле в руки помятую листовку, пахнущую сыростью и дешёвой типографской краской.",
+        "type": "dialogue"
+    },
+    {
+        "character": "hobo",
+        "side": "right",
+        "expression": "excited",
+        "text": "И вот ещё, шкет — держи буклет, чтобы не заблудился. Покажешь на входе и назовёшь кодовое слово, а то охрана там нервная.",
+        "type": "dialogue"
+    },
+    {
+        "args": [
+            "res://danilassets/location/PolishSecretOffice/cg_intel_brochure.png",
+            "breathing",
+            0.5
+        ],
+        "name": "cinematic",
+        "type": "command"
+    },
+    {
+        "character": "",
+        "text": "Данила развернул сложенный вдвое лист. Крупным шрифтом через всю страницу красовалось: «СЕКРЕТНАЯ СЛУЖБА РАЗВЕДКИ — ОПЕРАЦИЯ \"БЕЛЫЙ ОРЁЛ\" — ВСТУПАЙТЕ! КОД: ОРЁЛ».",
+        "type": "dialogue"
+    },
+    {
+        "character": "danila",
+        "side": "left",
+        "expression": "casual_skeptic",
+        "text": "(Мысли) «Секретная служба разведки», напечатанная на рекламной листовке с надписью «ВСТУПАЙТЕ!» и штампом «СЕКРЕТНО» одновременно... Конспирация уровня «бог».",
+        "type": "dialogue"
+    },
+    {
+        "character": "danila",
+        "side": "left",
+        "expression": "casual_facepalm",
+        "text": "(Мысли) И на обороте шариковой ручкой дописано: ул. Пшемысла Гроховяка, 13. Код — «Орёл». Бомж, похоже, и правда не шутил.",
+        "type": "dialogue"
+    },
+    {
+        "args": [
+            "has_intel_brochure",
+            1
+        ],
+        "name": "set",
+        "type": "command"
+    },
+    {
+        "args": [
+            "polish_gateway",
+            ""
+        ],
+        "name": "background",
+        "type": "command"
     },
     {
         "character": "danila",

@@ -511,9 +511,9 @@ func _start_idle_effects(sprite: Sprite2D, side: String, expression: String) -> 
 		"worried", "nervous", "scared", "fear", "cry", "angry", "surprised", "shocked", "chief_crazy_pointing", "chief_shouting", "chief_shouting_messenger", "excited", "asking_money":
 			intensity_multiplier = 1.5
 			shake_enabled = true
-		"tired", "panting", "tired_at_factory", "tired_factory", "sad", "sad_factory", "serious", "serious_factory":
+		"tired", "panting", "tired_at_factory", "tired_factory", "sad", "sad_factory", "serious", "serious_factory", "facepalm":
 			intensity_multiplier = 0.8
-		"happy", "smile", "smiling", "tired_but_happy_factory", "chief_smile", "chief_pointing_smile":
+		"happy", "smile", "smiling", "tired_but_happy_factory", "chief_smile", "chief_pointing_smile", "smirk", "confident", "hand", "offer_hand":
 			intensity_multiplier = 1.2
 		_:
 			intensity_multiplier = 1.0
@@ -641,11 +641,11 @@ func _play_dialogue_change_effect(sprite: Sprite2D, side: String, expression: St
 			gesture = "lunge"
 		"happy", "smile", "smiling", "tired_but_happy_factory", "chief_smile", "chief_pointing_smile", "excited":
 			gesture = "hop"
-		"sad", "sad_factory", "tired", "panting", "tired_at_factory", "tired_factory":
+		"sad", "sad_factory", "tired", "panting", "tired_at_factory", "tired_factory", "facepalm":
 			gesture = "slump"
-		"thinking", "thinking_factory", "thoughtful", "surprised", "surprised_factory":
+		"thinking", "thinking_factory", "thoughtful", "surprised", "surprised_factory", "skeptic", "awkward", "blush", "embarrassed":
 			gesture = "tilt"
-		"serious", "serious_factory":
+		"serious", "serious_factory", "smirk", "malicious", "hand", "offer_hand", "confident":
 			gesture = "lean"
 		_:
 			# Спокойная речь: органично чередуем мягкий кивок и лёгкий наклон к собеседнику

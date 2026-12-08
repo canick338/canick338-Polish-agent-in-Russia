@@ -74,6 +74,12 @@ const GALLERY_DATABASE = {
 		"texture_path": "res://Backgrounds/Factory/factory_inside_location.png",
 		"category": "Задание"
 	},
+	"photo_intel_brochure": {
+		"title": "Брошюра «Белый Орёл»",
+		"description": "Секретная листовка вербовки польской разведки с кодовым словом «Орёл», полученная от бродяги в подворотне.",
+		"texture_path": "res://danilassets/location/PolishSecretOffice/cg_intel_brochure.png",
+		"category": "Задание"
+	},
 	"test_warsaw_1": {
 		"title": "Данила обедает",
 		"description": "Обед во время тяжёлой смены. Кебаб — лучшее изобретение человечества.",

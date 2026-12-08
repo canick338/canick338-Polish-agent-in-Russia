@@ -335,19 +335,19 @@
             },
             {
                 "character": "danila",
-                "expression": "casual_sad",
+                "expression": "casual_awkward",
                 "text": "...Оу.",
                 "type": "dialogue"
             },
             {
                 "character": "danila",
-                "expression": "casual_tired",
+                "expression": "casual_facepalm",
                 "text": "(Мысли) Кажется, курс контршпионажа в Академии немного повредил мою способность адекватно воспринимать реальность. Я чуть не задушил невинного бездомного.",
                 "type": "dialogue"
             },
             {
                 "character": "danila",
-                "expression": "casual_neutral",
+                "expression": "casual_awkward",
                 "text": "(Отпуская бомжа) Извините, уважаемый. Обознался. Подумал, вы из мафии.",
                 "type": "dialogue"
             },
@@ -512,7 +512,7 @@
                             {
                                 "character": "danila",
                                 "side": "left",
-                                "expression": "casual_thinking",
+                                "expression": "casual_smirk",
                                 "text": "А зачем напрягаться и пачкать руки? Через дорогу есть отличный дискаунтер 'Бедронка'. Там скидка на замороженные полуфабрикаты.",
                                 "type": "dialogue"
                             },

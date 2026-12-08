@@ -568,6 +568,9 @@ func _open_missions() -> void:
 	if int(Variables.get_variable("cafe_overheard_factory", 0)) == 1:
 		_add_mission_card(vbox, "☕ Рабочие в кафе обсуждали подозрительные поставки на завод.", Color(0.3, 0.6, 0.9), false)
 		has_intel = true
+	if int(Variables.get_variable("has_intel_brochure", 0)) == 1:
+		_add_mission_card(vbox, "🗞️ БРОШЮРА: Операция «Белый Орёл» — ул. Пшемысла Гроховяка, 13 (код: ОРЁЛ).", Color(0.75, 0.78, 0.85), false)
+		has_intel = true
 	if int(Variables.get_variable("factory_visit_count", 0)) >= 1:
 		_add_mission_card(vbox, "🏭 Завод Обломова: смены тяжелые, Бронислав скрывает реальных заказчиков.", Color(0.3, 0.6, 0.9), false)
 		has_intel = true

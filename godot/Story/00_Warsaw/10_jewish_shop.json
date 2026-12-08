@@ -106,7 +106,7 @@
                             },
                             {
                                 "character": "danila",
-                                "expression": "casual_neutral",
+                                "expression": "casual_smirk",
                                 "text": "К сожалению, я здесь не за часами. Меня прислал 'любитель гантелей'. Мне нужны документы и особый проездной.",
                                 "type": "dialogue"
                             },
@@ -248,7 +248,7 @@
                                     },
                                     {
                                         "character": "danila",
-                                        "expression": "casual_sad",
+                                        "expression": "casual_facepalm",
                                         "text": "(Мысли) Срань господня... Вся Варшава, включая продавцов антиквариата, знает, кто я такой, зачем еду и кого ловлю. И эти люди называют себя секретной польской разведкой?!",
                                         "type": "dialogue"
                                     },
@@ -285,7 +285,7 @@
                                 "else": [
                                     {
                                         "character": "danila",
-                                        "expression": "casual_sad",
+                                        "expression": "casual_awkward",
                                         "text": "Черт. У меня только [money] злотых. Я думал, мы сможем договориться о скидке для сотрудников...",
                                         "type": "dialogue"
                                     },

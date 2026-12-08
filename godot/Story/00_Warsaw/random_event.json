@@ -34,7 +34,7 @@
             },
             {
                 "character": "danila",
-                "expression": "casual_worried",
+                "expression": "casual_skeptic",
                 "text": "Чего? Какой ещё джем, дед?",
                 "type": "dialogue"
             },
@@ -113,7 +113,7 @@
                     },
                     {
                         "character": "danila",
-                        "expression": "casual_tired",
+                        "expression": "casual_facepalm",
                         "text": "(Мысли) Заначка местных третьеклассников. Я только что потратил уйму сил, чтобы ограбить детвору на жвачку. День определённо не задался.",
                         "type": "dialogue"
                     },

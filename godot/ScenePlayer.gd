@@ -580,6 +580,9 @@ func _play_cinematic(node: SceneTranspiler.CinematicCommandNode) -> void:
 	# 2. Show Image
 	if node.image_path != "":
 		_cinematic_layer.show_image(node.image_path)
+		if "cg_intel_brochure" in node.image_path and has_node("/root/GameGlobal"):
+			if not GameGlobal.is_photo_unlocked("photo_intel_brochure"):
+				GameGlobal.unlock_photo("photo_intel_brochure")
 	
 	# 3. Apply Effect (Idle/Action)
 	if node.effect != "":

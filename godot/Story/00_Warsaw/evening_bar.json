@@ -57,7 +57,7 @@
                         "type": "dialogue",
                         "character": "danila",
                         "text": "Как скажешь. Слабость так слабость. Налей мне чего-нибудь, стресс.",
-                        "expression": "casual_neutral",
+                        "expression": "casual_smirk",
                         "side": "left"
                     },
                     {
@@ -235,7 +235,7 @@
                                                         "type": "dialogue",
                                                         "character": "danila",
                                                         "text": "(Бормочет) Ты хорошо пахнешь...",
-                                                        "expression": "casual_tired",
+                                                        "expression": "casual_awkward",
                                                         "side": "left"
                                                     },
                                                     {
@@ -267,7 +267,7 @@
                                                         "type": "dialogue",
                                                         "character": "danila",
                                                         "text": "(Мысли) Штирлиц был пьян. Но Штирлицу было тепло.",
-                                                        "expression": "casual_tired",
+                                                        "expression": "casual_awkward",
                                                         "side": "left"
                                                     }
                                                 ],
@@ -542,7 +542,7 @@
                                         "type": "dialogue",
                                         "character": "danila",
                                         "text": "(Мысли) Забавно. Она делает вид, что ей всё равно, но каждые полминуты украдкой бросает на меня взгляд.",
-                                        "expression": "casual_happy",
+                                        "expression": "casual_smirk",
                                         "side": "left"
                                     },
                                     {
@@ -554,7 +554,7 @@
                                         "type": "dialogue",
                                         "character": "danila",
                                         "text": "Я не просил печенье.",
-                                        "expression": "casual_neutral",
+                                        "expression": "casual_awkward",
                                         "side": "left"
                                     },
                                     {
@@ -727,7 +727,7 @@
                                                 "type": "dialogue",
                                                 "character": "danila",
                                                 "text": "Я никому не скажу. Это будет нашей коммерческой тайной.",
-                                                "expression": "casual_happy",
+                                                "expression": "casual_smirk",
                                                 "side": "left"
                                             },
                                             {
@@ -940,7 +940,7 @@
                                 "type": "dialogue",
                                 "character": "danila",
                                 "text": "Ага. И пока ты бы его доставала, он бы снёс тебе пол-лица.",
-                                "expression": "casual_serious",
+                                "expression": "casual_skeptic",
                                 "side": "left"
                             },
                             {
@@ -1241,7 +1241,7 @@
                                                         "type": "dialogue",
                                                         "character": "danila",
                                                         "text": "(Мысли) Отличная дрянь. Отбивает все вкусовые рецепторы на неделю вперёд.",
-                                                        "expression": "casual_thinking",
+                                                        "expression": "casual_skeptic",
                                                         "side": "left"
                                                     }
                                                 ],
