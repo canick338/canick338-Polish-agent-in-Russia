@@ -10,7 +10,13 @@
     {
         "character": "danila",
         "text": "Магазинчик «Жабка». Единственное место, где можно купить билет из этого клоаки.",
-        "type": "dialogue"
+        "type": "dialogue",
+        "event": {
+            "name": "play_event",
+            "args": [
+                "shop_bell"
+            ]
+        }
     },
     {
         "character": "boss_of_factory",

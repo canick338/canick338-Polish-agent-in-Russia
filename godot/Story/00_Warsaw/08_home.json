@@ -13,7 +13,13 @@
         "animation": "enter",
         "expression": "casual_tired",
         "text": "Моя съёмная конура. Мрачно, но крыша над головой есть.",
-        "type": "dialogue"
+        "type": "dialogue",
+        "event": {
+            "name": "play_event",
+            "args": [
+                "door_close"
+            ]
+        }
     },
     {
         "character": "danila",
@@ -48,7 +54,13 @@
                         "character": "danila",
                         "expression": "casual_neutral",
                         "text": "Посмотрю, что в телефоне...",
-                        "type": "dialogue"
+                        "type": "dialogue",
+                        "event": {
+                            "name": "play_event",
+                            "args": [
+                                "phone_open"
+                            ]
+                        }
                     },
                     {
                         "character": "danila",

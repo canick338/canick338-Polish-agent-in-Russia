@@ -30,6 +30,7 @@ var _music_time: float = 0.0
 var _danila_base_y: float = 0.0
 var _boss_base_y: float = 0.0
 var _intro_done: bool = false
+var _is_exiting_menu: bool = false
 var _button_tweens: Dictionary = {}
 
 # Sounds (optional, placeholders for now)
@@ -268,7 +269,14 @@ func _run_intro_sequence(buttons: Array) -> void:
 		_start_menu_music()
 		_pulse_active = true
 
+func _exit_tree() -> void:
+	if _is_exiting_menu and has_node("/root/AudioManager"):
+		AudioManager.stop_menu_music_if_playing(0.2)
+
+
 func _start_menu_music() -> void:
+	if _is_exiting_menu or not is_inside_tree():
+		return
 	if has_node("/root/AudioManager"):
 		# Scan for any music in the Menu folder
 		var d = DirAccess.open("res://Assets/Audio/Music/Menu")
@@ -286,12 +294,19 @@ func _start_menu_music() -> void:
 				file = d.get_next()
 
 func _on_start_pressed():
+	if _is_exiting_menu:
+		return
+	_is_exiting_menu = true
+	_intro_done = true
 	_pulse_active = false
-	if start_button: start_button.disabled = true
+	for btn in [start_button, load_button, collection_button, options_button, exit_button]:
+		if btn:
+			btn.disabled = true
 	if has_node("/root/AudioManager"):
-		AudioManager.stop_bgm(0.4)
+		AudioManager.play_event("ui_click")
+		AudioManager.stop_bgm(0.35)
 	var tween = create_tween()
-	tween.tween_property(self, "modulate:a", 0.0, 0.4)
+	tween.tween_property(self, "modulate:a", 0.0, 0.38)
 	await tween.finished
 	start_game_requested.emit()
 
@@ -300,6 +315,7 @@ const COLLECTION_SCENE = preload("res://CollectionMenu.tscn")
 const SAVE_LOAD_SCENE = preload("res://SaveLoadMenu.tscn")
 
 func _on_options_pressed():
+	if has_node("/root/AudioManager"): AudioManager.play_event("ui_click")
 	options_requested.emit()
 	var settings = SETTINGS_SCENE.instantiate()
 	add_child(settings)
@@ -309,6 +325,7 @@ func _on_options_pressed():
 	$VBoxContainer.visible = false
 
 func _on_collection_pressed():
+	if has_node("/root/AudioManager"): AudioManager.play_event("ui_click")
 	var collection = COLLECTION_SCENE.instantiate()
 	add_child(collection)
 	collection.back_requested.connect(_on_settings_back) # Reuse same back handler
@@ -317,6 +334,7 @@ func _on_collection_pressed():
 	$VBoxContainer.visible = false
 
 func _on_load_pressed():
+	if has_node("/root/AudioManager"): AudioManager.play_event("ui_click")
 	var menu = SAVE_LOAD_SCENE.instantiate()
 	menu.set_mode("load")
 	add_child(menu)
@@ -345,8 +363,10 @@ func _on_cancel_exit_pressed():
 	$VBoxContainer.visible = true # Show main buttons
 
 func _on_button_hover(btn: Button):
-	if btn.disabled:
+	if btn.disabled or _is_exiting_menu:
 		return
+	if has_node("/root/AudioManager"):
+		AudioManager.play_event("ui_hover")
 	btn.pivot_offset = btn.size / 2.0
 	if _button_tweens.has(btn) and _button_tweens[btn] and _button_tweens[btn].is_valid():
 		_button_tweens[btn].kill()

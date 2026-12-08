@@ -111,21 +111,37 @@ func run_scene(start_key: int = 0, restored_background: String = "") -> void:
 				if evt_name == "shake_camera":
 					var intensity = float(evt_args[0]) if evt_args.size() > 0 else 1.0
 					_trigger_screen_shake(intensity)
-				elif evt_name == "play_music":
+				elif evt_name == "play_music" or evt_name == "play_bgm":
 					if evt_args.size() > 0:
-						AudioManager.play_bgm(str(evt_args[0]))
-				elif evt_name == "stop_music":
+						var track_path := str(evt_args[0])
+						var fade_s := float(evt_args[1]) if evt_args.size() > 1 else AudioManager.CROSSFADE_TIME
+						var target_db := float(evt_args[2]) if evt_args.size() > 2 else AudioManager.get_recommended_bgm_db(track_path)
+						AudioManager.play_bgm(track_path, fade_s, target_db)
+				elif evt_name == "stop_music" or evt_name == "stop_bgm":
 					AudioManager.stop_bgm()
 				elif evt_name == "play_sfx":
 					if evt_args.size() > 0:
 						var vol = float(evt_args[1]) if evt_args.size() > 1 else -5.0
 						AudioManager.play_sfx(str(evt_args[0]), vol)
+				elif evt_name == "play_event":
+					if evt_args.size() > 0:
+						AudioManager.play_event(str(evt_args[0]))
+				elif evt_name == "play_ambience":
+					if evt_args.size() > 0:
+						AudioManager.play_ambience(str(evt_args[0]))
+				elif evt_name == "stop_ambience":
+					AudioManager.stop_ambience()
 				elif evt_name == "shake_and_play_sfx":
 					var intensity = float(evt_args[0]) if evt_args.size() > 0 else 1.0
 					_trigger_screen_shake(intensity)
 					if evt_args.size() > 1:
 						var vol = float(evt_args[2]) if evt_args.size() > 2 else -5.0
 						AudioManager.play_sfx(str(evt_args[1]), vol)
+				elif evt_name == "shake_and_play_event":
+					var intensity = float(evt_args[0]) if evt_args.size() > 0 else 1.0
+					_trigger_screen_shake(intensity)
+					if evt_args.size() > 1:
+						AudioManager.play_event(str(evt_args[1]))
 
 		if node is SceneTranspiler.BackgroundCommandNode:
 			_apply_background(node.background)
@@ -342,6 +358,8 @@ func _apply_background(bg_id: String) -> void:
 		if _background:
 			_background.texture = bg.texture
 			_try_unlock_gallery_photo(bg_id)
+			if has_node("/root/AudioManager"):
+				AudioManager.play_ambience_for_background(bg_id)
 		else:
 			push_error("Background node not ready!")
 	else:
@@ -417,11 +435,9 @@ func _restore_background_for_position(start_key: int) -> void:
 		if _scene_data.has(key):
 			var node = _scene_data[key]
 			if node is SceneTranspiler.BackgroundCommandNode:
-				# Found the background! Apply it
-				var bg: Background = ResourceDB.get_background(node.background)
-				if bg and bg.texture and _background:
-					_background.texture = bg.texture
-					print("Restored background: ", node.background)
+				# Found the background! Apply it (restores texture, ID, and matching ambience)
+				_apply_background(node.background)
+				print("Restored background: ", node.background)
 				break
 		key -= 1
 	
@@ -580,6 +596,8 @@ func _play_cinematic(node: SceneTranspiler.CinematicCommandNode) -> void:
 	# 2. Show Image
 	if node.image_path != "":
 		_cinematic_layer.show_image(node.image_path)
+		if "cg_intel_brochure" in node.image_path and has_node("/root/AudioManager"):
+			AudioManager.play_event("paper_rustle")
 		if "cg_intel_brochure" in node.image_path and has_node("/root/GameGlobal"):
 			if not GameGlobal.is_photo_unlocked("photo_intel_brochure"):
 				GameGlobal.unlock_photo("photo_intel_brochure")

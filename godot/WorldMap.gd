@@ -564,6 +564,8 @@ func _refresh_map() -> void:
 					_create_map_node(node)
 
 func _on_node_clicked(scene_path: String) -> void:
+	if has_node("/root/AudioManager"):
+		AudioManager.play_event("map_node_click")
 	_hide_tooltip()
 	
 	# Время НЕ продвигается здесь — только в Main.gd после завершения сцены
@@ -665,6 +667,8 @@ func _check_time_period(periods: Array, current_time: int) -> bool:
 	return false
 
 func _on_node_hovered(title: String, desc: String, icon: String, pos: Vector2, chibi_id: String, chibi_path: String) -> void:
+	if has_node("/root/AudioManager"):
+		AudioManager.play_event("map_node_hover")
 	_show_tooltip(title, desc, icon, pos, chibi_id)
 
 func _check_requirements(reqs: Array) -> bool:
@@ -826,6 +830,8 @@ func _create_map_node(data: Dictionary) -> void:
 	
 	# Hover effects
 	btn.mouse_entered.connect(func():
+		if has_node("/root/AudioManager"):
+			AudioManager.play_event("map_node_hover")
 		b_style.border_color = Color.WHITE
 		b_style.shadow_color = Color(0.9, 0.1, 0.3)
 		container.scale = Vector2(1.15, 1.15)
@@ -1166,7 +1172,8 @@ func _start_map_music() -> void:
 		return
 	
 	tracks.shuffle()
-	AudioManager.play_bgm(tracks[0])
+	AudioManager.play_bgm(tracks[0], 1.8, -14.5)
+	AudioManager.stop_ambience(1.2)
 
 # === AMBIENT BARKS ===
 var _ambient_bark_timer: Timer

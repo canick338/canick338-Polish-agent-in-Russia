@@ -22,7 +22,13 @@
                 "animation": "enter",
                 "expression": "casual_tired",
                 "text": "(Мысли) Мой живот издал звук, похожий на рёв умирающего кашалота. Запах пиццы сводит с ума. Разведка не дала мне ни гроша на командировку, так что придётся горбатиться за подножный корм.",
-                "type": "dialogue"
+                "type": "dialogue",
+                "event": {
+                    "name": "play_event",
+                    "args": [
+                        "stomach_growl"
+                    ]
+                }
             },
             {
                 "character": "danila",
@@ -298,7 +304,14 @@
             {
                 "character": "",
                 "text": "В этот момент задняя дверь пиццерии с грохотом распахивается. На пороге в свете ламп стоит Марио. В руках он сжимает длинную деревянную лопату для пиццы.",
-                "type": "dialogue"
+                "type": "dialogue",
+                "event": {
+                    "name": "shake_and_play_event",
+                    "args": [
+                        0.45,
+                        "door_close"
+                    ]
+                }
             },
             {
                 "character": "mario",

@@ -160,7 +160,13 @@
                                                 "character": "erika",
                                                 "text": "Д-держи! И не думай, что я старалась для тебя!",
                                                 "expression": "shy",
-                                                "side": "right"
+                                                "side": "right",
+                                                "event": {
+                                                    "name": "play_event",
+                                                    "args": [
+                                                        "glass_pour"
+                                                    ]
+                                                }
                                             }
                                         ],
                                         "else": [
@@ -169,7 +175,13 @@
                                                 "character": "erika",
                                                 "text": "Держи, бродяга.",
                                                 "expression": "neutral",
-                                                "side": "right"
+                                                "side": "right",
+                                                "event": {
+                                                    "name": "play_event",
+                                                    "args": [
+                                                        "glass_pour"
+                                                    ]
+                                                }
                                             }
                                         ]
                                     },
@@ -380,7 +392,13 @@
                                                 "character": "erika",
                                                 "text": "(Наливает, краснея) В-вот. И не смотри на меня так!",
                                                 "expression": "shy",
-                                                "side": "right"
+                                                "side": "right",
+                                                "event": {
+                                                    "name": "play_event",
+                                                    "args": [
+                                                        "glass_pour"
+                                                    ]
+                                                }
                                             }
                                         ],
                                         "else": [
@@ -389,7 +407,13 @@
                                                 "character": "erika",
                                                 "text": "Ладно. Слушай.",
                                                 "expression": "neutral",
-                                                "side": "right"
+                                                "side": "right",
+                                                "event": {
+                                                    "name": "play_event",
+                                                    "args": [
+                                                        "glass_pour"
+                                                    ]
+                                                }
                                             }
                                         ]
                                     },
@@ -600,7 +624,13 @@
                     {
                         "type": "dialogue",
                         "character": "",
-                        "text": "Эрика протирает столы, готовясь к закрытию. Услышав скрип двери, она вздрагивает."
+                        "text": "Эрика протирает столы, готовясь к закрытию. Услышав скрип двери, она вздрагивает.",
+                        "event": {
+                            "name": "play_event",
+                            "args": [
+                                "door_close"
+                            ]
+                        }
                     },
                     {
                         "type": "dialogue",

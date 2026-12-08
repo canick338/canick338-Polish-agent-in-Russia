@@ -8,6 +8,7 @@ const SLOT_MACHINE_SCENE := preload("res://Casino/SlotMachineScene.tscn")
 const MAIN_MENU_SCENE := preload("res://MainMenu.tscn")
 const PAUSE_MENU_SCENE := preload("res://PauseMenu.tscn")
 const WORLD_MAP_SCENE := preload("res://WorldMap.tscn")
+const INTRO_CUTSCENE_SCENE := preload("res://IntroCutscene.tscn")
 
 var _current_scene_path: String = ""
 var _pending_destination_scene: String = ""
@@ -15,6 +16,7 @@ var _scene_player: ScenePlayer = null
 var _casino_instance: Control = null
 var _main_menu_instance: Control = null
 var _world_map_instance: Control = null
+var _intro_cutscene_instance: Control = null
 
 
 func _ready() -> void:
@@ -24,11 +26,11 @@ func _ready() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
 		if not get_tree().paused:
-			if _main_menu_instance != null or get_node_or_null("SplashScreen") != null:
+			if _main_menu_instance != null or _intro_cutscene_instance != null or get_node_or_null("SplashScreen") != null:
 				return
 			show_pause_menu()
 	elif event is InputEventKey and event.pressed and not event.echo:
-		if _main_menu_instance != null or get_tree().paused:
+		if _main_menu_instance != null or _intro_cutscene_instance != null or get_tree().paused:
 			return
 		if event.keycode == KEY_F5:
 			GameGlobal.capture_pending_screenshot()
@@ -72,6 +74,8 @@ func show_main_menu() -> void:
 func return_to_main_menu() -> void:
 	"""Очищает все активные сцены и возвращает в главное меню"""
 	_pending_destination_scene = ""
+	if has_node("/root/AudioManager"):
+		AudioManager.stop_all_gameplay_audio(0.35)
 	if _scene_player:
 		_scene_player.queue_free()
 		_scene_player = null
@@ -87,6 +91,10 @@ func return_to_main_menu() -> void:
 	if _main_menu_instance:
 		_main_menu_instance.queue_free()
 		_main_menu_instance = null
+
+	if _intro_cutscene_instance:
+		_intro_cutscene_instance.queue_free()
+		_intro_cutscene_instance = null
 		
 	show_main_menu()
 
@@ -194,6 +202,8 @@ func get_current_state() -> Dictionary:
 func load_from_state(state: Dictionary) -> void:
 	"""Восстанавливает игру из сохранённого состояния."""
 	_pending_destination_scene = ""
+	if has_node("/root/AudioManager"):
+		AudioManager.stop_menu_music_if_playing(0.3)
 	var scene_path = state.get("scene_path", "")
 	var node_idx = int(state.get("node_index", 0))
 	var bg_id = str(state.get("background_id", ""))
@@ -211,6 +221,9 @@ func load_from_state(state: Dictionary) -> void:
 	if _main_menu_instance:
 		_main_menu_instance.queue_free()
 		_main_menu_instance = null
+	if _intro_cutscene_instance:
+		_intro_cutscene_instance.queue_free()
+		_intro_cutscene_instance = null
 	
 	if scene_path != "":
 		_play_scene_from_path(scene_path, node_idx, bg_id)
@@ -220,6 +233,8 @@ func load_from_state(state: Dictionary) -> void:
 
 func _on_main_menu_start_game() -> void:
 	"""Начало игры из меню"""
+	if has_node("/root/AudioManager"):
+		AudioManager.stop_menu_music_if_playing(0.25)
 	# Check if there's a pending load from main menu
 	var has_pending_load = GameGlobal.save_data.has("pending_load")
 	
@@ -240,13 +255,53 @@ func _on_main_menu_start_game() -> void:
 		await get_tree().process_frame
 		load_from_state(pending)
 	else:
-		# Normal new game start — begin with prologue dialogue, NOT the map
+		# Normal new game start — play kinetic detective/spy intro cold open, then St. Lawrence Orphanage!
 		Variables.clear_all_variables()
 		if GameGlobal and GameGlobal.has_method("reset_new_game"):
 			GameGlobal.reset_new_game()
-		# Play the intro streets scene first (orphanage flashback)
-		# The map will appear only after this scene finishes via _on_ScenePlayer_scene_finished
+		show_intro_cutscene()
+
+
+func show_intro_cutscene() -> void:
+	"""Кинематографическая детективно-шпионская заставка перед прологом в приюте Святого Лаврентия."""
+	if _intro_cutscene_instance:
+		_intro_cutscene_instance.queue_free()
+		_intro_cutscene_instance = null
+	if INTRO_CUTSCENE_SCENE:
+		_intro_cutscene_instance = INTRO_CUTSCENE_SCENE.instantiate()
+		_intro_cutscene_instance.mode = "opening"
+		add_child(_intro_cutscene_instance)
+		_intro_cutscene_instance.intro_finished.connect(_on_intro_cutscene_finished)
+	else:
 		_play_scene_from_path("res://Story/00_Warsaw/01_intro_streets.json")
+
+
+func _on_intro_cutscene_finished() -> void:
+	_intro_cutscene_instance = null
+	_play_scene_from_path("res://Story/00_Warsaw/01_intro_streets.json")
+
+
+func show_agent_reveal_card() -> void:
+	"""Взрывная карточка в стиле TF2 «Представляем класс: ПОЛЬСКИЙ ШПИОН» после выпуска из Академии."""
+	if _scene_player:
+		_scene_player.queue_free()
+		_scene_player = null
+	if _intro_cutscene_instance:
+		_intro_cutscene_instance.queue_free()
+		_intro_cutscene_instance = null
+	if INTRO_CUTSCENE_SCENE:
+		_intro_cutscene_instance = INTRO_CUTSCENE_SCENE.instantiate()
+		_intro_cutscene_instance.mode = "agent_reveal"
+		add_child(_intro_cutscene_instance)
+		_intro_cutscene_instance.intro_finished.connect(_on_agent_reveal_finished)
+	else:
+		show_world_map()
+
+
+func _on_agent_reveal_finished() -> void:
+	_intro_cutscene_instance = null
+	show_world_map()
+
 
 func _on_ScenePlayer_scene_finished() -> void:
 	# Если закончилась дорожная случайная встреча — доставляем игрока в изначально выбранную локацию БЕЗ траты времени
@@ -255,6 +310,14 @@ func _on_ScenePlayer_scene_finished() -> void:
 		_pending_destination_scene = ""
 		Variables.add_variable("random_event_is_transit", 0)
 		_play_scene_from_path(dest)
+		return
+
+	# Посвящение в Агента Ноль после выпускного экзамена в Академии -> карточка TF2 «ПОЛЬСКИЙ ШПИОН»!
+	if _current_scene_path.ends_with("06_academy.json") \
+		and int(Variables.get_variable("academy_done", 0)) == 1 \
+		and int(Variables.get_variable("agent_card_shown", 0)) == 0:
+		Variables.add_variable("agent_card_shown", 1)
+		show_agent_reveal_card()
 		return
 
 	if _scene_player and _scene_player.next_scene_path != "":

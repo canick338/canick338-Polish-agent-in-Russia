@@ -54,7 +54,13 @@
             {
                 "character": "",
                 "text": "Меня провели по длинным темным коридорам и втолкнули в кабинет, насквозь пропахший дешёвым табаком и оружейным маслом.",
-                "type": "dialogue"
+                "type": "dialogue",
+                "event": {
+                    "name": "play_event",
+                    "args": [
+                        "door_close"
+                    ]
+                }
             },
             {
                 "character": "chief",
@@ -130,7 +136,14 @@
             {
                 "character": "",
                 "text": "Генерал внезапно вытаскивает из ящика стола какой-то свёрток в фольге и с силой кидает его прямо в лицо Даниле.",
-                "type": "dialogue"
+                "type": "dialogue",
+                "event": {
+                    "name": "shake_and_play_event",
+                    "args": [
+                        0.4,
+                        "foil_thwap"
+                    ]
+                }
             },
             {
                 "character": "danila",
@@ -268,7 +281,14 @@
                                     {
                                         "character": "",
                                         "text": "Данила молча берет железный стул со спинкой и со всей силы обрушивает его на манекен. Голова манекена отлетает в стену.",
-                                        "type": "dialogue"
+                                        "type": "dialogue",
+                                        "event": {
+                                            "name": "shake_and_play_event",
+                                            "args": [
+                                                0.65,
+                                                "chair_smash"
+                                            ]
+                                        }
                                     },
                                     {
                                         "character": "danila",
@@ -393,7 +413,13 @@
                                         "character": "danila",
                                         "expression": "thinking",
                                         "text": "(Мысли) Шрифт на четвёртом паспорте чуть жирнее. Микротекст размыт. Бумага тоньше на ощупь, как будто другая фабрика.",
-                                        "type": "dialogue"
+                                        "type": "dialogue",
+                                        "event": {
+                                            "name": "play_event",
+                                            "args": [
+                                                "paper_rustle"
+                                            ]
+                                        }
                                     },
                                     {
                                         "character": "danila",
@@ -545,7 +571,14 @@
                                         "character": "danila",
                                         "expression": "angry",
                                         "text": "(Распахивает дверь) ТАК! Где ваш журнал техники безопасности?! Огнетушитель просрочен! Аварийный выход заблокирован! Я ЗАКРЫВАЮ ЭТО ЗДАНИЕ!",
-                                        "type": "dialogue"
+                                        "type": "dialogue",
+                                        "event": {
+                                            "name": "shake_and_play_event",
+                                            "args": [
+                                                0.35,
+                                                "door_close"
+                                            ]
+                                        }
                                     },
                                     {
                                         "character": "",
@@ -665,7 +698,13 @@
             {
                 "character": "",
                 "text": "Двери полигона с грохотом разъезжаются. Из полумрака на арену выходит гора мышц в камуфляжных штанах. Пшемек на полметра выше Данилы, а его кулаки размером с пивные кружки.",
-                "type": "dialogue"
+                "type": "dialogue",
+                "event": {
+                    "name": "play_event",
+                    "args": [
+                        "metal_door_open"
+                    ]
+                }
             },
             {
                 "character": "danila",

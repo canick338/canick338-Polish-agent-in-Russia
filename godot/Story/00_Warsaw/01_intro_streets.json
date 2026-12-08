@@ -53,12 +53,24 @@
             ""
         ],
         "name": "background",
-        "type": "command"
+        "type": "command",
+        "event": {
+            "name": "play_music",
+            "args": [
+                "res://Assets/Audio/Music/Scenes/warsaw_noir.ogg"
+            ]
+        }
     },
     {
         "character": "",
         "text": "Дверь с облупившейся краской захлопнулась с глухим стуком. Данила бросил свою тощую сумку на пол.",
-        "type": "dialogue"
+        "type": "dialogue",
+        "event": {
+            "name": "play_event",
+            "args": [
+                "apartment_enter"
+            ]
+        }
     },
     {
         "character": "danila",
@@ -70,7 +82,13 @@
         "character": "danila",
         "expression": "casual_sad",
         "text": "(Мысли) Стены тонкие, как бумага. За левой стеной кто-то непрерывно кашляет. За правой — ругаются муж с женой. С потолка сыплется побелка, когда сосед сверху ходит. Здесь даже тараканы дохнут от тоски.",
-        "type": "dialogue"
+        "type": "dialogue",
+        "event": {
+            "name": "play_event",
+            "args": [
+                "apartment_neighbors"
+            ]
+        }
     },
     {
         "character": "danila",
@@ -116,12 +134,24 @@
         "animation": "enter",
         "expression": "casual_worried",
         "text": "(Мысли) Желудок сводит спазмом. Я не ел со вчерашнего вечера, когда в приюте давали кашу. Надо найти подработку прямо сейчас. Иначе до завтра я просто не дотяну.",
-        "type": "dialogue"
+        "type": "dialogue",
+        "event": {
+            "name": "play_event",
+            "args": [
+                "stomach_growl"
+            ]
+        }
     },
     {
         "character": "",
         "text": "Из тёмного сырого переулка, откуда несло мочой и гнилыми яблоками, послышался хриплый кашель.",
-        "type": "dialogue"
+        "type": "dialogue",
+        "event": {
+            "name": "play_event",
+            "args": [
+                "hobo_cough"
+            ]
+        }
     },
     {
         "character": "hobo",
@@ -284,7 +314,13 @@
         "side": "right",
         "expression": "neutral",
         "text": "Академия Польской Разведки. Шпионы, сынок! Легализованные ублюдки с лицензией на всё.",
-        "type": "dialogue"
+        "type": "dialogue",
+        "event": {
+            "name": "play_music",
+            "args": [
+                "res://Assets/Audio/Music/Scenes/spy_groove.ogg"
+            ]
+        }
     },
     {
         "character": "danila",
@@ -358,7 +394,13 @@
                         "side": "left",
                         "expression": "casual_sad",
                         "text": "Подавись. Это мои последние деньги на сегодня. Я рассчитывал купить на них хлеб и колбасу.",
-                        "type": "dialogue"
+                        "type": "dialogue",
+                        "event": {
+                            "name": "play_event",
+                            "args": [
+                                "coin_clink"
+                            ]
+                        }
                     },
                     {
                         "character": "danila",

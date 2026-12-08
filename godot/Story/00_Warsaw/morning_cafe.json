@@ -10,7 +10,13 @@
     {
         "character": "",
         "text": "Кафе «Варшавянка». Утренний свет пробивается через пыльные стёкла. Пахнет свежим хлебом и кофе.",
-        "type": "dialogue"
+        "type": "dialogue",
+        "event": {
+            "name": "play_event",
+            "args": [
+                "shop_bell"
+            ]
+        }
     },
     {
         "character": "danila",
@@ -39,7 +45,13 @@
     {
         "character": "",
         "text": "За соседним столиком двое рабочих в спецовках о чём-то спорят.",
-        "type": "dialogue"
+        "type": "dialogue",
+        "event": {
+            "name": "play_event",
+            "args": [
+                "cup_clink"
+            ]
+        }
     },
     {
         "options": [

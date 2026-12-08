@@ -20,7 +20,13 @@
     {
         "character": "",
         "text": "Гудок поезда разрывает тишину.",
-        "type": "dialogue"
+        "type": "dialogue",
+        "event": {
+            "name": "play_event",
+            "args": [
+                "train_horn"
+            ]
+        }
     },
     {
         "character": "danila",

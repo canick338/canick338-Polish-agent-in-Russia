@@ -17,7 +17,13 @@
                 "animation": "enter",
                 "expression": "smiling",
                 "text": "Ах, Якуб Ковальски. Рад видеть. Желаешь проверить мои полки? У старого Шломо всегда есть чем подкрепить силы агента.",
-                "type": "dialogue"
+                "type": "dialogue",
+                "event": {
+                    "name": "play_event",
+                    "args": [
+                        "shop_bell"
+                    ]
+                }
             },
             {
                 "args": [
@@ -39,7 +45,13 @@
             {
                 "character": "",
                 "text": "Лавка древностей пряталась в самом кривом и тёмном переулке старой Варшавы. Вывеска над дверью давно выцвела, глася просто 'Антиквариат и Редкие вещи'.",
-                "type": "dialogue"
+                "type": "dialogue",
+                "event": {
+                    "name": "play_event",
+                    "args": [
+                        "shop_bell"
+                    ]
+                }
             },
             {
                 "character": "danila",
@@ -182,7 +194,13 @@
                                         "character": "danila",
                                         "expression": "casual_determined",
                                         "text": "Вот. Пересчитай. Ровно шестьдесят политых потом злотых и пара грошей мелочью.",
-                                        "type": "dialogue"
+                                        "type": "dialogue",
+                                        "event": {
+                                            "name": "play_event",
+                                            "args": [
+                                                "coin_clink"
+                                            ]
+                                        }
                                     },
                                     {
                                         "character": "jew",
@@ -194,7 +212,13 @@
                                     {
                                         "character": "",
                                         "text": "Шломо достаёт из-под прилавка толстый жёлтый конверт и протягивает его Даниле.",
-                                        "type": "dialogue"
+                                        "type": "dialogue",
+                                        "event": {
+                                            "name": "play_event",
+                                            "args": [
+                                                "paper_rustle"
+                                            ]
+                                        }
                                     },
                                     {
                                         "character": "jew",

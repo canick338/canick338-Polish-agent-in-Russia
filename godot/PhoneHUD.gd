@@ -18,6 +18,8 @@ func _ready() -> void:
 		back_btn.visible = false
 	# Slide in
 	panel.position.y = 1080
+	if has_node("/root/AudioManager"):
+		AudioManager.play_event("phone_open")
 	var tw = create_tween()
 	tw.tween_property(panel, "position:y", 180, 0.5).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
 	
@@ -34,17 +36,23 @@ func toggle() -> void:
 		hide_phone()
 	else:
 		show()
+		if has_node("/root/AudioManager"):
+			AudioManager.play_event("phone_open")
 		panel.position.y = 1080
 		var tw = create_tween()
 		tw.tween_property(panel, "position:y", 180, 0.5).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
 		_build_home_screen()
 
 func hide_phone() -> void:
+	if has_node("/root/AudioManager"):
+		AudioManager.play_event("phone_close")
 	var tw = create_tween()
 	tw.tween_property(panel, "position:y", 1080, 0.4).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_IN)
 	tw.tween_callback(hide)
 
 func _go_home() -> void:
+	if has_node("/root/AudioManager"):
+		AudioManager.play_event("ui_click")
 	_current_app = ""
 	_build_home_screen()
 
