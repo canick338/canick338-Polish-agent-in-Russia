@@ -45,6 +45,13 @@ var _history_vbox: VBoxContainer
 var _history_scroll: ScrollContainer
 var _dialogue_history: Array[Dictionary] = []
 var _is_showing_choice: bool = false
+var input_blocked: bool = false
+
+
+func set_input_blocked(blocked: bool) -> void:
+	input_blocked = blocked
+	if blocked and _auto_timer:
+		_auto_timer.stop()
 
 
 func _ready() -> void:
@@ -260,11 +267,15 @@ func _start_auto_timer() -> void:
 
 
 func _on_auto_timer_timeout() -> void:
+	if input_blocked:
+		return
 	if _auto_read_enabled and visible and _blinking_arrow.visible and not _is_showing_choice and not (_history_overlay and _history_overlay.visible):
 		next_requested.emit()
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if input_blocked:
+		return
 	# Handle History overlay open state first
 	if _history_overlay and _history_overlay.visible:
 		if event.is_action_pressed("ui_cancel") or (event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_H):
@@ -409,6 +420,8 @@ func _on_ChoiceSelector_choice_made(target_id: int) -> void:
 
 
 func _on_SkipButton_timer_ticked() -> void:
+	if input_blocked:
+		return
 	if not _is_showing_choice:
 		advance_dialogue()
 

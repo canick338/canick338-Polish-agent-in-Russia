@@ -2,11 +2,11 @@ extends Control
 
 # === CONFIGURATION ===
 const MAX_LIVES: int = 3
-const BASE_JAR_SPEED: float = 200.0
-const SPAWN_INTERVAL_START: float = 2.0
-const MIN_SPAWN_INTERVAL: float = 0.6
-const ACCELERATION_RATE: float = 0.05
-const MONEY_PER_POINT: int = 2
+const TARGET_JARS_TO_WIN: int = 15
+const BASE_JAR_SPEED: float = 210.0
+const SPAWN_INTERVAL_START: float = 1.75
+const MIN_SPAWN_INTERVAL: float = 0.75
+const ACCELERATION_RATE: float = 0.06
 const MIN_SCORE_TO_PAY: int = 8
 
 const TEX_CONVEYOR: Texture2D = preload("res://Factory/conveyor.png")
@@ -89,7 +89,7 @@ func _setup_controls_hint_and_continue() -> void:
 	# Controls hint at bottom
 	var hint = Label.new()
 	hint.name = "ControlsHint"
-	hint.text = "Управление: WASD / Стрелки или клик по углу экрана (избегайте зелёных испорченных банок!)"
+	hint.text = "Управление: WASD / Стрелки или клик по углу экрана • План смены: %d банок (избегайте зелёных!)" % TARGET_JARS_TO_WIN
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hint.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	hint.offset_top = -42
@@ -99,6 +99,23 @@ func _setup_controls_hint_and_continue() -> void:
 	hint.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.9))
 	hint.add_theme_constant_override("shadow_offset_y", 2)
 	$UI.add_child(hint)
+
+	# Early exit / skip button in top-right so player is never trapped in minigame
+	if not $UI.get_node_or_null("FinishEarlyButton"):
+		var skip_btn = Button.new()
+		skip_btn.name = "FinishEarlyButton"
+		skip_btn.text = "ЗАВЕРШИТЬ СМЕНУ >>"
+		skip_btn.focus_mode = Control.FOCUS_NONE
+		skip_btn.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+		skip_btn.offset_left = -255
+		skip_btn.offset_top = 18
+		skip_btn.offset_right = -20
+		skip_btn.offset_bottom = 62
+		skip_btn.add_theme_font_size_override("font_size", 16)
+		skip_btn.pressed.connect(func():
+			_end_game(false, true)
+		)
+		$UI.add_child(skip_btn)
 
 	# Continue button inside GameOverPanel so player can read their results
 	if _ui_game_over and not _ui_game_over.get_node_or_null("ContinueButton"):
@@ -202,6 +219,7 @@ func _input(event: InputEvent) -> void:
 		else: _current_basket = BasketPos.RB
 
 	if old_pos != _current_basket:
+		get_viewport().set_input_as_handled()
 		_update_basket_visuals()
 
 # === CORE LOGIC ===
@@ -216,28 +234,34 @@ func _start_game() -> void:
 	AudioManager.play_event("minigame_start")
 	print("FactoryJam: Started")
 
-func _end_game() -> void:
+func _end_game(quota_reached: bool = false, exited_early: bool = false) -> void:
 	if _state == GameState.FINISHED: return
 	_state = GameState.FINISHED
-	
-	AudioManager.play_event("match_defeat" if _score < MIN_SCORE_TO_PAY else "match_victory")
-	
-	_ui_game_over.visible = true
-	
-	var earned = 0
-	if _score >= MIN_SCORE_TO_PAY:
-		earned = _score * MONEY_PER_POINT
-		GameGlobal.add_money(earned, "Зарплата — Завод")
-		_ui_final_score.text = "Смена окончена!\nСчёт: %d\nЗарплата: %s" % [_score, GameGlobal.format_money(earned)]
-	else:
-		_ui_final_score.text = "Смена окончена\nСчёт: %d\nНедостаточно банок (нужно %d+)" % [_score, MIN_SCORE_TO_PAY]
-	
+
+	var skip_btn = $UI.get_node_or_null("FinishEarlyButton")
+	if skip_btn:
+		skip_btn.visible = false
+
+	AudioManager.play_event("match_victory" if (quota_reached or _score >= MIN_SCORE_TO_PAY) else "match_defeat")
+
 	if has_node("/root/Variables"):
 		get_node("/root/Variables").add_variable("factory_jam_final_score", _score)
-	
+
 	# Clear remaining jars on conveyor
 	for j in _active_jars.duplicate():
 		_remove_jar(j)
+
+	if exited_early:
+		_emit_finished_once()
+		return
+
+	_ui_game_over.visible = true
+	if quota_reached:
+		_ui_final_score.text = "ПЛАН СМЕНЫ ВЫПОЛНЕН!\nПоймано банок: %d / %d\nБронислав выдаст премию!" % [_score, TARGET_JARS_TO_WIN]
+	elif _score >= MIN_SCORE_TO_PAY:
+		_ui_final_score.text = "Смена окончена!\nПоймано банок: %d / %d\nСтандартная ставка за смену." % [_score, TARGET_JARS_TO_WIN]
+	else:
+		_ui_final_score.text = "Смена окончена\nПоймано банок: %d / %d\nБронислав будет недоволен..." % [_score, TARGET_JARS_TO_WIN]
 
 func _process_spawner(delta: float) -> void:
 	_spawn_timer -= delta
@@ -320,7 +344,8 @@ func _on_catch(jar: JarData) -> void:
 		_score += 1
 		_update_ui()
 		_show_popup(jar.node.position, "+1", Color.GREEN)
-		# No cooldown on catching a good jar!
+		if _score >= TARGET_JARS_TO_WIN:
+			_end_game(true, false)
 
 func _on_miss(jar: JarData) -> void:
 	if jar.is_bad:
@@ -407,7 +432,7 @@ func _get_lane_coords(lane: int) -> Dictionary:
 	return {"start": start, "end": end}
 
 func _update_ui() -> void:
-	if _ui_score: _ui_score.text = "Счет: %d" % _score
+	if _ui_score: _ui_score.text = "План: %d / %d" % [_score, TARGET_JARS_TO_WIN]
 	if _ui_lives: _ui_lives.text = "Жизни: %d" % max(0, _lives)
 
 func _show_popup(pos: Vector2, text: String, color: Color) -> void:

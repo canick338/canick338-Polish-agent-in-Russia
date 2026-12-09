@@ -544,7 +544,7 @@ func _open_missions() -> void:
 		if heist and ticket:
 			main_quest = "Срочно на Вокзал — отъезд в Обоянь! (Осталось дн.: %d)" % max(dl, 0)
 		else:
-			var p1 := "✅ Компромат с завода добыт" if heist else ("🏭 Завод Обломова: %d/6 смен" % fv)
+			var p1 := "✅ Компромат с завода добыт" if heist else ("🏭 Завод Обломова: %d/4 смен" % fv)
 			var p2 := "✅ Билет у Шломо куплен" if ticket else ("🛒 Билет у Шломо: %d/60 zł" % GameGlobal.player_money)
 			main_quest = "Операция «Варшава» (Ост. дн.: %d)\n• %s\n• %s" % [max(dl, 0), p1, p2]
 	elif int(Variables.get_variable("oboyan_act1_done", 0)) != 1:

@@ -155,7 +155,7 @@
                 "then": [
                     {
                         "args": [
-                            "polish_shop",
+                            "polish_gateway",
                             ""
                         ],
                         "name": "background",

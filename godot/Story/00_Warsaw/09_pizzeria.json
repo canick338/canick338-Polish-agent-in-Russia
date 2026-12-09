@@ -14,7 +14,13 @@
             {
                 "character": "",
                 "text": "Пиццерия «У Марио». Сицилийские мотивы из хрипящих колонок смешивались с густым запахом плавленого сыра, чесночного соуса и подгоревшего теста.",
-                "type": "dialogue"
+                "type": "dialogue",
+                "event": {
+                    "name": "play_event",
+                    "args": [
+                        "shop_bell"
+                    ]
+                }
             },
             {
                 "character": "danila",
@@ -50,7 +56,13 @@
             {
                 "character": "",
                 "text": "Итальянец перестал тереть стакан и смерил Данилу презрительным взглядом с головы до ног.",
-                "type": "dialogue"
+                "type": "dialogue",
+                "event": {
+                    "name": "play_event",
+                    "args": [
+                        "cup_clink"
+                    ]
+                }
             },
             {
                 "character": "mario",
@@ -60,10 +72,9 @@
                 "text": "Mamma mia! Эй, парень! Я Марио. И в моё заведение мы берём только настоящих профессионалов! Пицца — это искусство! Это поэзия на тесте!",
                 "type": "dialogue",
                 "event": {
-                    "name": "shake_and_play_event",
+                    "name": "shake_camera",
                     "args": [
-                        0.35,
-                        "mario_angry"
+                        0.28
                     ]
                 }
             },
@@ -72,13 +83,7 @@
                 "side": "right",
                 "expression": "tells",
                 "text": "А ты... ты выглядишь так, будто питаешься камнями и запиваешь их дождевой водой. У тебя нет грации итальянского повара. Проваливай домой, сирота.",
-                "type": "dialogue",
-                "event": {
-                    "name": "play_event",
-                    "args": [
-                        "mario_dismiss"
-                    ]
-                }
+                "type": "dialogue"
             },
             {
                 "options": [
@@ -101,8 +106,8 @@
                                 "event": {
                                     "name": "shake_and_play_event",
                                     "args": [
-                                        0.55,
-                                        "mario_angry"
+                                        0.45,
+                                        "heavy_thud"
                                     ]
                                 }
                             },
@@ -131,13 +136,7 @@
                                 "side": "right",
                                 "expression": "surprised",
                                 "text": "SANTA MARIA! Какой темперамент! Какая дерзость! Ты напоминаешь мне моего брата Луиджи до того, как его посадили за неуплату налогов.",
-                                "type": "dialogue",
-                                "event": {
-                                    "name": "play_event",
-                                    "args": [
-                                        "mario_surprised"
-                                    ]
-                                }
+                                "type": "dialogue"
                             }
                         ]
                     }
@@ -147,13 +146,7 @@
             {
                 "character": "",
                 "text": "Внезапно из-под старого гудящего холодильника выбежала огромная варшавская крыса, размером со среднюю собаку, и направилась прямиком к мешку с открытым пармезаном.",
-                "type": "dialogue",
-                "event": {
-                    "name": "play_event",
-                    "args": [
-                        "pizzeria_rat_scurry"
-                    ]
-                }
+                "type": "dialogue"
             },
             {
                 "character": "mario",
@@ -162,10 +155,9 @@
                 "text": "ААА! DIO MIO! Опять этот мутант! МОЙ ПАРМЕЗААААН!",
                 "type": "dialogue",
                 "event": {
-                    "name": "shake_and_play_event",
+                    "name": "shake_camera",
                     "args": [
-                        0.65,
-                        "mario_panic"
+                        0.55
                     ]
                 }
             },
@@ -193,8 +185,8 @@
                                 "event": {
                                     "name": "shake_and_play_event",
                                     "args": [
-                                        0.75,
-                                        "pizzeria_rider_kick"
+                                        0.7,
+                                        "chair_smash"
                                     ]
                                 }
                             },
@@ -213,26 +205,14 @@
                 "side": "right",
                 "expression": "surprised",
                 "text": "Мамма миа... Я никогда не видел ничего подобного со времён финального матча Чемпионата Мира 2006 года! Какая грация! Какая беспощадность!",
-                "type": "dialogue",
-                "event": {
-                    "name": "play_event",
-                    "args": [
-                        "mario_surprised"
-                    ]
-                }
+                "type": "dialogue"
             },
             {
                 "character": "mario",
                 "side": "right",
                 "expression": "happy",
                 "text": "Парень, ты не повар. Ты грёбаный ниндзя! Такие ловкие ноги нужны моему бизнесу. Ты принят на стажировку немедленно!",
-                "type": "dialogue",
-                "event": {
-                    "name": "play_event",
-                    "args": [
-                        "mario_happy"
-                    ]
-                }
+                "type": "dialogue"
             },
             {
                 "character": "danila",
@@ -250,13 +230,7 @@
                 "side": "right",
                 "expression": "thinking",
                 "text": "Слушай внимательно. У нас возникла деликатная проблема. На заднем дворе завелась 'крыса'. И эта 'крыса' по ночам ворует мою лучшую сицилийскую муку.",
-                "type": "dialogue",
-                "event": {
-                    "name": "play_event",
-                    "args": [
-                        "mario_suspicious"
-                    ]
-                }
+                "type": "dialogue"
             },
             {
                 "character": "mario",
@@ -412,10 +386,9 @@
                 "text": "ИДИОТТА! CREZZY BOZZO! Я ИМЕЛ В ВИДУ БУКВАЛЬНУЮ КРЫСУ! Животное с хвостом! Точно такую же, какую ты выкинул с кухни десять минут назад!",
                 "type": "dialogue",
                 "event": {
-                    "name": "shake_and_play_event",
+                    "name": "shake_camera",
                     "args": [
-                        0.6,
-                        "mario_angry"
+                        0.5
                     ]
                 }
             },
@@ -467,20 +440,20 @@
             {
                 "character": "",
                 "text": "Данила и Марио вернулись на кухню. Итальянец налил себе стакан холодной воды и залпом выпил его, чтобы успокоить нервы.",
-                "type": "dialogue"
+                "type": "dialogue",
+                "event": {
+                    "name": "play_event",
+                    "args": [
+                        "glass_pour"
+                    ]
+                }
             },
             {
                 "character": "mario",
                 "side": "right",
                 "expression": "tired",
                 "text": "Ладно... Оставим расследования и избиение стариков на совести полиции. Перейдём к настоящему тесту, ради которого я тебя нанял.",
-                "type": "dialogue",
-                "event": {
-                    "name": "play_event",
-                    "args": [
-                        "mario_sad"
-                    ]
-                }
+                "type": "dialogue"
             },
             {
                 "character": "mario",
@@ -511,13 +484,7 @@
                                 "side": "right",
                                 "expression": "sad",
                                 "text": "Скучно... Серо... Как асфальт за окном. В этом тесте нет любви. Нет ненависти. Нет драмы. Пицца получится съедобной, но пустой.",
-                                "type": "dialogue",
-                                "event": {
-                                    "name": "play_event",
-                                    "args": [
-                                        "mario_sad"
-                                    ]
-                                }
+                                "type": "dialogue"
                             },
                             {
                                 "character": "mario",
@@ -559,10 +526,11 @@
                                 "text": "Данила входит в состояние боевого транса. Его кулаки превращаются в размытые пятна. Он обрушивает на несчастный кусок теста сотни сверхсветовых ударов в секунду.",
                                 "type": "dialogue",
                                 "event": {
-                                    "name": "shake_and_play_event",
+                                    "name": "shake_and_play_sfx",
                                     "args": [
                                         0.85,
-                                        "pizzeria_ora_dough"
+                                        "res://Assets/Audio/Music/Scenes/jojo-punch.ogg",
+                                        -4.0
                                     ]
                                 }
                             },
@@ -591,10 +559,9 @@
                                 "text": "ПЕРФЕТТО! BELLISSIMO! MAGNIFICO!",
                                 "type": "dialogue",
                                 "event": {
-                                    "name": "shake_and_play_event",
+                                    "name": "shake_camera",
                                     "args": [
-                                        0.35,
-                                        "mario_happy"
+                                        0.3
                                     ]
                                 }
                             },
@@ -663,10 +630,9 @@
                                 "text": "ЗАМОРОЖЕННЫЕ ПОЛУФАБРИКАТЫ В МОЁМ АУТЕНТИЧНОМ РЕСТОРАНЕ?! В ХРАМЕ ПИЦЦЫ?!",
                                 "type": "dialogue",
                                 "event": {
-                                    "name": "shake_and_play_event",
+                                    "name": "shake_camera",
                                     "args": [
-                                        0.7,
-                                        "mario_angry"
+                                        0.55
                                     ]
                                 }
                             },
@@ -679,8 +645,8 @@
                                 "event": {
                                     "name": "shake_and_play_event",
                                     "args": [
-                                        0.95,
-                                        "mario_fury_slam"
+                                        0.8,
+                                        "chair_smash"
                                     ]
                                 }
                             },
@@ -773,7 +739,7 @@
                 "event": {
                     "name": "play_event",
                     "args": [
-                        "mario_happy"
+                        "shop_bell"
                     ]
                 }
             },

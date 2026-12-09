@@ -204,7 +204,7 @@
                         "character": "danila",
                         "side": "left",
                         "expression": "casual_serious",
-                        "text": "День [current_day] из 7. Осталось дней до дедлайна: [days_left]. Смены на заводе: [factory_visit_count]/6.",
+                        "text": "День [current_day] из 7. Осталось дней до дедлайна: [days_left]. Смены на заводе: [factory_visit_count]/4.",
                         "type": "dialogue"
                     }
                 ]

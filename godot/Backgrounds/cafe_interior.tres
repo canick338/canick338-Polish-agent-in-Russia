@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="Background" load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://Backgrounds/Background.gd" id="1"]
-[ext_resource type="Texture2D" path="res://danilassets/location/Pizzeria_Mario/pizzeria_inside.png" id="2"]
+[ext_resource type="Texture2D" path="res://Backgrounds/cafe_warszawianka.jpg" id="2"]
 
 [resource]
 script = ExtResource("1")

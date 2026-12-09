@@ -55,7 +55,7 @@
                 {
                     "id": "factory",
                     "name": "Завод Обломова",
-                    "description": "Утро/День (1 смена в день). Заработок и добыча компромата на синдикат.",
+                    "description": "4 сюжетных этапа (1 смена в день). Заработок и добыча компромата на синдикат.",
                     "icon": "🏭",
                     "chibi": "boss",
                     "scene": "res://Story/00_Warsaw/02_factory_shift.json",
@@ -67,7 +67,8 @@
                     ],
                     "time_period": [
                         0,
-                        1
+                        1,
+                        2
                     ],
                     "priority": "main",
                     "position": {

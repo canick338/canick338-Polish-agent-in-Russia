@@ -16,7 +16,7 @@
 	},
 	{
 		"type": "if",
-		"condition": "factory_visit_count>=6",
+		"condition": "factory_visit_count>=4",
 		"then": [
 			{
 				"name": "background",
@@ -58,14 +58,14 @@
 			},
 			{
 				"character": "chief",
-				"expression": "chief_neutral",
+				"expression": "chief_serious_dark",
 				"text": "(По рации) Вынужден отказать. Официально ты не существуешь. Если мы сейчас пустим военный вертолёт над спальными районами Варшавы ради одного агента-фасовщика — это вызовет международный политический скандал.",
 				"type": "dialogue",
 				"side": "right"
 			},
 			{
 				"character": "chief",
-				"expression": "chief_neutral",
+				"expression": "chief_smug",
 				"text": "(По рации) И мы тебя не бросаем, сынок. Это тактическое перестроение! Единственный способ скрыться от бешеных ищеек Обломова — это ударить в самое сердце врага.",
 				"type": "dialogue",
 				"side": "right"
@@ -86,7 +86,7 @@
 			},
 			{
 				"character": "chief",
-				"expression": "chief_smile",
+				"expression": "chief_smoking",
 				"text": "(По рации) Наш Департамент Финансов уже закрыл налоговый квартал. Настоящие профессионалы выживают абсолютно автономно! Добывай средства сам, меняй внешность и покажи им польскую мету! Конец связи!",
 				"type": "dialogue",
 				"side": "right"
@@ -136,7 +136,7 @@
 			},
 			{
 				"character": "chief",
-				"expression": "chief_smile",
+				"expression": "chief_sweating_proud",
 				"text": "(По рации) Отличная работа, сынок! Говорит Генерал Джонни. Я сейчас отжимаюсь от пола с секретаршей на спине, так что говори кратко. Как проходит внедрение?",
 				"type": "dialogue",
 				"side": "right",
@@ -375,65 +375,105 @@
 				]
 			},
 			{
-				"name": "minigame",
-				"args": [
-					"factory_jam"
-				],
-				"type": "command"
+				"character": "",
+				"text": "Цех приходит в себя после переполоха. Бронислав молча кивает в сторону грохочущей линии расфасовки: пора отрабатывать первую смену.",
+				"type": "dialogue"
 			},
 			{
-				"type": "if",
-				"condition": "factory_jam_final_score>=20",
-				"then": [
+				"type": "choice",
+				"options": [
 					{
-						"character": "boss_of_factory",
-						"expression": "happy",
-						"text": "Моторика киборга! Твои руки мелькают быстрее, чем налоги списываются со счетов! Ты перевыполнил план, фасовщик. Держи премию.",
-						"type": "dialogue",
-						"side": "right"
+						"text": "Встать за конвейер расфасовки (Мини-игра — премия до 65 zł)",
+						"children": [
+							{
+								"name": "minigame",
+								"args": [
+									"factory_jam"
+								],
+								"type": "command"
+							},
+							{
+								"type": "if",
+								"condition": "factory_jam_final_score>=15",
+								"then": [
+									{
+										"character": "boss_of_factory",
+										"expression": "happy",
+										"text": "Моторика киборга! Твои руки мелькают быстрее, чем налоги списываются со счетов! Ты перевыполнил план, фасовщик. Держи премию.",
+										"type": "dialogue",
+										"side": "right"
+									},
+									{
+										"name": "set",
+										"args": [
+											"money",
+											"+65"
+										],
+										"type": "command"
+									}
+								],
+								"else": [
+									{
+										"character": "boss_of_factory",
+										"expression": "angry",
+										"text": "Ты сортируешь банки так, будто у тебя вместо пальцев — вареные сосиски! Должен был быть оштрафован, но ладно, бери минимум.",
+										"type": "dialogue",
+										"side": "right"
+									},
+									{
+										"name": "set",
+										"args": [
+											"money",
+											"+20"
+										],
+										"type": "command"
+									}
+								],
+								"elif": [
+									{
+										"condition": "factory_jam_final_score>=8",
+										"then": [
+											{
+												"character": "boss_of_factory",
+												"expression": "neutral",
+												"text": "Банки расфасованы. Завод не сгорел. И на том спасибо. Стандартная пайка, забирай.",
+												"type": "dialogue",
+												"side": "right"
+											},
+											{
+												"name": "set",
+												"args": [
+													"money",
+													"+45"
+												],
+												"type": "command"
+											}
+										]
+									}
+								]
+							}
+						]
 					},
 					{
-						"name": "set",
-						"args": [
-							"money",
-							"+80"
-						],
-						"type": "command"
-					}
-				],
-				"else": [
-					{
-						"character": "boss_of_factory",
-						"expression": "angry",
-						"text": "Ты сортируешь банки так, будто у тебя вместо пальцев — вареные сосиски! Должен был быть оштрафован, но ладно, бери минимум.",
-						"type": "dialogue",
-						"side": "right"
-					},
-					{
-						"name": "set",
-						"args": [
-							"money",
-							"+15"
-						],
-						"type": "command"
-					}
-				],
-				"elif": [
-					{
-						"condition": "factory_jam_final_score>=8",
-						"then": [
+						"text": "Отработать смену на автомате (Пропустить мини-игру, +35 zł)",
+						"children": [
+							{
+								"character": "",
+								"text": "Данила молча занимает место у конвейера. Час за часом стеклянные банки со свистом улетают в ящики — под прикрытием простого работяги шпион успевает изучить все камеры и замки цеха.",
+								"type": "dialogue"
+							},
 							{
 								"character": "boss_of_factory",
 								"expression": "neutral",
-								"text": "Банки расфасованы. Завод не сгорел. И на том спасибо. Стандартная пайка, забирай.",
-								"type": "dialogue",
-								"side": "right"
+								"side": "right",
+								"text": "Неплохой темп для новичка. Завод не сгорел, план закрыт. Держи стандартную пайку.",
+								"type": "dialogue"
 							},
 							{
 								"name": "set",
 								"args": [
 									"money",
-									"+50"
+									"+35"
 								],
 								"type": "command"
 							}
@@ -560,7 +600,7 @@
 				"name": "set",
 				"args": [
 					"energy",
-					"-30"
+					"-20"
 				],
 				"type": "command"
 			},
@@ -597,11 +637,11 @@
 		],
 		"elif": [
 			{
-				"condition": "factory_visit_count==5",
+				"condition": "factory_visit_count==3",
 				"then": [
 					{
 						"character": "",
-						"text": "День шестой. Кульминация. Смена подошла к концу, и рабочие вяло потянулись к выходам. Но только не Данила.",
+						"text": "Четвёртая смена. Кульминация. Смена подошла к концу, и рабочие вяло потянулись к выходам. Но только не Данила.",
 						"type": "dialogue"
 					},
 					{
@@ -811,7 +851,7 @@
 						"name": "set",
 						"args": [
 							"energy",
-							"-30"
+							"-20"
 						],
 						"type": "command"
 					},
@@ -819,7 +859,7 @@
 						"name": "set",
 						"args": [
 							"factory_visit_count",
-							6
+							4
 						],
 						"type": "command"
 					},
@@ -864,197 +904,11 @@
 				]
 			},
 			{
-				"condition": "factory_visit_count==4",
+				"condition": "factory_visit_count==2",
 				"then": [
 					{
 						"character": "",
-						"text": "Пятый день. Инспекторы уехали, но оставили после себя гнетущую атмосферу. Бронислав заперся в своём кабинете и не выходит уже часов шесть.",
-						"type": "dialogue"
-					},
-					{
-						"character": "danila",
-						"expression": "casual_serious",
-						"text": "(Мысли) Завтра. Завтра я проникну в восточное крыло и заберу оригинальный гроссбух. Сегодня нужно просто отработать смену и не привлечь внимания.",
-						"type": "dialogue",
-						"side": "left",
-						"animation": "enter"
-					},
-					{
-						"name": "background",
-						"args": [
-							"factory_line",
-							""
-						],
-						"type": "command"
-					},
-					{
-						"character": "",
-						"text": "Конвейер работает в безумном темпе. Бронислав хочет закрыть двойную норму, чтобы 'задобрить' Обломова после визита.",
-						"type": "dialogue"
-					},
-					{
-						"name": "shake",
-						"args": [
-							"camera"
-						],
-						"type": "command"
-					},
-					{
-						"character": "",
-						"text": "Раздаётся истошный крик! Один из новых рабочих, заснув за пультом от переутомления, уронил руку в механизм пресса! Металл с хрустом зажёвывает его перчатку.",
-						"type": "dialogue"
-					},
-					{
-						"character": "worker",
-						"expression": "shocked",
-						"text": "ААА! ОСТАНОВИТЕ ЛИНИЮ! ОСТАНОВИТЕ!",
-						"type": "dialogue",
-						"side": "left",
-						"animation": "enter"
-					},
-					{
-						"character": "danila",
-						"expression": "nervous_factory",
-						"text": "(Мысли) Чёрт! Конвейер не остановится сам, а кнопка аварийной остановки находится за кучей ящиков! Если я не остановлю его, парню оторвёт руку!",
-						"type": "dialogue",
-						"side": "left"
-					},
-					{
-						"type": "choice",
-						"options": [
-							{
-								"text": "Броситься на помощь и сорвать спину",
-								"children": [
-									{
-										"character": "danila",
-										"expression": "determined_factory",
-										"text": "ДЕРЖИСЬ, ПАРЕНЬ!",
-										"type": "dialogue",
-										"side": "left"
-									},
-									{
-										"character": "",
-										"text": "Данила швыряет тяжеленные ящики в стороны с невероятной силой, пробиваясь к заветной красной кнопке. Он со всей дури бьёт по ней кулаком! Конвейер со скрежетом останавливается.",
-										"type": "dialogue"
-									},
-									{
-										"character": "boss_of_factory",
-										"expression": "angry",
-										"text": "КТО ОСТАНОВИЛ ЛИНИЮ?! (Бронислав выбегает из офиса) Мы теряем злотые за каждую секунду простоя!",
-										"type": "dialogue",
-										"side": "right"
-									},
-									{
-										"character": "worker",
-										"expression": "happy",
-										"text": "Он спас мне руку... Данила... ты герой...",
-										"type": "dialogue",
-										"side": "left"
-									},
-									{
-										"character": "boss_of_factory",
-										"expression": "neutral",
-										"text": "Герой... Штраф за испорченную партию товара я вычту из твоей зарплаты, Данила. Но... молодец. Тащи его в медпункт.",
-										"type": "dialogue",
-										"side": "right"
-									},
-									{
-										"name": "set",
-										"args": [
-											"money",
-											"-20"
-										],
-										"type": "command"
-									},
-									{
-										"name": "set",
-										"args": [
-											"energy",
-											"-20"
-										],
-										"type": "command"
-									}
-								]
-							},
-							{
-								"text": "Игнорировать (Моя миссия важнее одного пальца)",
-								"children": [
-									{
-										"character": "danila",
-										"expression": "determined_factory",
-										"text": "(Мысли) Я здесь не для того, чтобы играть в спасателя Малибу. Я не могу раскрывать свои сверхсилы перед всей фабрикой.",
-										"type": "dialogue",
-										"side": "left"
-									},
-									{
-										"character": "",
-										"text": "Кто-то другой в панике добегает до кнопки, но слишком поздно. Механизм ломает рабочему два пальца. Крови повсюду столько, будто здесь резали поролонового свинореза.",
-										"type": "dialogue"
-									},
-									{
-										"character": "boss_of_factory",
-										"expression": "angry",
-										"text": "ИДИОТЫ! ЗАМОТАТЬ ЕГО В ТРЯПКИ И ВЫКИНУТЬ ЗА ТЕРРИТОРИЮ! ЗАВОД НЕ ОСТАНАВЛИВАЕТСЯ ИЗ-ЗА ВАШЕЙ ТУПОСТИ!",
-										"type": "dialogue",
-										"side": "right"
-									}
-								]
-							}
-						]
-					},
-					{
-						"character": "danila",
-						"expression": "thinking_factory",
-						"text": "(Мысли) Бронислав на взводе. Его психологическая защита трещит по швам. Завтра он будет уязвим. Завтра я нанесу удар.",
-						"type": "dialogue",
-						"side": "left"
-					},
-					{
-						"name": "set",
-						"args": [
-							"energy",
-							"-30"
-						],
-						"type": "command"
-					},
-					{
-						"name": "set",
-						"args": [
-							"factory_visit_count",
-							5
-						],
-						"type": "command"
-					},
-					{
-						"name": "set",
-						"args": [
-							"factory_worked_today",
-							1
-						],
-						"type": "command"
-					},
-					{
-						"name": "transition",
-						"args": [
-							"fade_out"
-						],
-						"type": "command"
-					},
-					{
-						"name": "scene",
-						"args": [
-							"WorldMap"
-						],
-						"type": "command"
-					}
-				]
-			},
-			{
-				"condition": "factory_visit_count==3",
-				"then": [
-					{
-						"character": "",
-						"text": "Четвёртый день. Гудение завода казалось необычно тихим. Атмосфера в цехе была напряжённой, как струна.",
+						"text": "Третья смена. Гудение завода казалось необычно тихим. Атмосфера в цехе была напряжённой, как струна.",
 						"type": "dialogue"
 					},
 					{
@@ -1240,317 +1094,86 @@
 						"side": "right"
 					},
 					{
-						"name": "minigame",
-						"args": [
-							"factory_jam"
-						],
-						"type": "command"
-					},
-					{
-						"type": "if",
-						"condition": "factory_jam_final_score>=20",
-						"then": [
-							{
-								"character": "boss_of_factory",
-								"expression": "happy",
-								"text": "Моторика киборга! Твои руки мелькают быстрее, чем налоги списываются со счетов! Ты перевыполнил план, фасовщик. Держи премию.",
-								"type": "dialogue",
-								"side": "right"
-							},
-							{
-								"name": "set",
-								"args": [
-									"money",
-									"+80"
-								],
-								"type": "command"
-							}
-						],
-						"else": [
-							{
-								"character": "boss_of_factory",
-								"expression": "angry",
-								"text": "Ты сортируешь банки так, будто у тебя вместо пальцев — вареные сосиски! Должен был быть оштрафован, но ладно, бери минимум.",
-								"type": "dialogue",
-								"side": "right"
-							},
-							{
-								"name": "set",
-								"args": [
-									"money",
-									"+15"
-								],
-								"type": "command"
-							}
-						],
-						"elif": [
-							{
-								"condition": "factory_jam_final_score>=8",
-								"then": [
-									{
-										"character": "boss_of_factory",
-										"expression": "neutral",
-										"text": "Банки расфасованы. Завод не сгорел. И на том спасибо. Стандартная пайка, забирай.",
-										"type": "dialogue",
-										"side": "right"
-									},
-									{
-										"name": "set",
-										"args": [
-											"money",
-											"+50"
-										],
-										"type": "command"
-									}
-								]
-							}
-						]
-					},
-					{
-						"name": "set",
-						"args": [
-							"energy",
-							"-30"
-						],
-						"type": "command"
-					},
-					{
-						"name": "set",
-						"args": [
-							"factory_visit_count",
-							4
-						],
-						"type": "command"
-					},
-					{
-						"name": "set",
-						"args": [
-							"factory_worked_today",
-							1
-						],
-						"type": "command"
-					},
-					{
-						"name": "transition",
-						"args": [
-							"fade_out"
-						],
-						"type": "command"
-					},
-					{
-						"name": "scene",
-						"args": [
-							"WorldMap"
-						],
-						"type": "command"
-					}
-				]
-			},
-			{
-				"condition": "factory_visit_count==2",
-				"then": [
-					{
 						"character": "",
-						"text": "Третья смена. Железные лёгкие завода вдыхали сырой варшавский утренний туман. Данила вошёл в цех, чувствуя, как его собственные лёгкие начинают привыкать к аромату горелых химикатов.",
+						"text": "Спустя два часа после ухода ревизоров в цехе всё ещё висело ледяное напряжение.",
 						"type": "dialogue"
-					},
-					{
-						"character": "danila",
-						"expression": "casual_serious",
-						"text": "(Мысли) Сегодня мне нужно подобраться ближе к кабинету Бронислава. Если Обломов держит здесь свою чёрную бухгалтерию, она явно в сейфе начальника.",
-						"type": "dialogue",
-						"side": "left",
-						"animation": "enter"
 					},
 					{
 						"name": "background",
 						"args": [
-							"factory_boilers",
+							"factory_line",
 							""
 						],
 						"type": "command"
 					},
 					{
-						"character": "boss_of_factory",
-						"expression": "neutral",
-						"text": "Данила. Ты дольше всех не получал химических ожогов и не ныл по поводу переработок. За мной.",
+						"character": "",
+						"text": "Конвейер работает в безумном темпе. Бронислав хочет закрыть двойную норму, чтобы 'задобрить' Обломова после визита.",
+						"type": "dialogue"
+					},
+					{
+						"name": "shake",
+						"args": [
+							"camera"
+						],
+						"type": "command"
+					},
+					{
+						"character": "",
+						"text": "Раздаётся истошный крик! Один из новых рабочих, заснув за пультом от переутомления, уронил руку в механизм пресса! Металл с хрустом зажёвывает его перчатку.",
+						"type": "dialogue"
+					},
+					{
+						"character": "worker",
+						"expression": "shocked",
+						"text": "ААА! ОСТАНОВИТЕ ЛИНИЮ! ОСТАНОВИТЕ!",
 						"type": "dialogue",
-						"side": "right",
+						"side": "left",
 						"animation": "enter"
 					},
 					{
 						"character": "danila",
 						"expression": "nervous_factory",
-						"text": "(Мысли) Ого. Это что, повышение? Или он ведёт меня на расстрел за шпионаж?",
+						"text": "(Мысли) Чёрт! Конвейер не остановится сам, а кнопка аварийной остановки находится за кучей ящиков! Если я не остановлю его, парню оторвёт руку!",
 						"type": "dialogue",
 						"side": "left"
-					},
-					{
-						"character": "",
-						"text": "Бронислав проводит Данилу в самое жаркое место завода — котельную. Воздух здесь дрожит, как над раскалённым асфальтом, а огромные печи ревут, словно голодные демоны.",
-						"type": "dialogue"
-					},
-					{
-						"character": "boss_of_factory",
-						"expression": "serious",
-						"text": "Знаешь, почему я сам проверяю давление в этих котлах, а не доверяю это инженерам, Данила?",
-						"type": "dialogue",
-						"side": "right"
-					},
-					{
-						"character": "danila",
-						"expression": "thinking_factory",
-						"text": "Экономия на зарплатах инженеров? Или тотальный контроль?",
-						"type": "dialogue",
-						"side": "left"
-					},
-					{
-						"character": "boss_of_factory",
-						"expression": "sad",
-						"text": "Контроль. Но не над заводом. Над Хаосом.",
-						"type": "dialogue",
-						"side": "right"
-					},
-					{
-						"character": "",
-						"text": "Бронислав достаёт влажный платок и вытирает копоть с лица. В свете огня его профиль кажется профилем уставшего греческого бога, прикованного к наковальне.",
-						"type": "dialogue"
-					},
-					{
-						"character": "boss_of_factory",
-						"expression": "neutral",
-						"text": "Синдикат Обояни — это не просто бандиты в спортивных костюмах. Это корпорация. Карл Обломов создал машину, которая пережёвывает судьбы.",
-						"type": "dialogue",
-						"side": "right"
-					},
-					{
-						"character": "boss_of_factory",
-						"expression": "sad",
-						"text": "Если этот котёл рванёт — погибнем мы. Если я допущу ошибку в логистическом отчёте — Обломов пришлёт 'чистильщиков', и погибнут семьи моих рабочих.",
-						"type": "dialogue",
-						"side": "right"
-					},
-					{
-						"character": "boss_of_factory",
-						"expression": "serious",
-						"text": "Ты мне кажешься умным парнем. Не таким, как Томаш. Держи ухо востро и не лезь в восточное крыло, где мой офис. То, что там лежит, может убить тебя быстрее, чем эта печь.",
-						"type": "dialogue",
-						"side": "right"
 					},
 					{
 						"type": "choice",
 						"options": [
 							{
-								"text": "Попытаться выведать больше",
+								"text": "Броситься на помощь и сорвать спину",
 								"children": [
 									{
 										"character": "danila",
-										"expression": "thinking_factory",
-										"text": "Вы говорите про бухгалтерские книги? Те самые, которые связывают Варшаву с Обоянью?",
+										"expression": "determined_factory",
+										"text": "ДЕРЖИСЬ, ПАРЕНЬ!",
 										"type": "dialogue",
 										"side": "left"
+									},
+									{
+										"character": "",
+										"text": "Данила швыряет тяжеленные ящики в стороны с невероятной силой, пробиваясь к заветной красной кнопке. Он со всей дури бьёт по ней кулаком! Конвейер со скрежетом останавливается.",
+										"type": "dialogue"
 									},
 									{
 										"character": "boss_of_factory",
 										"expression": "angry",
-										"text": "ЗАБУДЬ, ЧТО Я СКАЗАЛ! Просто крути вентили и не строй из себя Шерлока! Твой мозг слишком мал для игр Карла!",
+										"text": "КТО ОСТАНОВИЛ ЛИНИЮ?! (Бронислав выбегает из офиса) Мы теряем злотые за каждую секунду простоя!",
 										"type": "dialogue",
 										"side": "right"
 									},
 									{
-										"character": "danila",
-										"expression": "determined_factory",
-										"text": "(Мысли) Бинго. Гроссбух в восточном крыле. Он только что сам подтвердил это.",
-										"type": "dialogue",
-										"side": "left"
-									}
-								]
-							},
-							{
-								"text": "Отыграть глупого рабочего",
-								"children": [
-									{
-										"character": "danila",
-										"expression": "thinking_factory",
-										"text": "Шеф, я умею только две вещи: бить ногами воздух и варить жижу в котлах. Ваши офисные тайны меня не волнуют.",
-										"type": "dialogue",
-										"side": "left"
-									},
-									{
-										"character": "boss_of_factory",
+										"character": "worker",
 										"expression": "happy",
-										"text": "Идеальный винтик. С такой ментальностью ты доживёшь до пенсии. А теперь за работу!",
-										"type": "dialogue",
-										"side": "right"
-									},
-									{
-										"character": "danila",
-										"expression": "determined_factory",
-										"text": "(Мысли) Отлично. Бдительность преступника усыплена.",
+										"text": "Он спас мне руку... Данила... ты герой...",
 										"type": "dialogue",
 										"side": "left"
-									}
-								]
-							}
-						]
-					},
-					{
-						"character": "",
-						"text": "Смена проходит в жарком тумане котельной. Данила крутит вентили, пока его мышцы не начинают гореть.",
-						"type": "dialogue"
-					},
-					{
-						"name": "minigame",
-						"args": [
-							"cooking"
-						],
-						"type": "command"
-					},
-					{
-						"type": "if",
-						"condition": "cooking_score>=20",
-						"then": [
-							{
-								"character": "boss_of_factory",
-								"expression": "happy",
-								"text": "Идеальный химический баланс! Эта партия взорвёт рынок... фигурально выражаясь, конечно. Двойной оклад!",
-								"type": "dialogue",
-								"side": "right"
-							},
-							{
-								"name": "set",
-								"args": [
-									"money",
-									"+80"
-								],
-								"type": "command"
-							}
-						],
-						"else": [
-							{
-								"character": "boss_of_factory",
-								"expression": "angry",
-								"text": "БОЖЕ МИЛОСТИВЫЙ! ТЫ СВАРИЛ ОТРАВУ, ОТ КОТОРОЙ ПЛАВЯТСЯ ДАЖЕ ТАРАКАНЫ! Вычту из твоей ничтожной зарплаты!",
-								"type": "dialogue",
-								"side": "right"
-							},
-							{
-								"name": "set",
-								"args": [
-									"money",
-									"+15"
-								],
-								"type": "command"
-							}
-						],
-						"elif": [
-							{
-								"condition": "cooking_score>=8",
-								"then": [
+									},
 									{
 										"character": "boss_of_factory",
 										"expression": "neutral",
-										"text": "Жижа не токсична и даже отдалённо напоминает то, что мы должны производить. Сойдёт. Держи свои гроши.",
+										"text": "Герой... Штраф за испорченную партию товара я вычту из твоей зарплаты, Данила. Но... молодец. Тащи его в медпункт.",
 										"type": "dialogue",
 										"side": "right"
 									},
@@ -1558,19 +1181,66 @@
 										"name": "set",
 										"args": [
 											"money",
-											"+50"
+											"-20"
 										],
 										"type": "command"
+									},
+									{
+										"name": "set",
+										"args": [
+											"energy",
+											"-20"
+										],
+										"type": "command"
+									}
+								]
+							},
+							{
+								"text": "Игнорировать (Моя миссия важнее одного пальца)",
+								"children": [
+									{
+										"character": "danila",
+										"expression": "determined_factory",
+										"text": "(Мысли) Я здесь не для того, чтобы играть в спасателя Малибу. Я не могу раскрывать свои сверхсилы перед всей фабрикой.",
+										"type": "dialogue",
+										"side": "left"
+									},
+									{
+										"character": "",
+										"text": "Кто-то другой в панике добегает до кнопки, но слишком поздно. Механизм ломает рабочему два пальца. Крови повсюду столько, будто здесь резали поролонового свинореза.",
+										"type": "dialogue"
+									},
+									{
+										"character": "boss_of_factory",
+										"expression": "angry",
+										"text": "ИДИОТЫ! ЗАМОТАТЬ ЕГО В ТРЯПКИ И ВЫКИНУТЬ ЗА ТЕРРИТОРИЮ! ЗАВОД НЕ ОСТАНАВЛИВАЕТСЯ ИЗ-ЗА ВАШЕЙ ТУПОСТИ!",
+										"type": "dialogue",
+										"side": "right"
 									}
 								]
 							}
 						]
 					},
 					{
+						"character": "danila",
+						"expression": "thinking_factory",
+						"text": "(Мысли) Бронислав на взводе. Его психологическая защита трещит по швам. Завтра он будет уязвим. Завтра я нанесу удар.",
+						"type": "dialogue",
+						"side": "left"
+					},
+					{
+						"name": "set",
+						"args": [
+							"money",
+							"+40"
+						],
+						"type": "command"
+					},
+					{
 						"name": "set",
 						"args": [
 							"energy",
-							"-30"
+							"-20"
 						],
 						"type": "command"
 					},
@@ -1639,7 +1309,7 @@
 					},
 					{
 						"character": "chief",
-						"expression": "chief_shouting_messenger",
+						"expression": "chief_furious",
 						"text": "(По рации) ГЕНИАЛЬНО! Синдикат Обояни никогда не ожидает удара от фасовщика шпрот! Продолжай своё грязное дело, агент! Родина нами гордится!",
 						"type": "dialogue",
 						"side": "right"
@@ -1769,70 +1439,226 @@
 					{
 						"character": "boss_of_factory",
 						"expression": "neutral",
-						"text": "Враг отступил. Фабрика в безопасности. Данила, занимай своё место у химического котла. Пришло время варить яды.",
+						"side": "right",
+						"text": "Враг отступил. Фабрика в безопасности. А ты, Данила, даже бровью не повёл, когда я крушил приборную панель — и дольше всех не ныл по поводу переработок. За мной.",
+						"type": "dialogue"
+					},
+					{
+						"character": "danila",
+						"expression": "nervous_factory",
+						"text": "(Мысли) Ого. Это что, повышение? Или он ведёт меня на расстрел за шпионаж?",
+						"type": "dialogue",
+						"side": "left"
+					},
+					{
+						"character": "",
+						"text": "Бронислав проводит Данилу в самое жаркое место завода — котельную. Воздух здесь дрожит, как над раскалённым асфальтом, а огромные печи ревут, словно голодные демоны.",
+						"type": "dialogue"
+					},
+					{
+						"character": "boss_of_factory",
+						"expression": "serious",
+						"text": "Знаешь, почему я сам проверяю давление в этих котлах, а не доверяю это инженерам, Данила?",
 						"type": "dialogue",
 						"side": "right"
 					},
 					{
-						"name": "minigame",
-						"args": [
-							"cooking"
-						],
-						"type": "command"
+						"character": "danila",
+						"expression": "thinking_factory",
+						"text": "Экономия на зарплатах инженеров? Или тотальный контроль?",
+						"type": "dialogue",
+						"side": "left"
 					},
 					{
-						"type": "if",
-						"condition": "cooking_score>=20",
-						"then": [
+						"character": "boss_of_factory",
+						"expression": "sad",
+						"text": "Контроль. Но не над заводом. Над Хаосом.",
+						"type": "dialogue",
+						"side": "right"
+					},
+					{
+						"character": "",
+						"text": "Бронислав достаёт влажный платок и вытирает копоть с лица. В свете огня его профиль кажется профилем уставшего греческого бога, прикованного к наковальне.",
+						"type": "dialogue"
+					},
+					{
+						"character": "boss_of_factory",
+						"expression": "neutral",
+						"text": "Синдикат Обояни — это не просто бандиты в спортивных костюмах. Это корпорация. Карл Обломов создал машину, которая пережёвывает судьбы.",
+						"type": "dialogue",
+						"side": "right"
+					},
+					{
+						"character": "boss_of_factory",
+						"expression": "sad",
+						"text": "Если этот котёл рванёт — погибнем мы. Если я допущу ошибку в логистическом отчёте — Обломов пришлёт 'чистильщиков', и погибнут семьи моих рабочих.",
+						"type": "dialogue",
+						"side": "right"
+					},
+					{
+						"character": "boss_of_factory",
+						"expression": "serious",
+						"text": "Ты мне кажешься умным парнем. Не таким, как Томаш. Держи ухо востро и не лезь в восточное крыло, где мой офис. То, что там лежит, может убить тебя быстрее, чем эта печь.",
+						"type": "dialogue",
+						"side": "right"
+					},
+					{
+						"type": "choice",
+						"options": [
 							{
-								"character": "boss_of_factory",
-								"expression": "happy",
-								"text": "Идеальный химический баланс! Эта партия взорвёт рынок... фигурально выражаясь, конечно. Двойной оклад!",
-								"type": "dialogue",
-								"side": "right"
+								"text": "Попытаться выведать больше",
+								"children": [
+									{
+										"character": "danila",
+										"expression": "thinking_factory",
+										"text": "Вы говорите про бухгалтерские книги? Те самые, которые связывают Варшаву с Обоянью?",
+										"type": "dialogue",
+										"side": "left"
+									},
+									{
+										"character": "boss_of_factory",
+										"expression": "angry",
+										"text": "ЗАБУДЬ, ЧТО Я СКАЗАЛ! Просто крути вентили и не строй из себя Шерлока! Твой мозг слишком мал для игр Карла!",
+										"type": "dialogue",
+										"side": "right"
+									},
+									{
+										"character": "danila",
+										"expression": "determined_factory",
+										"text": "(Мысли) Бинго. Гроссбух в восточном крыле. Он только что сам подтвердил это.",
+										"type": "dialogue",
+										"side": "left"
+									}
+								]
 							},
 							{
-								"name": "set",
-								"args": [
-									"money",
-									"+80"
-								],
-								"type": "command"
+								"text": "Отыграть глупого рабочего",
+								"children": [
+									{
+										"character": "danila",
+										"expression": "thinking_factory",
+										"text": "Шеф, я умею только две вещи: бить ногами воздух и варить жижу в котлах. Ваши офисные тайны меня не волнуют.",
+										"type": "dialogue",
+										"side": "left"
+									},
+									{
+										"character": "boss_of_factory",
+										"expression": "happy",
+										"text": "Идеальный винтик. С такой ментальностью ты доживёшь до пенсии. А теперь за работу!",
+										"type": "dialogue",
+										"side": "right"
+									},
+									{
+										"character": "danila",
+										"expression": "determined_factory",
+										"text": "(Мысли) Отлично. Бдительность преступника усыплена.",
+										"type": "dialogue",
+										"side": "left"
+									}
+								]
 							}
-						],
-						"else": [
+						]
+					},
+					{
+						"character": "",
+						"text": "Смена проходит в жарком тумане котельной. Данила крутит вентили, пока его мышцы не начинают гореть.",
+						"type": "dialogue"
+					},
+					{
+						"type": "choice",
+						"options": [
 							{
-								"character": "boss_of_factory",
-								"expression": "angry",
-								"text": "БОЖЕ МИЛОСТИВЫЙ! ТЫ СВАРИЛ ОТРАВУ, ОТ КОТОРОЙ ПЛАВЯТСЯ ДАЖЕ ТАРАКАНЫ! Вычту из твоей ничтожной зарплаты!",
-								"type": "dialogue",
-								"side": "right"
+								"text": "Встать к химическому котлу (Мини-игра «Варка» — премия до 65 zł)",
+								"children": [
+									{
+										"name": "minigame",
+										"args": [
+											"cooking"
+										],
+										"type": "command"
+									},
+									{
+										"type": "if",
+										"condition": "cooking_score>=20",
+										"then": [
+											{
+												"character": "boss_of_factory",
+												"expression": "happy",
+												"text": "Идеальный химический баланс! Эта партия взорвёт рынок... фигурально выражаясь, конечно. Двойной оклад!",
+												"type": "dialogue",
+												"side": "right"
+											},
+											{
+												"name": "set",
+												"args": [
+													"money",
+													"+65"
+												],
+												"type": "command"
+											}
+										],
+										"else": [
+											{
+												"character": "boss_of_factory",
+												"expression": "angry",
+												"text": "БОЖЕ МИЛОСТИВЫЙ! ТЫ СВАРИЛ ОТРАВУ, ОТ КОТОРОЙ ПЛАВЯТСЯ ДАЖЕ ТАРАКАНЫ! Вычту из твоей ничтожной зарплаты!",
+												"type": "dialogue",
+												"side": "right"
+											},
+											{
+												"name": "set",
+												"args": [
+													"money",
+													"+20"
+												],
+												"type": "command"
+											}
+										],
+										"elif": [
+											{
+												"condition": "cooking_score>=8",
+												"then": [
+													{
+														"character": "boss_of_factory",
+														"expression": "neutral",
+														"text": "Жижа не токсична и даже отдалённо напоминает то, что мы должны производить. Сойдёт. Держи свои гроши.",
+														"type": "dialogue",
+														"side": "right"
+													},
+													{
+														"name": "set",
+														"args": [
+															"money",
+															"+45"
+														],
+														"type": "command"
+													}
+												]
+											}
+										]
+									}
+								]
 							},
 							{
-								"name": "set",
-								"args": [
-									"money",
-									"+15"
-								],
-								"type": "command"
-							}
-						],
-						"elif": [
-							{
-								"condition": "cooking_score>=8",
-								"then": [
+								"text": "Крутить вентили по инструкции (Пропустить мини-игру, +35 zł)",
+								"children": [
+									{
+										"character": "",
+										"text": "Данила ровно держит давление в котле до самого гудка. Пар выедает глаза, зато в блокноте агента появляется чёткая схема охраны восточного крыла.",
+										"type": "dialogue"
+									},
 									{
 										"character": "boss_of_factory",
 										"expression": "neutral",
-										"text": "Жижа не токсична и даже отдалённо напоминает то, что мы должны производить. Сойдёт. Держи свои гроши.",
-										"type": "dialogue",
-										"side": "right"
+										"side": "right",
+										"text": "Жижа вышла как надо, котёл цел. Забирай сменные и проваливай отсыпаться.",
+										"type": "dialogue"
 									},
 									{
 										"name": "set",
 										"args": [
 											"money",
-											"+50"
+											"+35"
 										],
 										"type": "command"
 									}
@@ -1870,7 +1696,7 @@
 						"name": "set",
 						"args": [
 							"energy",
-							"-30"
+							"-20"
 						],
 						"type": "command"
 					},

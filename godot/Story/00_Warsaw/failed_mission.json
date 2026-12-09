@@ -23,7 +23,7 @@
         "character": "chief",
         "side": "right",
         "animation": "enter",
-        "expression": "chief_neutral",
+        "expression": "chief_serious_dark",
         "text": "Агент Ноль. Неделя вышла.",
         "type": "dialogue"
     },
@@ -37,7 +37,7 @@
     {
         "character": "chief",
         "side": "right",
-        "expression": "chief_crazy_pointing",
+        "expression": "chief_furious",
         "text": "В разведке нет слова «почти»! Люди Обломова уже свернули партию, а ты провалил сроки и подвёл Польшу!",
         "type": "dialogue"
     },
@@ -49,7 +49,7 @@
     {
         "character": "chief",
         "side": "right",
-        "expression": "chief_neutral",
+        "expression": "chief_serious_dark",
         "text": "Жаль. Ты подавал надежды. Придётся списать тебя на учениях.",
         "type": "dialogue"
     },

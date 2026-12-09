@@ -534,42 +534,36 @@ func _play_factory_jam_game() -> void:
 			_minigame_instance.factory_game_finished.disconnect(_on_factory_game_finished)
 		_minigame_instance.factory_game_finished.connect(_on_factory_game_finished)
 	
-	# Скрыть UI визуальной новеллы
+	# Скрыть UI визуальной новеллы и заблокировать ввод TextBox на время мини-игры
 	if _text_box:
+		_text_box.set_input_blocked(true)
 		_text_box.hide()
 	if _character_displayer:
 		_character_displayer.hide()
 	
-	# Запустить игру вручную (после того как диалог показан)
-	if _minigame_instance.has_method("start_game_manual"):
-		_minigame_instance.start_game_manual()
-	
 	# Ждать окончания игры
 	await _minigame_instance.factory_game_finished
-	
-	# Переменные уже установлены в _on_factory_game_finished
-	# Проверяем, что переменные установлены
-	var vars = Variables.get_stored_variables_list()
-	print("After minigame - factory_jam_final_score = ", vars.get("factory_jam_final_score", "NOT SET"))
 	
 	# Удалить мини-игру
 	if _minigame_instance:
 		_minigame_instance.queue_free()
 		_minigame_instance = null
 	
-	# Показать UI обратно
+	# Небольшая задержка, чтобы финальный клик/Enter в мини-игре не пролистал диалог
+	await get_tree().create_timer(0.18).timeout
+	if not is_inside_tree():
+		return
+	
+	# Показать UI обратно и вернуть ввод
 	if _text_box:
 		_text_box.show()
-		# Убеждаемся, что text_box видим и готов к отображению
-		if is_inside_tree():
-			await get_tree().process_frame
+		await get_tree().process_frame
+		if is_instance_valid(_text_box):
+			_text_box.set_input_blocked(false)
 	if _character_displayer:
 		_character_displayer.show()
 		if is_inside_tree():
 			await get_tree().process_frame
-	
-	# Небольшая задержка для плавного перехода
-	await get_tree().create_timer(0.2).timeout
 
 
 # ... (card game logic omitted) ...
@@ -601,6 +595,20 @@ func _play_cinematic(node: SceneTranspiler.CinematicCommandNode) -> void:
 		if "cg_intel_brochure" in node.image_path and has_node("/root/GameGlobal"):
 			if not GameGlobal.is_photo_unlocked("photo_intel_brochure"):
 				GameGlobal.unlock_photo("photo_intel_brochure")
+		if has_node("/root/GameGlobal"):
+			for cg_key in {
+				"cg_chief_workout": "photo_chief_workout",
+				"cg_chief_kebab_throw": "photo_chief_kebab",
+				"cg_chief_smoke_portraits": "photo_chief_smoke"
+			}:
+				if cg_key in node.image_path:
+					var pid: String = {
+						"cg_chief_workout": "photo_chief_workout",
+						"cg_chief_kebab_throw": "photo_chief_kebab",
+						"cg_chief_smoke_portraits": "photo_chief_smoke"
+					}[cg_key]
+					if not GameGlobal.is_photo_unlocked(pid):
+						GameGlobal.unlock_photo(pid)
 	
 	# 3. Apply Effect (Idle/Action)
 	if node.effect != "":
@@ -644,8 +652,7 @@ func _play_cinematic(node: SceneTranspiler.CinematicCommandNode) -> void:
 func _on_factory_game_finished(score: int, jars_labeled: int, jars_missed: int) -> void:
 	"""Мини-игра закончена"""
 	print("ScenePlayer: Factory Jam Game finished. Score: %d" % score)
-	# Variables are now set by the mini-game scene itself to ensure sync.
-	# Money is also awarded by the mini-game scene.
+	Variables.add_variable("factory_jam_final_score", score)
 
 
 func _play_card_game() -> void:
@@ -667,8 +674,9 @@ func _play_card_game() -> void:
 			_minigame_instance.card_game_finished.disconnect(_on_card_game_finished)
 		_minigame_instance.card_game_finished.connect(_on_card_game_finished)
 	
-	# Скрыть UI визуальной новеллы
+	# Скрыть UI визуальной новеллы и заблокировать ввод TextBox
 	if _text_box:
+		_text_box.set_input_blocked(true)
 		_text_box.hide()
 	if _character_displayer:
 		_character_displayer.hide()
@@ -681,18 +689,20 @@ func _play_card_game() -> void:
 		_minigame_instance.queue_free()
 		_minigame_instance = null
 	
-	# Показать UI обратно
+	await get_tree().create_timer(0.18).timeout
+	if not is_inside_tree():
+		return
+	
+	# Показать UI обратно и вернуть ввод
 	if _text_box:
 		_text_box.show()
-		if is_inside_tree():
-			await get_tree().process_frame
+		await get_tree().process_frame
+		if is_instance_valid(_text_box):
+			_text_box.set_input_blocked(false)
 	if _character_displayer:
 		_character_displayer.show()
 		if is_inside_tree():
 			await get_tree().process_frame
-	
-	# Небольшая задержка для плавного перехода
-	await get_tree().create_timer(0.2).timeout
 
 
 func _on_card_game_finished(player_won: bool, player_score: int, dealer_score: int) -> void:
@@ -738,9 +748,11 @@ func _play_cooking_game() -> void:
 			_minigame_instance.cooking_finished.disconnect(_on_cooking_game_finished)
 		_minigame_instance.cooking_finished.connect(_on_cooking_game_finished)
 	
-	# Hide VN UI
+	# Hide VN UI and block TextBox input
 	print("ScenePlayer: Hiding UI...")
-	if _text_box: _text_box.hide()
+	if _text_box:
+		_text_box.set_input_blocked(true)
+		_text_box.hide()
 	if _character_displayer: _character_displayer.hide()
 	
 	# Wait for finish
@@ -753,13 +765,20 @@ func _play_cooking_game() -> void:
 		_minigame_instance.queue_free()
 		_minigame_instance = null
 	
+	await get_tree().create_timer(0.18).timeout
+	if not is_inside_tree():
+		return
+	
 	# Restore UI
-	if _text_box: 
+	if _text_box:
 		_text_box.show()
 		await get_tree().process_frame
-	if _character_displayer: 
+		if is_instance_valid(_text_box):
+			_text_box.set_input_blocked(false)
+	if _character_displayer:
 		_character_displayer.show()
-		await get_tree().process_frame
+		if is_inside_tree():
+			await get_tree().process_frame
 
 func _on_cooking_game_finished(score: int) -> void:
 	print("Cooking game finished! Score: ", score)
@@ -908,6 +927,8 @@ func _store_scene_data(data: Dictionary, path: String) -> void:
 const _BG_TO_GALLERY := {
 	"orphanhome": "photo_orphanage",
 	"polish_home": "photo_polish_home",
+	"polish_shop": "photo_shlomo_shop",
+	"intelligence_hq": "photo_hq_bunker",
 	"pizzeria_inside": "test_warsaw_3",
 	"bar_inside": "test_warsaw_4",
 	"polish_gateway": "test_warsaw_2",

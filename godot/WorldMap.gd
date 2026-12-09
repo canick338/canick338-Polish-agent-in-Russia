@@ -1025,15 +1025,12 @@ func _update_quest_banner() -> void:
 				goal_text = "НОЧЬ: ВЕРНУТЬСЯ В КВАРТИРУ И ЛЕЧЬ СПАТЬ (ОСТ. ДН.: %d)" % max(days_left, 0)
 		elif heist_done == 0:
 			if worked_today == 0:
-				if int(Variables.get_variable("current_time", 0)) <= 1:
-					goal_text = "ЗАВОД ОБЛОМОВА (%d/6) • БИЛЕТ: %s" % [factory_visits, "КУПЛЕН" if ticket_bought == 1 else ("%d/60 zł" % money)]
-				else:
-					goal_text = "ЗАВОД ЗАКРЫТ ДО УТРА (%d/6) — ПОДРАБОТКА / ШЛОМО / СОН" % factory_visits
+				goal_text = "ЗАВОД ОБЛОМОВА (%d/4) • БИЛЕТ: %s" % [factory_visits, "КУПЛЕН" if ticket_bought == 1 else ("%d/60 zł" % money)]
 			else:
 				if ticket_bought == 0 and money >= 60:
-					goal_text = "СМЕНА СДЕЛАНА (%d/6) — МОЖНО КУПИТЬ БИЛЕТ У ШЛОМО!" % factory_visits
+					goal_text = "СМЕНА СДЕЛАНА (%d/4) — МОЖНО КУПИТЬ БИЛЕТ У ШЛОМО!" % factory_visits
 				else:
-					goal_text = "СМЕНА СДЕЛАНА (%d/6) — БАР / ПИЦЦЕРИЯ / СОН ДО ЗАВТРА" % factory_visits
+					goal_text = "СМЕНА СДЕЛАНА (%d/4) — БАР / ПИЦЦЕРИЯ / КАЗИНО / СОН" % factory_visits
 		else:
 			if money >= 60:
 				goal_text = "КОМПРОМАТ ДОБЫТ! КУПИТЬ БИЛЕТ У ШЛОМО (60 zł)"

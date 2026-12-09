@@ -38,6 +38,7 @@ var _score: int = 0
 var _score_accum: float = 0.0 # Fractional score accumulator so points work at 60+ FPS
 var _temp_warn_cooldown: float = 0.0
 var _pot_rotation_angle: float = 0.0 # For shader rotation
+var _result_emitted: bool = false
 
 # Ingredient Requests
 var _ingredient_timer: float = 0.0
@@ -96,11 +97,40 @@ func _ready():
 			else:
 				_stick_anchor_norm = Vector2.ZERO
 	
+	_setup_exit_button()
 	_start_game()
 	_update_money_display()
 	if has_node("/root/GameGlobal"):
 		if not GameGlobal.money_changed.is_connected(_on_money_changed):
 			GameGlobal.money_changed.connect(_on_money_changed)
+
+
+func _setup_exit_button() -> void:
+	var ui_root = get_node_or_null("UI")
+	if not ui_root or ui_root.get_node_or_null("FinishCookingButton"):
+		return
+	var btn = Button.new()
+	btn.name = "FinishCookingButton"
+	btn.text = "ЗАВЕРШИТЬ ВАРКУ >>"
+	btn.focus_mode = Control.FOCUS_NONE
+	btn.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	btn.offset_left = -255
+	btn.offset_top = 18
+	btn.offset_right = -20
+	btn.offset_bottom = 62
+	btn.add_theme_font_size_override("font_size", 16)
+	btn.pressed.connect(func():
+		_is_active = false
+		_emit_finished_once(max(_score, 10))
+	)
+	ui_root.add_child(btn)
+
+
+func _emit_finished_once(final_score: int) -> void:
+	if _result_emitted:
+		return
+	_result_emitted = true
+	cooking_finished.emit(final_score)
 
 func _exit_tree():
 	if has_node("/root/GameGlobal"):
@@ -402,18 +432,22 @@ func _start_game():
 
 
 func _fail_game(reason: String):
+	if not _is_active and _result_emitted:
+		return
 	_is_active = false
 	status_label.text = reason
-	await get_tree().create_timer(2.0).timeout
+	await get_tree().create_timer(1.0).timeout
 	if is_inside_tree():
-		cooking_finished.emit(0)
+		_emit_finished_once(0)
 
 func _win_game():
+	if not _is_active and _result_emitted:
+		return
 	_is_active = false
 	status_label.text = "ВАРКА ЗАВЕРШЕНА!"
-	await get_tree().create_timer(2.0).timeout
+	await get_tree().create_timer(0.9).timeout
 	if is_inside_tree():
-		cooking_finished.emit(_score)
+		_emit_finished_once(_score)
 
 func _update_money_display():
 	if has_node("/root/GameGlobal"):

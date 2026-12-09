@@ -32,6 +32,15 @@
         }
     },
     {
+        "args": [
+            "res://danilassets/location/PolishSecretOffice/cg_chief_workout.jpg",
+            "breathing",
+            1.2
+        ],
+        "name": "cinematic",
+        "type": "command"
+    },
+    {
         "character": "",
         "text": "Генерал Джонни, всё тот же человек, что закидал Данилу кебабом в Академии, не сидел за столом. Он стоял посреди комнаты и напряжённо, с багровым от натуги лицом, качал бицепс огромной 30-килограммовой гантелей.",
         "type": "dialogue"
@@ -39,8 +48,7 @@
     {
         "character": "chief",
         "side": "right",
-        "animation": "enter",
-        "expression": "chief_neutral",
+        "expression": "chief_sweating_proud",
         "text": "(Кряхтит) Девяносто восемь... Ух... Девяносто девять... А, это ты, Агент Ноль! Проходи, не стой как бетонный столб. Сто... Сотня! Хух.",
         "type": "dialogue"
     },
@@ -57,6 +65,14 @@
         }
     },
     {
+        "args": [
+            "intelligence_hq",
+            ""
+        ],
+        "name": "background",
+        "type": "command"
+    },
+    {
         "character": "danila",
         "expression": "neutral",
         "text": "Так точно, сэр. Я прошёл базовую подготовку и готов к первому настоящему заданию. Надеюсь, оно не связано с метанием шаурмы.",
@@ -65,9 +81,18 @@
     {
         "character": "chief",
         "side": "right",
-        "expression": "chief_smile",
+        "expression": "chief_sweating_proud",
         "text": "Отличный настрой, салага. Сарказм — признак живого ума. Слушай меня предельно внимательно, повторять не буду. Садись.",
         "type": "dialogue"
+    },
+    {
+        "args": [
+            "res://danilassets/location/PolishSecretOffice/cg_chief_smoke_portraits.jpg",
+            "zoom_in",
+            1.5
+        ],
+        "name": "cinematic",
+        "type": "command"
     },
     {
         "character": "",
@@ -75,16 +100,24 @@
         "type": "dialogue"
     },
     {
+        "args": [
+            "intelligence_hq",
+            ""
+        ],
+        "name": "background",
+        "type": "command"
+    },
+    {
         "character": "chief",
         "side": "right",
-        "expression": "chief_neutral",
+        "expression": "chief_smoking",
         "text": "Наша разведка работает 24 часа в сутки, чтобы эта страна спала спокойно. Недавно наши радары засекли аномальную криминальную активность.",
         "type": "dialogue"
     },
     {
         "character": "chief",
         "side": "right",
-        "expression": "chief_pointing_smile",
+        "expression": "chief_serious_dark",
         "text": "Мы подозреваем, что за этим может стоять некий Карл Обломов. Русский бизнесмен новой формации. Формально он чист как стекло, но вокруг него происходят очень странные вещи.",
         "type": "dialogue"
     },
@@ -102,14 +135,14 @@
                     {
                         "character": "chief",
                         "side": "right",
-                        "expression": "chief_shouting",
+                        "expression": "chief_furious",
                         "text": "ТВОЙ БОМЖ И ИНФОРМАТОРЫ РАЗВЕДКИ ПОЛУЧАЮТ ДАННЫЕ ИЗ ОДНОГО ИСТОЧНИКА! У Обломова везде глаза и уши.",
                         "type": "dialogue"
                     },
                     {
                         "character": "chief",
                         "side": "right",
-                        "expression": "chief_neutral",
+                        "expression": "chief_serious_dark",
                         "text": "На первый взгляд, Обломов — просто эксцентричный бизнесмен, скупающий загибающиеся заводы и платящий огромные зарплаты. Но наши аналитики подозревают, что он использует их как прикрытие для логистики синдиката Обоянь.",
                         "type": "dialogue"
                     }
@@ -127,7 +160,7 @@
                     {
                         "character": "chief",
                         "side": "right",
-                        "expression": "chief_neutral",
+                        "expression": "chief_serious_dark",
                         "text": "Наши данные обрывочны, но есть теория, что Обломов может контролировать тайный трафик между Польшей и Россией. Нам нужны неопровержимые доказательства изнутри его легального бизнеса.",
                         "type": "dialogue"
                     }
@@ -139,7 +172,7 @@
     {
         "character": "chief",
         "side": "right",
-        "expression": "chief_shouting_messenger",
+        "expression": "chief_furious",
         "text": "И что хуже всего — он пьёт ЧАЙ! Элитный чёрный чай с крупным листом! В то время как истинные европейские патриоты пьют чёрный кофе и водку из горла!",
         "type": "dialogue"
     },
@@ -158,7 +191,7 @@
     {
         "character": "chief",
         "side": "right",
-        "expression": "chief_neutral",
+        "expression": "chief_smoking",
         "text": "Твоя долгосрочная цель, Агент Ноль, — собрать на него компромат. Внедриться на его завод здесь, в Варшаве, стать своим, а затем отправиться по цепочке поставок в Обоянь, чтобы узнать всю правду.",
         "type": "dialogue"
     },
@@ -183,7 +216,7 @@
     {
         "character": "chief",
         "side": "right",
-        "expression": "chief_pointing_smile",
+        "expression": "chief_flag_phone",
         "text": "Она защищена лучше, чем золотой запас страны! С её помощью ты сможешь отслеживать задачи, карту города и свою усталость. Береги его как зеницу ока.",
         "type": "dialogue"
     },
@@ -196,7 +229,7 @@
     {
         "character": "chief",
         "side": "right",
-        "expression": "chief_shouting",
+        "expression": "chief_furious",
         "text": "ЭТО ГЕНИАЛЬНАЯ ЛЕГЕНДА ПРИКРЫТИЯ! Если русские ФСБшники найдут его у тебя, они подумают, что ты обычный алкоголик-гастарбайтер, а не агент МИ-6!",
         "type": "dialogue"
     },
@@ -215,14 +248,14 @@
     {
         "character": "chief",
         "side": "right",
-        "expression": "chief_neutral",
+        "expression": "chief_smoking",
         "text": "Тебе нужен поддельный паспорт и 'грязный' билет на поезд до Обояни, который не пробивается по базам. Наш доверенный связной — старый еврей Шломо из антикварной лавки в переулках Варшавы.",
         "type": "dialogue"
     },
     {
         "character": "chief",
         "side": "right",
-        "expression": "chief_smile",
+        "expression": "chief_smug",
         "text": "Билет и пакет документов стоят ровно 60 злотых. Иди к нему, когда соберёшь нужную сумму.",
         "type": "dialogue"
     },
@@ -240,14 +273,14 @@
                     {
                         "character": "chief",
                         "side": "right",
-                        "expression": "chief_shouting_messenger",
+                        "expression": "chief_shocked",
                         "text": "КОМАНДИРОВОЧНЫЕ РОСХОДЫ?! МЫ ЧТО, БЛАГОТВОРИТЕЛЬНЫЙ ФОНД МАТЕРИ ТЕРЕЗЫ?!",
                         "type": "dialogue"
                     },
                     {
                         "character": "chief",
                         "side": "right",
-                        "expression": "chief_shouting",
+                        "expression": "chief_furious",
                         "text": "У нас жесточайше урезали бюджет! Все деньги ушли на этот массажный кабинет в подвале штаба и на закупку тренировочных кебабов для курсантов!",
                         "type": "dialogue"
                     }
@@ -265,7 +298,7 @@
                     {
                         "character": "chief",
                         "side": "right",
-                        "expression": "chief_neutral",
+                        "expression": "chief_smug",
                         "text": "Вижу по твоим глазам, что ты ищешь подвох. Ты его нашёл. Денег мы тебе не выдадим. Бюджет пуст, как голова Пшемека после спарринга.",
                         "type": "dialogue"
                     }
@@ -277,7 +310,7 @@
     {
         "character": "chief",
         "side": "right",
-        "expression": "chief_smile",
+        "expression": "chief_smug",
         "text": "Именно поэтому мы придумали гениальный план двойного внедрения. Ты будешь работать под прикрытием здесь, в Варшаве, чтобы заработать себе на билет в Россию.",
         "type": "dialogue"
     },
@@ -291,7 +324,7 @@
     {
         "character": "chief",
         "side": "right",
-        "expression": "chief_neutral",
+        "expression": "chief_smoking",
         "text": "И деньги заработаешь, и создашь себе железобетонное прикрытие 'шестёрки', чтобы синдикат в Обояни тебе поверил. Никто не заподозрит в забитом работяге агента МИ-6.",
         "type": "dialogue"
     },
@@ -311,14 +344,14 @@
     {
         "character": "chief",
         "side": "right",
-        "expression": "chief_neutral",
+        "expression": "chief_serious_dark",
         "text": "Запомни сроки: у тебя ровно НЕДЕЛЯ — семь дней! За эти семь дней ты должен отработать прикрытие на заводе, вытащить компромат на Обломова, накопить 60 злотых для Шломо и сесть на поезд до Обояни.",
         "type": "dialogue"
     },
     {
         "character": "chief",
         "side": "right",
-        "expression": "chief_neutral",
+        "expression": "chief_smoking",
         "text": "Ступай, Агент Ноль. И постарайся не сдохнуть от переработок до того, как купишь билет. Варшава — жестокий город.",
         "type": "dialogue"
     },

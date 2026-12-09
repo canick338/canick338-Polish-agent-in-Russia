@@ -95,6 +95,8 @@ const BACKGROUND_AMBIENCE_MAP := {
 	"intelligence_hq": AMB_HQ_OFFICE,
 	"office": AMB_HQ_OFFICE,
 	"PolishSecretOffice": AMB_HQ_OFFICE,
+	"academy_range": AMB_HQ_OFFICE,
+	"academy_disguise": AMB_HQ_OFFICE,
 	"warsaw_metro": AMB_HQ_OFFICE,
 	# Railway & Night Train
 	"train_station": AMB_TRAIN,
@@ -274,51 +276,6 @@ const SFX_EVENTS := {
 	"intro_focus_lock": {
 		"paths": ["res://Assets/Audio/SFX/Intro/intro_focus_lock.ogg"],
 		"vol": -5.5, "pitch_min": 0.98, "pitch_max": 1.03, "cooldown": 80
-	},
-	# Mario Emotional Stingers & Pizzeria Comedy FX
-	"mario_angry": {
-		"paths": ["res://Assets/Audio/SFX/Mario/mario_angry.ogg"],
-		"vol": -3.5, "pitch_min": 0.96, "pitch_max": 1.04, "cooldown": 180
-	},
-	"mario_fury_slam": {
-		"paths": ["res://Assets/Audio/SFX/Mario/mario_fury_slam.ogg"],
-		"vol": -1.5, "pitch_min": 0.97, "pitch_max": 1.03, "cooldown": 200
-	},
-	"mario_surprised": {
-		"paths": ["res://Assets/Audio/SFX/Mario/mario_surprised.ogg"],
-		"vol": -4.5, "pitch_min": 0.97, "pitch_max": 1.04, "cooldown": 180
-	},
-	"mario_panic": {
-		"paths": ["res://Assets/Audio/SFX/Mario/mario_panic.ogg"],
-		"vol": -3.0, "pitch_min": 0.96, "pitch_max": 1.04, "cooldown": 180
-	},
-	"mario_happy": {
-		"paths": ["res://Assets/Audio/SFX/Mario/mario_happy.ogg"],
-		"vol": -4.5, "pitch_min": 0.98, "pitch_max": 1.03, "cooldown": 180
-	},
-	"mario_suspicious": {
-		"paths": ["res://Assets/Audio/SFX/Mario/mario_suspicious.ogg"],
-		"vol": -5.0, "pitch_min": 0.98, "pitch_max": 1.02, "cooldown": 220
-	},
-	"mario_sad": {
-		"paths": ["res://Assets/Audio/SFX/Mario/mario_sad.ogg"],
-		"vol": -6.0, "pitch_min": 0.97, "pitch_max": 1.03, "cooldown": 220
-	},
-	"mario_dismiss": {
-		"paths": ["res://Assets/Audio/SFX/Mario/mario_dismiss.ogg"],
-		"vol": -5.5, "pitch_min": 0.96, "pitch_max": 1.04, "cooldown": 180
-	},
-	"pizzeria_rat_scurry": {
-		"paths": ["res://Assets/Audio/SFX/Mario/pizzeria_rat_scurry.ogg"],
-		"vol": -3.5, "pitch_min": 0.96, "pitch_max": 1.05, "cooldown": 200
-	},
-	"pizzeria_rider_kick": {
-		"paths": ["res://Assets/Audio/SFX/Mario/pizzeria_rider_kick.ogg"],
-		"vol": -1.0, "pitch_min": 0.98, "pitch_max": 1.02, "cooldown": 250
-	},
-	"pizzeria_ora_dough": {
-		"paths": ["res://Assets/Audio/SFX/Mario/pizzeria_ora_dough.ogg"],
-		"vol": -2.0, "pitch_min": 0.98, "pitch_max": 1.02, "cooldown": 250
 	},
 	# Card Game & Money (reuses real recorded Kenney boardgame Foley!)
 	"card_deal": {

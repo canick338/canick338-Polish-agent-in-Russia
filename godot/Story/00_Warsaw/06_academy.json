@@ -66,7 +66,7 @@
                 "character": "chief",
                 "side": "right",
                 "animation": "enter",
-                "expression": "chief_neutral",
+                "expression": "chief_serious_dark",
                 "text": "Ещё одно пушечное мясо с варшавских помоек? Садись. Или стой, если задница болит от приютских скамеек.",
                 "type": "dialogue"
             },
@@ -79,7 +79,7 @@
             {
                 "character": "chief",
                 "side": "right",
-                "expression": "chief_smile",
+                "expression": "chief_smug",
                 "text": "Вербоваться он пришёл... Слушай сюда, герой. Меня зовут Генерал Джонни. И здесь я решаю, кто станет элитным агентом, а кто пойдёт на корм варшавским псам.",
                 "type": "dialogue"
             },
@@ -98,7 +98,7 @@
                             {
                                 "character": "chief",
                                 "side": "right",
-                                "expression": "chief_neutral",
+                                "expression": "chief_serious_dark",
                                 "text": "Цель он ищет... Ладно. Посмотрим, насколько хватит твоей готовности, когда тебе будут ломать рёбра на допросе.",
                                 "type": "dialogue"
                             }
@@ -110,7 +110,7 @@
                             {
                                 "character": "chief",
                                 "side": "right",
-                                "expression": "chief_shouting",
+                                "expression": "chief_furious",
                                 "text": "ТЫ ЧУВСТВО ЮМОРА СВОЁ В ДЕТДОМЕ ОСТАВЬ! У НАС ЗДЕСЬ СЕРЬЁЗНАЯ ОРГАНИЗАЦИЯ!",
                                 "type": "dialogue"
                             },
@@ -134,6 +134,15 @@
                 "type": "choice"
             },
             {
+                "args": [
+                    "res://danilassets/location/PolishSecretOffice/cg_chief_kebab_throw.jpg",
+                    "impact",
+                    0.4
+                ],
+                "name": "cinematic",
+                "type": "command"
+            },
+            {
                 "character": "",
                 "text": "Генерал внезапно вытаскивает из ящика стола какой-то свёрток в фольге и с силой кидает его прямо в лицо Даниле.",
                 "type": "dialogue",
@@ -152,16 +161,24 @@
                 "type": "dialogue"
             },
             {
+                "args": [
+                    "office",
+                    ""
+                ],
+                "name": "background",
+                "type": "command"
+            },
+            {
                 "character": "chief",
                 "side": "right",
-                "expression": "chief_shouting_messenger",
+                "expression": "chief_furious",
                 "text": "ЭТО ПОЛЬСКИЙ КЕБАБ, ИДИОТ! Запомни первое правило Агента Ноль: настоящий шпион использует всё, что попадётся ему под руку!",
                 "type": "dialogue"
             },
             {
                 "character": "chief",
                 "side": "right",
-                "expression": "chief_neutral",
+                "expression": "chief_serious_dark",
                 "text": "Еда — это энергия. Еда — это оружие. Спрячь его в карман куртки. И никогда, слышишь, НИКОГДА не выбрасывай ресурс, пока он не спасёт тебе жизнь.",
                 "type": "dialogue"
             },
@@ -269,7 +286,7 @@
                                     {
                                         "character": "chief",
                                         "side": "right",
-                                        "expression": "chief_smile",
+                                        "expression": "chief_smug",
                                         "text": "Неплохо. Хорошая подача голоса. Выглядишь как маньяк. Одобряю.",
                                         "type": "dialogue"
                                     }
@@ -317,7 +334,7 @@
                                     {
                                         "character": "chief",
                                         "side": "right",
-                                        "expression": "chief_shouting",
+                                        "expression": "chief_shocked",
                                         "text": "ЧТО ЭТО ЗА МЕЛОДРАМА?! ТЫ АГЕНТ РАЗВЕДКИ ИЛИ ПСИХОТЕРАПЕВТ ДЛЯ ЧУРБАНОВ?! МИНУС 50 ОТЖИМАНИЙ УПОРОМ ЛЁЖА!",
                                         "type": "dialogue"
                                     },
@@ -370,7 +387,7 @@
                 "then": [
                     {
                         "args": [
-                            "officer_school",
+                            "academy_range",
                             ""
                         ],
                         "name": "background",
@@ -430,7 +447,7 @@
                                     {
                                         "character": "chief",
                                         "side": "right",
-                                        "expression": "chief_smile",
+                                        "expression": "chief_smug",
                                         "text": "Отлично! Глаз-алмаз! Детдомовские привычки пригодились — ты привык замечать, когда еду в тарелке подменяют.",
                                         "type": "dialogue"
                                     }
@@ -448,7 +465,7 @@
                                     {
                                         "character": "chief",
                                         "side": "right",
-                                        "expression": "chief_shouting",
+                                        "expression": "chief_shocked",
                                         "text": "НЮХАЧ! Ответ неверный — это ПЯТЫЙ был настоящий, просто новый! Но сам метод... нестандартный. Мне нравится.",
                                         "type": "dialogue"
                                     },
@@ -468,7 +485,7 @@
                     {
                         "character": "chief",
                         "side": "right",
-                        "expression": "chief_neutral",
+                        "expression": "chief_serious_dark",
                         "text": "А теперь запомни кое-что важное, Агент Ноль. На вражеской территории ты столкнёшься с кодовыми словами. Если услышишь фразу 'чайные листья' — это ВСЕГДА означает контрабандный груз.",
                         "type": "dialogue"
                     },
@@ -521,7 +538,7 @@
                 "then": [
                     {
                         "args": [
-                            "officer_school",
+                            "academy_disguise",
                             ""
                         ],
                         "name": "background",
@@ -536,7 +553,7 @@
                         "character": "chief",
                         "side": "right",
                         "animation": "enter",
-                        "expression": "chief_neutral",
+                        "expression": "chief_smoking",
                         "text": "Маскировка — это не парик и не грим. Маскировка — это ПОВЕДЕНИЕ. Ты можешь надеть смокинг за десять тысяч злотых, но если ты ходишь, как грузчик с Центрального рынка, тебя раскусят за три секунды.",
                         "type": "dialogue"
                     },
@@ -623,14 +640,14 @@
                     {
                         "character": "chief",
                         "side": "right",
-                        "expression": "chief_neutral",
+                        "expression": "chief_smoking",
                         "text": "Запомни главное: когда ты окажешься в Обояни, твоя легенда — это ты сам. Варшавский работяга, который приехал на заработки. Без амбиций, без планов, без прошлого.",
                         "type": "dialogue"
                     },
                     {
                         "character": "chief",
                         "side": "right",
-                        "expression": "chief_smile",
+                        "expression": "chief_serious_dark",
                         "text": "И ещё кое-что интересное. Наши аналитики копали на Обломова пять лет. Пять! Три следователя. Один пропал, второй подал в отставку, третий работает охранником в торговом центре. У Обломова невозможное везение. Или невозможные связи.",
                         "type": "dialogue"
                     },
@@ -691,7 +708,7 @@
             {
                 "character": "chief",
                 "side": "right",
-                "expression": "chief_shouting_messenger",
+                "expression": "chief_furious",
                 "text": "ПШЕМЕК! ВЫХОДИ ХОЛОП, БАРИН ПРИШЁЛ!",
                 "type": "dialogue"
             },
@@ -1013,7 +1030,7 @@
             {
                 "character": "chief",
                 "side": "right",
-                "expression": "chief_smile",
+                "expression": "chief_smug",
                 "text": "Хлоп... Хлоп... Хлоп...",
                 "type": "dialogue"
             },
@@ -1027,7 +1044,7 @@
             {
                 "character": "chief",
                 "side": "right",
-                "expression": "chief_shouting_messenger",
+                "expression": "chief_crazy_pointing",
                 "text": "И МНЕ ЭТО, ЧЁРТ ВОЗЬМИ, НРАВИТСЯ! ТЫ ИДЕАЛЬНЫЙ АКАДЕМИК! Ты доказал, что готов выживать в любых условиях.",
                 "type": "dialogue"
             },
@@ -1040,14 +1057,14 @@
             {
                 "character": "chief",
                 "side": "right",
-                "expression": "chief_neutral",
+                "expression": "chief_smoking",
                 "text": "Разведка никогда не раскрывает своих секретов, Агент Ноль. А теперь приведи себя в порядок, смой с кулаков кровь Пшемека и чесночный соус.",
                 "type": "dialogue"
             },
             {
                 "character": "chief",
                 "side": "right",
-                "expression": "chief_smile",
+                "expression": "chief_smug",
                 "text": "Твоя стажировка окончена. Ты официально в штате. Жду тебя в Главном Штабе. У нас есть для тебя серьёзная миссия, связанная с одним 'любителем чая'.",
                 "type": "dialogue"
             },

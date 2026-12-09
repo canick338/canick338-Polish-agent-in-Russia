@@ -62,7 +62,7 @@
 					{
 						"character": "chief",
 						"side": "right",
-						"expression": "chief_phone_on",
+						"expression": "chief_smoking",
 						"text": "Жив — и ладно, агент. Разберёмся с тем, что успел добыть. (Подозрения: [suspicion_level]%).",
 						"type": "dialogue"
 					}

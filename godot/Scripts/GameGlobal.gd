@@ -80,6 +80,36 @@ const GALLERY_DATABASE = {
 		"texture_path": "res://danilassets/location/PolishSecretOffice/cg_intel_brochure.png",
 		"category": "Задание"
 	},
+	"photo_shlomo_shop": {
+		"title": "Антикварная лавка Шломо",
+		"description": "Старинная лавка в кривом переулке Варшавы, где под видом часов продают «чистые» паспорта.",
+		"texture_path": "res://danilassets/location/EvreyShop/evrey_shop_inside.jpg",
+		"category": "Варшава"
+	},
+	"photo_hq_bunker": {
+		"title": "Подземный штаб разведки",
+		"description": "Глубоко под землёй, за двойными стальными дверями, решаются судьбы Восточной Европы.",
+		"texture_path": "res://danilassets/location/PolishSecretOffice/intelligence_hq_bunker.jpg",
+		"category": "Задание"
+	},
+	"photo_chief_workout": {
+		"title": "Сотня с тридцаткой",
+		"description": "Генерал Джонни встречает нового агента, не прерывая подхода с 30-килограммовой гантелей.",
+		"texture_path": "res://danilassets/location/PolishSecretOffice/cg_chief_workout.jpg",
+		"category": "Персонажи"
+	},
+	"photo_chief_kebab": {
+		"title": "Тактический польский кебаб",
+		"description": "Первое правило Агента Ноль: еда — это оружие. Особенно если она летит прямо в лицо.",
+		"texture_path": "res://danilassets/location/PolishSecretOffice/cg_chief_kebab_throw.jpg",
+		"category": "Персонажи"
+	},
+	"photo_chief_smoke": {
+		"title": "Дым в портреты",
+		"description": "Генерал Джонни делится секретами разведки, выпуская едкий дым в лица исторических деятелей.",
+		"texture_path": "res://danilassets/location/PolishSecretOffice/cg_chief_smoke_portraits.jpg",
+		"category": "Персонажи"
+	},
 	"test_warsaw_1": {
 		"title": "Данила обедает",
 		"description": "Обед во время тяжёлой смены. Кебаб — лучшее изобретение человечества.",
@@ -130,14 +160,14 @@ const ACHIEVEMENT_DATABASE = {
 	}
 }
 
-# Баланс мини-игры «Варка»
+# Баланс мини-игры «Варка» (динамичная смена ~17 секунд, без душного таймера)
 const COOKING_BALANCE = {
-	"heating_rate": 7.0,
-	"cooling_rate": 18.0,
-	"progress_rate": 3.4,
+	"heating_rate": 6.5,
+	"cooling_rate": 20.0,
+	"progress_rate": 5.8,
 	"total_progress": 100.0,
-	"ingredient_timeout": 8.0,
-	"twist_fire_heat_mult": 4.0,
+	"ingredient_timeout": 10.0,
+	"twist_fire_heat_mult": 3.5,
 	"twist_ice_freeze_time": 2.0
 }
 
