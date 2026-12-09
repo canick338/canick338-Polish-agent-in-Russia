@@ -5,18 +5,23 @@
             "name": "Варшава (Польша)",
             "chapter": "00_Warsaw",
             "nodes": [
-
                 {
                     "id": "academy",
-                    "name": "Подать документы в Академию",
-                    "description": "Пройти бюрократический ад перед настоящим делом.",
+                    "name": "Академия Разведки",
+                    "description": "Пройти курс подготовки Агента Ноль (1 этап в день).",
                     "icon": "🎓",
-                    "chibi": "danila",
+                    "chibi": "commander",
                     "scene": "res://Story/00_Warsaw/06_academy.json",
                     "requires": [
                         "warsaw_prologue_stage",
                         "academy_stage<5",
+                        "!academy_done_today",
                         "!is_night"
+                    ],
+                    "time_period": [
+                        0,
+                        1,
+                        2
                     ],
                     "priority": "main",
                     "position": {
@@ -25,26 +30,9 @@
                     }
                 },
                 {
-                    "id": "factory",
-                    "name": "Завод Обломова",
-                    "description": "Тяжёлая работа за 80 zł. Прикрытие для агента.",
-                    "icon": "🏭",
-                    "chibi": "boss",
-                    "scene": "res://Story/00_Warsaw/02_factory_shift.json",
-                    "requires": [
-                        "hq_briefed",
-                        "!is_night"
-                    ],
-                    "priority": "job",
-                    "position": {
-                        "x": 1400,
-                        "y": 350
-                    }
-                },
-                {
                     "id": "hq",
-                    "name": "Офис Главы Разведки",
-                    "description": "Получить смартфон и деньги на билет.",
+                    "name": "Штаб Польской Разведки",
+                    "description": "Явиться к генералу Джонни за заданием и снаряжением.",
                     "icon": "🏛️",
                     "chibi": "commander",
                     "scene": "res://Story/00_Warsaw/07_hq_briefing.json",
@@ -53,6 +41,11 @@
                         "!hq_briefed",
                         "!is_night"
                     ],
+                    "time_period": [
+                        0,
+                        1,
+                        2
+                    ],
                     "priority": "main",
                     "position": {
                         "x": 960,
@@ -60,15 +53,65 @@
                     }
                 },
                 {
+                    "id": "factory",
+                    "name": "Завод Обломова",
+                    "description": "Утро/День (1 смена в день). Заработок и добыча компромата на синдикат.",
+                    "icon": "🏭",
+                    "chibi": "boss",
+                    "scene": "res://Story/00_Warsaw/02_factory_shift.json",
+                    "requires": [
+                        "hq_briefed",
+                        "!factory_heist_done",
+                        "!factory_worked_today",
+                        "!is_night"
+                    ],
+                    "time_period": [
+                        0,
+                        1
+                    ],
+                    "priority": "main",
+                    "position": {
+                        "x": 1400,
+                        "y": 350
+                    }
+                },
+                {
+                    "id": "cafe",
+                    "name": "Кафе «Варшавянка»",
+                    "description": "Только утром. Кофе, бутерброд (+30 сытости за 15 zł) и слухи работяг.",
+                    "icon": "☕",
+                    "chibi": "worker",
+                    "scene": "res://Story/00_Warsaw/morning_cafe.json",
+                    "requires": [
+                        "hq_briefed",
+                        "!cafe_visited_today",
+                        "!is_night"
+                    ],
+                    "time_period": [
+                        0
+                    ],
+                    "priority": "side",
+                    "position": {
+                        "x": 860,
+                        "y": 640
+                    }
+                },
+                {
                     "id": "pizzeria",
                     "name": "Пиццерия «У Марио»",
-                    "description": "Перекусить и подработать. Пицца, кофе, подслушать разговоры.",
+                    "description": "Подработка и еда (1 раз в день). Зарплата 30–60 zł и сытость.",
                     "icon": "🍕",
-                    "chibi": "worker",
+                    "chibi": "mario",
                     "scene": "res://Story/00_Warsaw/09_pizzeria.json",
                     "requires": [
                         "hq_briefed",
+                        "!pizzeria_worked_today",
                         "!is_night"
+                    ],
+                    "time_period": [
+                        0,
+                        1,
+                        2
                     ],
                     "priority": "job",
                     "position": {
@@ -79,45 +122,139 @@
                 {
                     "id": "bar",
                     "name": "Бар «Три Короны»",
-                    "description": "Выпить с коллегами. Узнать слухи.",
+                    "description": "Вечером и ночью. Выпить, поговорить с Эрикой и узнать слухи о заводе.",
                     "icon": "🍺",
-                    "chibi": "worker",
+                    "chibi": "erika",
                     "scene": "res://Story/00_Warsaw/evening_bar.json",
                     "requires": [
+                        "hq_briefed",
                         "factory_visit_count>=1",
-                        "!is_night"
+                        "!bar_visited_today"
                     ],
-                    "priority": "side",
                     "time_period": [
                         2,
                         3
                     ],
+                    "priority": "side",
                     "position": {
-                        "x": 1500,
-                        "y": 600
+                        "x": 1520,
+                        "y": 620
                     }
                 },
                 {
                     "id": "casino",
                     "name": "Подсобка (Казино)",
-                    "description": "Карты с работягами. Рискни зарплатой!",
+                    "description": "Днём и вечером. Сыграть в 21 с работягами завода (1 раз в день).",
                     "icon": "🃏",
                     "chibi": "worker",
                     "scene": "res://Story/00_Warsaw/03_casino_night.json",
                     "requires": [
+                        "hq_briefed",
                         "casino_unlocked",
+                        "!casino_played_today",
                         "!is_night"
+                    ],
+                    "time_period": [
+                        1,
+                        2
                     ],
                     "priority": "side",
                     "position": {
                         "x": 1600,
-                        "y": 700
+                        "y": 470
+                    }
+                },
+                {
+                    "id": "park_walk",
+                    "name": "Прогулка по парку",
+                    "description": "Пройтись по окраинам Варшавы в поисках улик и странных встреч.",
+                    "icon": "🌲",
+                    "chibi": "danila",
+                    "scene": "res://Story/00_Warsaw/random_event.json",
+                    "requires": [
+                        "hq_briefed",
+                        "!walked_today",
+                        "!is_night"
+                    ],
+                    "time_period": [
+                        0,
+                        1,
+                        2
+                    ],
+                    "priority": "side",
+                    "position": {
+                        "x": 760,
+                        "y": 460
+                    }
+                },
+                {
+                    "id": "jewish_shop",
+                    "name": "Лавка Шломо",
+                    "description": "Связная антикварная лавка. Паспорт и билет в Обоянь за 60 zł.",
+                    "icon": "🛒",
+                    "chibi": "shlomo",
+                    "scene": "res://Story/00_Warsaw/10_jewish_shop.json",
+                    "requires": [
+                        "hq_briefed",
+                        "!shlomo_intro_done",
+                        "!is_night"
+                    ],
+                    "time_period": [
+                        0,
+                        1,
+                        2
+                    ],
+                    "priority": "main",
+                    "position": {
+                        "x": 350,
+                        "y": 350
+                    }
+                },
+                {
+                    "id": "jewish_shop_menu",
+                    "name": "Лавка Шломо",
+                    "description": "Документы и билет (60 zł), кебаб и энергетики.",
+                    "icon": "🛒",
+                    "chibi": "shlomo",
+                    "scene": "res://Story/00_Warsaw/jewish_shop_menu.json",
+                    "requires": [
+                        "hq_briefed",
+                        "shlomo_intro_done",
+                        "!is_night"
+                    ],
+                    "time_period": [
+                        0,
+                        1,
+                        2
+                    ],
+                    "priority": "side",
+                    "position": {
+                        "x": 350,
+                        "y": 350
+                    }
+                },
+                {
+                    "id": "train_station",
+                    "name": "Вокзал (Отъезд в Обоянь)",
+                    "description": "Компромат и билет готовы! Срочная посадка на поезд до Обояни.",
+                    "icon": "🚂",
+                    "chibi": "danila",
+                    "scene": "res://Story/00_Warsaw/05_train_to_oboyan.json",
+                    "requires": [
+                        "warsaw_ticket_bought",
+                        "factory_heist_done",
+                        "!global_leave_warsaw"
+                    ],
+                    "priority": "main",
+                    "position": {
+                        "x": 200,
+                        "y": 440
                     }
                 },
                 {
                     "id": "home",
                     "name": "Квартира",
-                    "description": "Лечь спать. Восстановить силы. Начать новый день.",
+                    "description": "Перекусить, разобрать улики и лечь спать до утра (0 времени на вход).",
                     "icon": "🛏️",
                     "chibi": "danila",
                     "scene": "res://Story/00_Warsaw/08_home.json",
@@ -128,75 +265,6 @@
                     "position": {
                         "x": 200,
                         "y": 700
-                    }
-                },
-                {
-                    "id": "park_walk",
-                    "name": "Прогулка по парку",
-                    "description": "Подышать воздухом. Абсурд Варшавы.",
-                    "icon": "🌲",
-                    "chibi": "danila",
-                    "scene": "res://Story/00_Warsaw/random_event.json",
-                    "requires": [
-                        "warsaw_prologue_stage",
-                        "!is_night"
-                    ],
-                    "priority": "side",
-                    "position": {
-                        "x": 800,
-                        "y": 500
-                    }
-                },
-                {
-                    "id": "jewish_shop",
-                    "name": "Лавка Шломо",
-                    "description": "Купить билет и документы (60 zł).",
-                    "icon": "🛒",
-                    "chibi": "worker",
-                    "scene": "res://Story/00_Warsaw/10_jewish_shop.json",
-                    "requires": [
-                        "hq_briefed",
-                        "!warsaw_ticket_bought",
-                        "!is_night"
-                    ],
-                    "priority": "main",
-                    "position": {
-                        "x": 400,
-                        "y": 400
-                    }
-                },
-                {
-                    "id": "train_station",
-                    "name": "Вокзал (Отъезд)",
-                    "description": "Уехать в Обоянь на поезде.",
-                    "icon": "🚂",
-                    "chibi": "danila",
-                    "scene": "res://Story/00_Warsaw/05_train_to_oboyan.json",
-                    "requires": [
-                        "warsaw_ticket_bought",
-                        "!global_leave_warsaw"
-                    ],
-                    "priority": "main",
-                    "position": {
-                        "x": 200,
-                        "y": 400
-                    }
-                },
-                {
-                    "id": "jewish_shop_menu",
-                    "name": "Лавка Шломо (Магазин)",
-                    "description": "Кебаб, энергетик и билет — всё по цене Шломо.",
-                    "icon": "🛒",
-                    "chibi": "worker",
-                    "scene": "res://Story/00_Warsaw/jewish_shop_menu.json",
-                    "requires": [
-                        "shlomo_intro_done",
-                        "!is_night"
-                    ],
-                    "priority": "side",
-                    "position": {
-                        "x": 350,
-                        "y": 470
                     }
                 }
             ]
@@ -264,8 +332,8 @@
                 },
                 {
                     "id": "home",
-                    "name": "Съёмная квартира",
-                    "description": "Отдохнуть и поспать.",
+                    "name": "Гостиница «Обоянь»",
+                    "description": "Отдохнуть и поспать до утра.",
                     "icon": "🛏️",
                     "chibi": "danila",
                     "scene": "res://Story/01_Oboyan/system_sleep.json",

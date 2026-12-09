@@ -259,6 +259,12 @@ func _on_main_menu_start_game() -> void:
 		Variables.clear_all_variables()
 		if GameGlobal and GameGlobal.has_method("reset_new_game"):
 			GameGlobal.reset_new_game()
+		Variables.add_variable("current_day", 1)
+		Variables.add_variable("current_time", 0)
+		Variables.add_variable("is_night", 0)
+		Variables.add_variable("hunger", 100)
+		Variables.add_variable("energy", 100)
+		Variables.add_variable("days_left", -1)
 		show_intro_cutscene()
 
 
@@ -317,6 +323,11 @@ func _on_ScenePlayer_scene_finished() -> void:
 		and int(Variables.get_variable("academy_done", 0)) == 1 \
 		and int(Variables.get_variable("agent_card_shown", 0)) == 0:
 		Variables.add_variable("agent_card_shown", 1)
+		Variables.add_variable("academy_done_today", 0)
+		Variables.add_variable("current_time", 0)
+		Variables.add_variable("is_night", 0)
+		Variables.add_variable("energy", 100)
+		Variables.add_variable("hunger", 100)
 		show_agent_reveal_card()
 		return
 
@@ -326,31 +337,42 @@ func _on_ScenePlayer_scene_finished() -> void:
 		_play_scene_from_path(next_path)
 		return
 
-	# Во время пролога время не должно идти (до получения задания в штабе)
+	# Нормализуем сытость и энергию в безопасный диапазон 0..100
+	var cur_h := clampi(int(Variables.get_variable("hunger", 100)), 0, 100)
+	var cur_e := clampi(int(Variables.get_variable("energy", 100)), 0, 100)
+	Variables.add_variable("hunger", cur_h)
+	Variables.add_variable("energy", cur_e)
+
+	# Этап Академии (0..3): каждый тренировочный день заканчивается вечером/ночью — пора домой выспаться
+	if _current_scene_path.ends_with("06_academy.json") and int(Variables.get_variable("academy_stage", 0)) < 5:
+		Variables.add_variable("academy_done_today", 1)
+		Variables.add_variable("current_time", 3)
+		Variables.add_variable("is_night", 1)
+		show_world_map()
+		return
+
+	# Вход/выход из квартиры, сон, пролог, брифинг штаба и экран провала НЕ прокручивают время
+	if _current_scene_path.ends_with("08_home.json") \
+		or _current_scene_path.ends_with("system_sleep.json") \
+		or _current_scene_path.ends_with("01_intro_streets.json") \
+		or _current_scene_path.ends_with("07_hq_briefing.json") \
+		or _current_scene_path.ends_with("failed_mission.json"):
+		show_world_map()
+		return
+
+	# Во время пролога время не продвигается само (до получения задания в штабе)
 	var is_briefed = int(Variables.get_variable("hq_briefed", 0))
 	if is_briefed == 0:
 		show_world_map()
 		return
 
 	# === Продвижение времени после завершения сцены (action-based, как в VN) ===
-	if _current_scene_path != "" and _current_scene_path.ends_with("system_sleep.json"):
-		# После сна время не идет вперед, остаемся утром нового дня (0)
-		show_world_map()
-		return
-
-	var time_idx = int(Variables.get_variable("current_time", 0))
-	time_idx += 1
-	if time_idx > 3:
-		time_idx = 0
-		var day = int(Variables.get_variable("current_day", 1))
-		Variables.add_variable("current_day", day + 1)
+	# Никогда не перескакиваем ночь (3) в утро без сна — новый день начинается только после сна дома!
+	var time_idx = clampi(int(Variables.get_variable("current_time", 0)), 0, 3)
+	if time_idx < 3:
+		time_idx += 1
 	Variables.add_variable("current_time", time_idx)
-	
-	# Обновить is_night
-	if time_idx == 3:
-		Variables.add_variable("is_night", 1)
-	else:
-		Variables.add_variable("is_night", 0)
+	Variables.add_variable("is_night", 1 if time_idx == 3 else 0)
 	
 	# Возвращаемся в хаб (Карту)
 	show_world_map()

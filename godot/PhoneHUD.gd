@@ -535,11 +535,18 @@ func _open_missions() -> void:
 	elif int(Variables.get_variable("academy_stage", 0)) < 5:
 		main_quest = "Пройти обучение в Академии Разведки (%d/5)" % int(Variables.get_variable("academy_stage", 0))
 	elif int(Variables.get_variable("hq_briefed", 0)) != 1:
-		main_quest = "Явиться в Офис Главы Разведки"
-	elif int(Variables.get_variable("warsaw_ticket_bought", 0)) != 1:
-		main_quest = "Заработать 60 zł и купить билет у Шломо"
+		main_quest = "Явиться в Штаб Польской Разведки к генералу Джонни"
 	elif int(Variables.get_variable("warsaw_prologue_done", 0)) != 1:
-		main_quest = "Отправиться на Вокзал — отъезд в Обоянь"
+		var fv := int(Variables.get_variable("factory_visit_count", 0))
+		var heist := int(Variables.get_variable("factory_heist_done", 0)) == 1
+		var ticket := int(Variables.get_variable("warsaw_ticket_bought", 0)) == 1
+		var dl := int(Variables.get_variable("days_left", 7))
+		if heist and ticket:
+			main_quest = "Срочно на Вокзал — отъезд в Обоянь! (Осталось дн.: %d)" % max(dl, 0)
+		else:
+			var p1 := "✅ Компромат с завода добыт" if heist else ("🏭 Завод Обломова: %d/6 смен" % fv)
+			var p2 := "✅ Билет у Шломо куплен" if ticket else ("🛒 Билет у Шломо: %d/60 zł" % GameGlobal.player_money)
+			main_quest = "Операция «Варшава» (Ост. дн.: %d)\n• %s\n• %s" % [max(dl, 0), p1, p2]
 	elif int(Variables.get_variable("oboyan_act1_done", 0)) != 1:
 		main_quest = "Прибыть в Обоянь и зарегистрироваться"
 	elif int(Variables.get_variable("oboyan_act2_done", 0)) != 1:
@@ -585,8 +592,8 @@ func _open_missions() -> void:
 	if int(Variables.get_variable("has_soviet_keychain", 0)) == 1:
 		_add_mission_card(vbox, "🔑 УЛИКА: В промзоне найден тяжёлый стальной брелок «Пропуск О-13» (светится в темноте).", Color(0.85, 0.7, 0.2), false)
 		has_intel = true
-	if int(Variables.get_variable("oblomov_secret_found", 0)) == 1:
-		_add_mission_card(vbox, "📄 ДОКУМЕНТ: Карл Обломов — куратор Варшавской линии, контактное лицо Обоянского отделения.", Color(0.9, 0.2, 0.2), false)
+	if int(Variables.get_variable("oblomov_secret_found", 0)) == 1 or int(Variables.get_variable("factory_heist_done", 0)) == 1:
+		_add_mission_card(vbox, "📄 КОМПРОМАТ: Чёрная бухгалтерия завода Обломова — прямая связь Варшавы с Обоянским синдикатом!", Color(0.9, 0.2, 0.2), false)
 		has_intel = true
 	if not has_intel:
 		_add_mission_card(vbox, "Пока ничего не найдено. Исследуй мир.", Color(0.4, 0.4, 0.4), false)

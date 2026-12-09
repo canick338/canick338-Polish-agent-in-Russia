@@ -58,14 +58,27 @@
                 "animation": "enter",
                 "expression": "angry",
                 "text": "Mamma mia! Эй, парень! Я Марио. И в моё заведение мы берём только настоящих профессионалов! Пицца — это искусство! Это поэзия на тесте!",
-                "type": "dialogue"
+                "type": "dialogue",
+                "event": {
+                    "name": "shake_and_play_event",
+                    "args": [
+                        0.35,
+                        "mario_angry"
+                    ]
+                }
             },
             {
                 "character": "mario",
                 "side": "right",
                 "expression": "tells",
                 "text": "А ты... ты выглядишь так, будто питаешься камнями и запиваешь их дождевой водой. У тебя нет грации итальянского повара. Проваливай домой, сирота.",
-                "type": "dialogue"
+                "type": "dialogue",
+                "event": {
+                    "name": "play_event",
+                    "args": [
+                        "mario_dismiss"
+                    ]
+                }
             },
             {
                 "options": [
@@ -84,7 +97,14 @@
                                 "side": "right",
                                 "expression": "angry",
                                 "text": "ГОРДОСТЬ, ПАРЕНЬ! У итальянца должна быть гордость! Не смей унижаться передо мной в моём ресторане! ВОН!",
-                                "type": "dialogue"
+                                "type": "dialogue",
+                                "event": {
+                                    "name": "shake_and_play_event",
+                                    "args": [
+                                        0.55,
+                                        "mario_angry"
+                                    ]
+                                }
                             },
                             {
                                 "args": [
@@ -111,7 +131,13 @@
                                 "side": "right",
                                 "expression": "surprised",
                                 "text": "SANTA MARIA! Какой темперамент! Какая дерзость! Ты напоминаешь мне моего брата Луиджи до того, как его посадили за неуплату налогов.",
-                                "type": "dialogue"
+                                "type": "dialogue",
+                                "event": {
+                                    "name": "play_event",
+                                    "args": [
+                                        "mario_surprised"
+                                    ]
+                                }
                             }
                         ]
                     }
@@ -121,14 +147,27 @@
             {
                 "character": "",
                 "text": "Внезапно из-под старого гудящего холодильника выбежала огромная варшавская крыса, размером со среднюю собаку, и направилась прямиком к мешку с открытым пармезаном.",
-                "type": "dialogue"
+                "type": "dialogue",
+                "event": {
+                    "name": "play_event",
+                    "args": [
+                        "pizzeria_rat_scurry"
+                    ]
+                }
             },
             {
                 "character": "mario",
                 "side": "right",
                 "expression": "fear",
                 "text": "ААА! DIO MIO! Опять этот мутант! МОЙ ПАРМЕЗААААН!",
-                "type": "dialogue"
+                "type": "dialogue",
+                "event": {
+                    "name": "shake_and_play_event",
+                    "args": [
+                        0.65,
+                        "mario_panic"
+                    ]
+                }
             },
             {
                 "options": [
@@ -150,7 +189,14 @@
                             {
                                 "character": "",
                                 "text": "Данила совершает невероятное сальто с места, в полёте отталкивается от стены и пробивает крысе сокрушительный 'Райдер-Кик' двумя ногами.",
-                                "type": "dialogue"
+                                "type": "dialogue",
+                                "event": {
+                                    "name": "shake_and_play_event",
+                                    "args": [
+                                        0.75,
+                                        "pizzeria_rider_kick"
+                                    ]
+                                }
                             },
                             {
                                 "character": "",
@@ -167,14 +213,26 @@
                 "side": "right",
                 "expression": "surprised",
                 "text": "Мамма миа... Я никогда не видел ничего подобного со времён финального матча Чемпионата Мира 2006 года! Какая грация! Какая беспощадность!",
-                "type": "dialogue"
+                "type": "dialogue",
+                "event": {
+                    "name": "play_event",
+                    "args": [
+                        "mario_surprised"
+                    ]
+                }
             },
             {
                 "character": "mario",
                 "side": "right",
                 "expression": "happy",
                 "text": "Парень, ты не повар. Ты грёбаный ниндзя! Такие ловкие ноги нужны моему бизнесу. Ты принят на стажировку немедленно!",
-                "type": "dialogue"
+                "type": "dialogue",
+                "event": {
+                    "name": "play_event",
+                    "args": [
+                        "mario_happy"
+                    ]
+                }
             },
             {
                 "character": "danila",
@@ -192,7 +250,13 @@
                 "side": "right",
                 "expression": "thinking",
                 "text": "Слушай внимательно. У нас возникла деликатная проблема. На заднем дворе завелась 'крыса'. И эта 'крыса' по ночам ворует мою лучшую сицилийскую муку.",
-                "type": "dialogue"
+                "type": "dialogue",
+                "event": {
+                    "name": "play_event",
+                    "args": [
+                        "mario_suspicious"
+                    ]
+                }
             },
             {
                 "character": "mario",
@@ -232,7 +296,14 @@
                     ""
                 ],
                 "name": "background",
-                "type": "command"
+                "type": "command",
+                "event": {
+                    "name": "play_music",
+                    "args": [
+                        "res://Assets/Audio/Music/Scenes/warsaw_noir.ogg",
+                        1.4
+                    ]
+                }
             },
             {
                 "character": "",
@@ -319,7 +390,14 @@
                 "animation": "enter",
                 "expression": "fear",
                 "text": "SANTISSIMA MADONNA! ТЫ ЧТО ТВОРИШЬ, ПСИХОПАТ?! ОТПУСТИ ПАНА ЯНЕКА!",
-                "type": "dialogue"
+                "type": "dialogue",
+                "event": {
+                    "name": "play_music",
+                    "args": [
+                        "res://Assets/Audio/Music/Scenes/italian_tarantella.ogg",
+                        0.5
+                    ]
+                }
             },
             {
                 "character": "danila",
@@ -332,7 +410,14 @@
                 "side": "right",
                 "expression": "angry",
                 "text": "ИДИОТТА! CREZZY BOZZO! Я ИМЕЛ В ВИДУ БУКВАЛЬНУЮ КРЫСУ! Животное с хвостом! Точно такую же, какую ты выкинул с кухни десять минут назад!",
-                "type": "dialogue"
+                "type": "dialogue",
+                "event": {
+                    "name": "shake_and_play_event",
+                    "args": [
+                        0.6,
+                        "mario_angry"
+                    ]
+                }
             },
             {
                 "character": "mario",
@@ -389,7 +474,13 @@
                 "side": "right",
                 "expression": "tired",
                 "text": "Ладно... Оставим расследования и избиение стариков на совести полиции. Перейдём к настоящему тесту, ради которого я тебя нанял.",
-                "type": "dialogue"
+                "type": "dialogue",
+                "event": {
+                    "name": "play_event",
+                    "args": [
+                        "mario_sad"
+                    ]
+                }
             },
             {
                 "character": "mario",
@@ -420,7 +511,13 @@
                                 "side": "right",
                                 "expression": "sad",
                                 "text": "Скучно... Серо... Как асфальт за окном. В этом тесте нет любви. Нет ненависти. Нет драмы. Пицца получится съедобной, но пустой.",
-                                "type": "dialogue"
+                                "type": "dialogue",
+                                "event": {
+                                    "name": "play_event",
+                                    "args": [
+                                        "mario_sad"
+                                    ]
+                                }
                             },
                             {
                                 "character": "mario",
@@ -460,7 +557,14 @@
                             {
                                 "character": "",
                                 "text": "Данила входит в состояние боевого транса. Его кулаки превращаются в размытые пятна. Он обрушивает на несчастный кусок теста сотни сверхсветовых ударов в секунду.",
-                                "type": "dialogue"
+                                "type": "dialogue",
+                                "event": {
+                                    "name": "shake_and_play_event",
+                                    "args": [
+                                        0.85,
+                                        "pizzeria_ora_dough"
+                                    ]
+                                }
                             },
                             {
                                 "character": "",
@@ -485,7 +589,14 @@
                                 "side": "right",
                                 "expression": "happy",
                                 "text": "ПЕРФЕТТО! BELLISSIMO! MAGNIFICO!",
-                                "type": "dialogue"
+                                "type": "dialogue",
+                                "event": {
+                                    "name": "shake_and_play_event",
+                                    "args": [
+                                        0.35,
+                                        "mario_happy"
+                                    ]
+                                }
                             },
                             {
                                 "character": "mario",
@@ -499,7 +610,13 @@
                                 "side": "right",
                                 "expression": "tells",
                                 "text": "Я плачу тебе двойную ставку. Держи 60 злотых! Моя пиццерия станет криминально вкусной с тобой!",
-                                "type": "dialogue"
+                                "type": "dialogue",
+                                "event": {
+                                    "name": "play_event",
+                                    "args": [
+                                        "coin_clink"
+                                    ]
+                                }
                             },
                             {
                                 "args": [
@@ -544,14 +661,28 @@
                                 "side": "right",
                                 "expression": "angry",
                                 "text": "ЗАМОРОЖЕННЫЕ ПОЛУФАБРИКАТЫ В МОЁМ АУТЕНТИЧНОМ РЕСТОРАНЕ?! В ХРАМЕ ПИЦЦЫ?!",
-                                "type": "dialogue"
+                                "type": "dialogue",
+                                "event": {
+                                    "name": "shake_and_play_event",
+                                    "args": [
+                                        0.7,
+                                        "mario_angry"
+                                    ]
+                                }
                             },
                             {
                                 "character": "mario",
                                 "side": "right",
                                 "expression": "shouting",
                                 "text": "ПОШЁЛ ВОН ОТСЮДА, ЕРЕТИК! МАММА МИА! ПРОКЛЯНУ ТВОЮ РОДОСЛОВНУЮ! ВОН!",
-                                "type": "dialogue"
+                                "type": "dialogue",
+                                "event": {
+                                    "name": "shake_and_play_event",
+                                    "args": [
+                                        0.95,
+                                        "mario_fury_slam"
+                                    ]
+                                }
                             },
                             {
                                 "character": "danila",
@@ -610,6 +741,14 @@
             },
             {
                 "args": [
+                    "pizzeria_worked_today",
+                    1
+                ],
+                "name": "set",
+                "type": "command"
+            },
+            {
+                "args": [
                     "WorldMap"
                 ],
                 "name": "scene",
@@ -630,7 +769,13 @@
                 "side": "right",
                 "expression": "tells",
                 "text": "А, это ты, мастер кунг-фу! Надевай фартук. Сегодня у нас день Пепперони. Меси тесто, пока руки не отвалятся!",
-                "type": "dialogue"
+                "type": "dialogue",
+                "event": {
+                    "name": "play_event",
+                    "args": [
+                        "mario_happy"
+                    ]
+                }
             },
             {
                 "args": [
@@ -683,11 +828,25 @@
                 "type": "command"
             },
             {
+                "args": [
+                    "pizzeria_worked_today",
+                    1
+                ],
+                "name": "set",
+                "type": "command"
+            },
+            {
                 "character": "mario",
                 "side": "right",
                 "expression": "happy",
                 "text": "Держи свои 40 злотых и кусок бракованной пиццы. Ты молодец, парень. Приходи еще!",
-                "type": "dialogue"
+                "type": "dialogue",
+                "event": {
+                    "name": "play_event",
+                    "args": [
+                        "coin_clink"
+                    ]
+                }
             },
             {
                 "args": [

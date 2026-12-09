@@ -245,10 +245,17 @@ theme_override_constants/separation = 10
 [node name="QuestBanner" type="PanelContainer" parent="UI"]
 unique_name_in_owner = true
 z_index = 50
-offset_left = 1436.0
-offset_top = 1000.0
-offset_right = 1896.0
-offset_bottom = 1045.0
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -760.0
+offset_top = -76.0
+offset_right = -24.0
+offset_bottom = -24.0
+grow_horizontal = 0
+grow_vertical = 0
 theme_override_styles/panel = SubResource("StyleBoxFlat_quest")
 
 [node name="QuestLabel" type="Label" parent="UI/QuestBanner"]

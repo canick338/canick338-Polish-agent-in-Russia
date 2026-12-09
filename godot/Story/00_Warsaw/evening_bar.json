@@ -1452,6 +1452,14 @@
     },
     {
         "type": "command",
+        "name": "set",
+        "args": [
+            "bar_visited_today",
+            1
+        ]
+    },
+    {
+        "type": "command",
         "name": "transition",
         "args": [
             "fade_out"

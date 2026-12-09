@@ -117,6 +117,62 @@
     },
     {
         "args": [
+            "accepted_johny",
+            0
+        ],
+        "name": "set",
+        "type": "command"
+    },
+    {
+        "args": [
+            "days_left",
+            -1
+        ],
+        "name": "set",
+        "type": "command"
+    },
+    {
+        "args": [
+            "current_day",
+            1
+        ],
+        "name": "set",
+        "type": "command"
+    },
+    {
+        "args": [
+            "current_time",
+            0
+        ],
+        "name": "set",
+        "type": "command"
+    },
+    {
+        "args": [
+            "is_night",
+            0
+        ],
+        "name": "set",
+        "type": "command"
+    },
+    {
+        "args": [
+            "energy",
+            100
+        ],
+        "name": "set",
+        "type": "command"
+    },
+    {
+        "args": [
+            "hunger",
+            100
+        ],
+        "name": "set",
+        "type": "command"
+    },
+    {
+        "args": [
             "res://Story/01_Oboyan/act1_arrival.json"
         ],
         "name": "scene",

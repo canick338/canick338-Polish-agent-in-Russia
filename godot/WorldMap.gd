@@ -48,6 +48,7 @@ func _ready() -> void:
 		AudioManager.play_event("map_open")
 	
 	_load_manifest()
+	_sync_time_and_day_state()
 	if int(Variables.get_variable("warsaw_prologue_done", 0)) == 1:
 		current_location_id = "oboyan_center"
 	if phone_button: phone_button.pressed.connect(_on_phone_pressed)
@@ -61,14 +62,40 @@ func _ready() -> void:
 	_update_quest_banner()
 	_setup_ambient_barks()
 	
-	# Время: без пассивного таймера (action-based, как в VN/Persona)
-	
 	# Start background music
 	_start_map_music()
 	
 	# Tutorial: first time on map
 	if Variables.get_variable("map_tutorial_done") != 1:
 		_run_map_tutorial()
+	elif int(Variables.get_variable("current_time", 0)) == 3:
+		var cur_day := int(Variables.get_variable("current_day", 1))
+		var shown_key := "%s_%d" % [current_location_id, cur_day]
+		if str(Variables.get_variable("night_popup_shown_key", "")) != shown_key:
+			Variables.add_variable("night_popup_shown_key", shown_key)
+			_show_night_popup()
+
+func _sync_time_and_day_state() -> void:
+	"""Гарантирует консистентность дня, времени суток, is_night и статов ДО отрисовки карты."""
+	var day := int(Variables.get_variable("current_day", 0))
+	if day <= 0:
+		day = 1
+		Variables.add_variable("current_day", 1)
+	var time_idx := clampi(int(Variables.get_variable("current_time", 0)), 0, 3)
+	Variables.add_variable("current_time", time_idx)
+	Variables.add_variable("is_night", 1 if time_idx == 3 else 0)
+
+	var h = Variables.get_variable("hunger", -1)
+	if h is int and h == -1:
+		Variables.add_variable("hunger", 100)
+	else:
+		Variables.add_variable("hunger", clampi(int(h), 0, 100))
+
+	var e = Variables.get_variable("energy", -1)
+	if e is int and e == -1:
+		Variables.add_variable("energy", 100)
+	else:
+		Variables.add_variable("energy", clampi(int(e), 0, 100))
 
 func _run_map_tutorial() -> void:
 	Variables.add_variable("map_tutorial_done", 1)
@@ -339,7 +366,11 @@ func _update_time_hud() -> void:
 	hud_wrapper.add_child(l_bot)
 	
 	var day_lbl = Label.new()
-	day_lbl.text = "📅 ДЕНЬ %d" % day
+	var in_warsaw_week := (int(Variables.get_variable("accepted_johny", 0)) == 1 and int(Variables.get_variable("warsaw_prologue_done", 0)) == 0)
+	if in_warsaw_week:
+		day_lbl.text = "📅 ДЕНЬ %d / 7" % day
+	else:
+		day_lbl.text = "📅 ДЕНЬ %d" % day
 	day_lbl.add_theme_font_size_override("font_size", 22)
 	day_lbl.add_theme_color_override("font_color", Color.BLACK if time_idx != 3 else Color.WHITE)
 	day_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -380,10 +411,10 @@ func _update_time_hud() -> void:
 	_create_stat_panel(right_container, "ЭНЕРГИЯ", str(int(energy)), y_offset, Color(0.2, 0.6, 0.9))
 	y_offset += 55
 		
-	# Days Left Alert Panel
-	var days_left = Variables.get_variable("days_left", -1)
-	if days_left >= 0:
-		_create_stat_panel(right_container, "ОСТАЛОСЬ ДНЕЙ", str(int(days_left)), y_offset, Color.RED)
+	# Days Left Alert Panel (только во время 7-дневной варшавской операции)
+	var days_left = int(Variables.get_variable("days_left", -1))
+	if in_warsaw_week and days_left >= 0:
+		_create_stat_panel(right_container, "ОСТАЛОСЬ ДНЕЙ", str(days_left), y_offset, Color(0.95, 0.2, 0.25))
 		
 	_style_top_buttons()
 
@@ -569,12 +600,20 @@ func _on_node_clicked(scene_path: String) -> void:
 	_hide_tooltip()
 	
 	# Время НЕ продвигается здесь — только в Main.gd после завершения сцены
-	# Здесь только вычитаем голод/энергию за «поездку» к локации
-	if not scene_path.ends_with("08_home.json") and not scene_path.ends_with("system_sleep.json") and not scene_path.ends_with("01_intro_streets.json") and not scene_path.ends_with("00_map_tutorial.json"):
-		var h = int(Variables.get_variable("hunger", 100)) - 5
-		var e = int(Variables.get_variable("energy", 100)) - 5
-		Variables.add_variable("hunger", clamp(h, 0, 100))
-		Variables.add_variable("energy", clamp(e, 0, 100))
+	# Не вычитаем статы за поход домой, на вокзал, в Академию или в Штаб (чтобы нельзя было застрять в прологе или по дороге ко сну)
+	var is_exempt_travel := scene_path.ends_with("08_home.json") \
+		or scene_path.ends_with("system_sleep.json") \
+		or scene_path.ends_with("01_intro_streets.json") \
+		or scene_path.ends_with("00_map_tutorial.json") \
+		or scene_path.ends_with("06_academy.json") \
+		or scene_path.ends_with("07_hq_briefing.json") \
+		or scene_path.ends_with("05_train_to_oboyan.json")
+
+	if not is_exempt_travel and int(Variables.get_variable("hq_briefed", 0)) == 1:
+		var h = clampi(int(Variables.get_variable("hunger", 100)) - 5, 0, 100)
+		var e = clampi(int(Variables.get_variable("energy", 100)) - 5, 0, 100)
+		Variables.add_variable("hunger", h)
+		Variables.add_variable("energy", e)
 		
 		if h <= 0 or e <= 0:
 			_handle_exhaustion()
@@ -592,6 +631,7 @@ func _on_node_clicked(scene_path: String) -> void:
 		var picked := _pick_random_event_type(true)
 		Variables.add_variable("random_event_type", picked)
 		Variables.add_variable("random_event_is_transit", 0)
+		Variables.add_variable("walked_today", 1)
 		scene_requested.emit(scene_path)
 		return
 
@@ -932,6 +972,10 @@ func _get_chibi_texture(chibi_id: String) -> String:
 		"danila": return "res://Characters/Danila/danila_neutral.png"
 		"worker": return "res://Characters/Worker/worker_neutral.png"
 		"boss": return "res://Characters/boss_of_factory/boss_of_factory_angry.png"
+		"commander": return "res://danilassets/characters/Polishcompany/PolishGeneral/chief_neutral.png"
+		"mario": return "res://danilassets/characters/Mario/povar_happy.png"
+		"shlomo": return "res://danilassets/characters/Evrey/shlomo_neutral.png"
+		"erika": return "res://danilassets/characters/Erika/erika_neutral.png"
 	return ""
 
 func _on_phone_pressed() -> void:
@@ -946,34 +990,77 @@ func _update_quest_banner() -> void:
 	var quest_label = get_node_or_null("%QuestLabel")
 	var quest_banner = get_node_or_null("%QuestBanner")
 	if not quest_label or not quest_banner: return
-	
-	if not manifest_data.has("locations"):
+
+	var goal_text := ""
+	var is_night := int(Variables.get_variable("current_time", 0)) == 3
+	var in_oboyan := current_location_id == "oboyan_center"
+
+	if not in_oboyan:
+		var academy_stage := int(Variables.get_variable("academy_stage", 0))
+		var hq_briefed := int(Variables.get_variable("hq_briefed", 0))
+		var factory_visits := int(Variables.get_variable("factory_visit_count", 0))
+		var heist_done := int(Variables.get_variable("factory_heist_done", 0))
+		var ticket_bought := int(Variables.get_variable("warsaw_ticket_bought", 0))
+		var worked_today := int(Variables.get_variable("factory_worked_today", 0))
+		var academy_done_today := int(Variables.get_variable("academy_done_today", 0))
+		var money := GameGlobal.player_money
+		var days_left := int(Variables.get_variable("days_left", -1))
+
+		if academy_stage < 5:
+			if is_night or academy_done_today == 1:
+				goal_text = "КВАРТИРА: ВЫСПАТЬСЯ ПЕРЕД НОВЫМ ДНЁМ АКАДЕМИИ (%d/5)" % academy_stage
+			else:
+				goal_text = "АКАДЕМИЯ РАЗВЕДКИ — ЭТАП %d/5" % (academy_stage + 1)
+		elif hq_briefed == 0:
+			if is_night:
+				goal_text = "КВАРТИРА: ВЫСПАТЬСЯ — УТРОМ В ШТАБ РАЗВЕДКИ"
+			else:
+				goal_text = "ШТАБ РАЗВЕДКИ — ПОЛУЧИТЬ ЗАДАНИЕ У ГЕНЕРАЛА"
+		elif heist_done == 1 and ticket_bought == 1:
+			goal_text = "ВОКЗАЛ — СРОЧНЫЙ ОТЪЕЗД В ОБОЯНЬ!"
+		elif is_night:
+			if factory_visits >= 1 and int(Variables.get_variable("bar_visited_today", 0)) == 0:
+				goal_text = "НОЧЬ: ЗАГЛЯНУТЬ В БАР ИЛИ ДОМОЙ СПАТЬ (ОСТ. ДН.: %d)" % max(days_left, 0)
+			else:
+				goal_text = "НОЧЬ: ВЕРНУТЬСЯ В КВАРТИРУ И ЛЕЧЬ СПАТЬ (ОСТ. ДН.: %d)" % max(days_left, 0)
+		elif heist_done == 0:
+			if worked_today == 0:
+				if int(Variables.get_variable("current_time", 0)) <= 1:
+					goal_text = "ЗАВОД ОБЛОМОВА (%d/6) • БИЛЕТ: %s" % [factory_visits, "КУПЛЕН" if ticket_bought == 1 else ("%d/60 zł" % money)]
+				else:
+					goal_text = "ЗАВОД ЗАКРЫТ ДО УТРА (%d/6) — ПОДРАБОТКА / ШЛОМО / СОН" % factory_visits
+			else:
+				if ticket_bought == 0 and money >= 60:
+					goal_text = "СМЕНА СДЕЛАНА (%d/6) — МОЖНО КУПИТЬ БИЛЕТ У ШЛОМО!" % factory_visits
+				else:
+					goal_text = "СМЕНА СДЕЛАНА (%d/6) — БАР / ПИЦЦЕРИЯ / СОН ДО ЗАВТРА" % factory_visits
+		else:
+			if money >= 60:
+				goal_text = "КОМПРОМАТ ДОБЫТ! КУПИТЬ БИЛЕТ У ШЛОМО (60 zł)"
+			else:
+				goal_text = "КОМПРОМАТ ДОБЫТ! НАКОПИТЬ НА БИЛЕТ ШЛОМО (%d/60 zł)" % money
+	else:
+		if is_night:
+			goal_text = "НОЧЬ В ОБОЯНИ — ВЕРНУТЬСЯ В ГОСТИНИЦУ И ВЫСПАТЬСЯ"
+		elif int(Variables.get_variable("oboyan_act1_done", 0)) == 0:
+			goal_text = "ПРИБЫТИЕ В ОБОЯНЬ — ЗАРЕГИСТРИРОВАТЬСЯ"
+		elif int(Variables.get_variable("oboyan_act2_done", 0)) == 0:
+			goal_text = "ВХОЖДЕНИЕ В ДОВЕРИЕ — БАР «У МИХАЛЫЧА»"
+		elif int(Variables.get_variable("oboyan_act3_done", 0)) == 0:
+			goal_text = "ОПАСНОСТЬ РАСКРЫТИЯ — ПРОВЕРКА ВОЛКОВА"
+		else:
+			goal_text = "ОПЕРАЦИЯ В ОБОЯНИ ЗАВЕРШЕНА"
+
+	if goal_text == "":
 		quest_banner.visible = false
 		return
-	
-	# Найти первый доступный main-квест
-	var quest_name := ""
-	for loc in manifest_data["locations"]:
-		if loc["id"] != current_location_id: continue
-		if not loc.has("nodes"): continue
-		for node in loc["nodes"]:
-			if node.get("priority", "") == "main":
-				if _check_requirements(node.get("requires", [])):
-					quest_name = node.get("name", "")
-					break
-		if quest_name != "": break
-	
-	if quest_name == "":
-		quest_banner.visible = false
-		return
-	
+
 	quest_banner.visible = true
-	quest_label.text = "📋 ЦЕЛЬ: " + quest_name.to_upper()
-	
-	# Анимация появления
+	quest_label.text = "📋 ЦЕЛЬ: " + goal_text
+
 	quest_banner.modulate.a = 0.0
 	var tw = create_tween()
-	tw.tween_property(quest_banner, "modulate:a", 1.0, 0.8).set_ease(Tween.EASE_OUT)
+	tw.tween_property(quest_banner, "modulate:a", 1.0, 0.5).set_ease(Tween.EASE_OUT)
 
 func _advance_time_action() -> void:
 	var time_idx = Variables.get_variable("current_time")
@@ -1041,7 +1128,14 @@ func _show_night_popup() -> void:
 	vbox.add_child(title)
 	
 	var desc = Label.new()
-	desc.text = "Всё закрыто. Иди домой и ложись спать."
+	var bar_open := (current_location_id == "warsaw_center" \
+		and int(Variables.get_variable("hq_briefed", 0)) == 1 \
+		and int(Variables.get_variable("factory_visit_count", 0)) >= 1 \
+		and int(Variables.get_variable("bar_visited_today", 0)) == 0)
+	if bar_open:
+		desc.text = "Дневные места закрыты. Можно заглянуть в бар «Три Короны» или вернуться домой выспаться."
+	else:
+		desc.text = "Всё закрыто. Возвращайся домой и ложись спать, чтобы начать новый день."
 	desc.add_theme_font_size_override("font_size", 16)
 	desc.add_theme_color_override("font_color", Color(0.6, 0.6, 0.8))
 	desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -1062,25 +1156,32 @@ func _show_night_popup() -> void:
 
 func _handle_exhaustion() -> void:
 	print("🚨 ОБМОРОК ОТ ИСТОЩЕНИЯ!")
-	# Сброс статов
-	Variables.add_variable("hunger", 50)
-	Variables.add_variable("energy", 50)
+	# Восстанавливаемся до следующего утра нового дня со сбросом дневных флагов
+	Variables.add_variable("hunger", 55)
+	Variables.add_variable("energy", 60)
 	
 	# Штраф денег (20%)
 	var penalty = int(GameGlobal.player_money * 0.2)
 	if penalty > 0:
-		GameGlobal.remove_money(penalty)
+		GameGlobal.remove_money(penalty, "Обокрали в обмороке")
 	
-	# Промотаем время на следующий день/период
-	var time_idx = Variables.get_variable("current_time", 0) + 1
-	if time_idx > 3:
-		time_idx = 0
-		Variables.add_variable("current_day", Variables.get_variable("current_day", 1) + 1)
-	Variables.add_variable("current_time", time_idx)
+	Variables.add_variable("current_time", 0)
+	Variables.add_variable("is_night", 0)
+	Variables.add_variable("current_day", int(Variables.get_variable("current_day", 1)) + 1)
+	for flag in ["factory_worked_today", "pizzeria_worked_today", "bar_visited_today", "cafe_visited_today", "casino_played_today", "walked_today", "academy_done_today", "home_activity_done"]:
+		Variables.add_variable(flag, 0)
 	
-	_update_weather_visuals_instant(time_idx)
+	if int(Variables.get_variable("accepted_johny", 0)) == 1 and int(Variables.get_variable("warsaw_prologue_done", 0)) == 0:
+		var dl := int(Variables.get_variable("days_left", 1)) - 1
+		Variables.add_variable("days_left", dl)
+		if dl <= 0:
+			scene_requested.emit("res://Story/00_Warsaw/failed_mission.json")
+			return
+	
+	_update_weather_visuals_instant(0)
 	_update_time_hud()
 	_refresh_map()
+	_update_quest_banner()
 	
 	# Визуальное уведомление
 	var panel = PanelContainer.new()
@@ -1224,13 +1325,29 @@ func _on_ambient_bark_timer_timeout() -> void:
 		bark_text = choice.t
 		bark_expr = choice.e
 	else:
-		var generic = [
-			{"t": "Надо подзаработать на билет до Обояни.", "e": "danila_determined_fabric"},
-			{"t": "Интересно, как там пацаны в детдоме?", "e": "sad"},
-			{"t": "Надо быть осторожнее, тут не все дружелюбные.", "e": "serious"},
-			{"t": "Воздух другой... Не такой, как дома.", "e": "neutral"},
-			{"t": "Иногда кажется, что за мной следят...", "e": "worried"}
-		]
+		var hq_briefed := int(Variables.get_variable("hq_briefed", 0)) == 1
+		var heist_done := int(Variables.get_variable("factory_heist_done", 0)) == 1
+		var generic: Array = []
+		if not hq_briefed:
+			generic = [
+				{"t": "Надо пройти эту безумную Академию до конца.", "e": "serious"},
+				{"t": "Интересно, как там пацаны в приюте Святого Лаврентия?", "e": "sad"},
+				{"t": "Листовка бродяги привела в реальную разведку... С ума сойти.", "e": "thinking"},
+				{"t": "Главное — не уснуть на тренировке у генерала.", "e": "worried"}
+			]
+		elif heist_done:
+			generic = [
+				{"t": "Компромат на руках. Пора рвать когти на вокзал, пока не накрыли!", "e": "worried"},
+				{"t": "Братва Обломова ищет меня по всему району. Нельзя медлить.", "e": "serious"},
+				{"t": "Билет у Шломо и ночной поезд до Обояни — вот мой выход.", "e": "thinking"}
+			]
+		else:
+			generic = [
+				{"t": "Смены на заводе и 60 злотых для Шломо — у меня ровно неделя.", "e": "danila_determined_fabric"},
+				{"t": "Бронислав явно что-то скрывает в своём кабинете на заводе.", "e": "serious"},
+				{"t": "Надо заглянуть к Марио или в кафе, если кончатся силы.", "e": "thinking"},
+				{"t": "Иногда кажется, что люди Обломова уже следят за мной...", "e": "worried"}
+			]
 		var choice = generic[randi() % generic.size()]
 		bark_text = choice.t
 		bark_expr = choice.e

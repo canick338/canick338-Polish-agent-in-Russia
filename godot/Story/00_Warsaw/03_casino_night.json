@@ -1,65 +1,43 @@
 [
     {
-        "character": "",
-        "text": "После работы рабочие собираются в углу цеха.",
-        "translation_key": "PREQUEL_DANILA_01b18447",
-        "type": "dialogue"
+        "args": [
+            "factory_inside",
+            ""
+        ],
+        "name": "background",
+        "type": "command"
     },
     {
         "character": "",
-        "text": "Несколько мужиков сидят за столом, играют в карты.",
-        "translation_key": "PREQUEL_DANILA_4f1678a0",
+        "text": "В тёмной подсобке за складом №4 работяги сдвигают два ящика с банками джема и раскладывают засаленную колоду карт.",
+        "type": "dialogue"
+    },
+    {
+        "character": "worker",
+        "side": "right",
+        "animation": "enter",
+        "expression": "neutral",
+        "text": "Эй, новичок! Заглянул на огонёк? Играем в 21 — набираем очки, кто ближе к двадцати одному, тот и забирает банк.",
         "type": "dialogue"
     },
     {
         "character": "danila",
-        "text": "Рабочие играют в карты...",
-        "translation_key": "PREQUEL_DANILA_f6f3657c",
-        "type": "dialogue"
-    },
-    {
-        "character": "",
-        "text": "Эй, новичок! Идёшь играть?",
-        "translation_key": "PREQUEL_DANILA_b773babd",
-        "type": "dialogue"
-    },
-    {
-        "character": "danila",
-        "text": "Карты? Я не очень умею...",
-        "translation_key": "PREQUEL_DANILA_b0af8cbb",
-        "type": "dialogue"
-    },
-    {
-        "character": "",
-        "text": "Ничего страшного! Простая игра - 21. Научим!",
-        "translation_key": "PREQUEL_DANILA_3ed84028",
-        "type": "dialogue"
-    },
-    {
-        "character": "",
-        "text": "Давай, садись! Развлечёмся после работы.",
-        "translation_key": "PREQUEL_DANILA_039ba583",
-        "type": "dialogue"
-    },
-    {
-        "character": "danila",
-        "text": "Хм... Может, стоит попробовать?",
-        "translation_key": "PREQUEL_DANILA_1135807b",
+        "side": "left",
+        "animation": "enter",
+        "expression": "casual_thinking",
+        "text": "(Мысли) Можно поднять быстрые злотые на билет — главное не спустить всю зарплату.",
         "type": "dialogue"
     },
     {
         "options": [
             {
+                "text": "Сыграть партию в 21",
                 "children": [
                     {
                         "character": "danila",
-                        "mood": "thinking_factory",
                         "side": "left",
-                        "text": "Ладно, почему бы и нет.",
-                        "type": "dialogue"
-                    },
-                    {
-                        "text": "Отлично! Садись!",
+                        "expression": "casual_smirk",
+                        "text": "Раздавай. Посмотрим, на чьей стороне сегодня удача.",
                         "type": "dialogue"
                     },
                     {
@@ -70,17 +48,6 @@
                         "type": "command"
                     },
                     {
-                        "text": "Рабочие объясняют правила: нужно набрать 21 очко или максимально близко.",
-                        "type": "dialogue"
-                    },
-                    {
-                        "character": "danila",
-                        "mood": "thinking_factory",
-                        "side": "left",
-                        "text": "Понял. Попробую.",
-                        "type": "dialogue"
-                    },
-                    {
                         "args": [
                             "card_game"
                         ],
@@ -88,120 +55,77 @@
                         "type": "command"
                     },
                     {
-                        "text": "Игра завершена.",
-                        "type": "dialogue"
-                    },
-                    {
                         "condition": "card_game_won>=1",
-                        "else": [
-                            {
-                                "character": "danila",
-                                "mood": "thinking_factory",
-                                "side": "left",
-                                "text": "Проиграл... Но было интересно.",
-                                "type": "dialogue"
-                            },
-                            {
-                                "text": "Ничего страшного! В следующий раз повезёт!",
-                                "type": "dialogue"
-                            },
-                            {
-                                "text": "Главное - научился. Завтра сыграем ещё!",
-                                "type": "dialogue"
-                            },
-                            {
-                                "character": "danila",
-                                "mood": "thinking_factory",
-                                "side": "left",
-                                "text": "Спасибо, ребята. Научили.",
-                                "type": "dialogue"
-                            },
-                            {
-                                "text": "Всегда пожалуйста! Мы тут часто играем после смены.",
-                                "type": "dialogue"
-                            }
-                        ],
+                        "type": "if",
                         "then": [
                             {
                                 "character": "danila",
-                                "mood": "tired_but_happy_factory",
                                 "side": "left",
-                                "text": "Выиграл! Неплохо получилось!",
+                                "expression": "casual_happy",
+                                "text": "Есть! Банк мой. Неплохая прибавка к командировочным.",
                                 "type": "dialogue"
                             },
                             {
-                                "text": "Молодец, новичок! Неплохо играешь!",
-                                "type": "dialogue"
-                            },
-                            {
-                                "text": "Да, для первого раза - отлично!",
-                                "type": "dialogue"
-                            },
-                            {
-                                "character": "danila",
-                                "mood": "thinking_factory",
-                                "side": "left",
-                                "text": "Спасибо, ребята. Было интересно.",
-                                "type": "dialogue"
-                            },
-                            {
-                                "text": "Завтра снова сыграем, если хочешь.",
-                                "type": "dialogue"
-                            },
-                            {
-                                "character": "danila",
-                                "mood": "tired_but_happy_factory",
-                                "side": "left",
-                                "text": "Конечно! Буду рад.",
+                                "character": "worker",
+                                "side": "right",
+                                "expression": "shocked",
+                                "text": "Ну ты даёшь, новичок! Обчистил нас, как заправский шулер! Заходи завтра — отыграемся.",
                                 "type": "dialogue"
                             }
                         ],
-                        "type": "if"
+                        "else": [
+                            {
+                                "character": "danila",
+                                "side": "left",
+                                "expression": "casual_tired",
+                                "text": "Чёрт... Сегодня карта не пошла.",
+                                "type": "dialogue"
+                            },
+                            {
+                                "character": "worker",
+                                "side": "right",
+                                "expression": "neutral",
+                                "text": "Не кисни, парень! В другой раз повезёт. Мы тут почти каждый день после смены.",
+                                "type": "dialogue"
+                            }
+                        ]
                     },
                     {
-                        "text": "Рабочие продолжают играть, а ты идёшь домой.",
-                        "type": "dialogue"
+                        "args": [
+                            "casino_played_today",
+                            1
+                        ],
+                        "name": "set",
+                        "type": "command"
                     },
                     {
-                        "character": "danila",
-                        "mood": "tired_but_happy_factory",
-                        "side": "left",
-                        "text": "Хорошие ребята. Может, здесь будет не так одиноко...",
-                        "type": "dialogue"
+                        "args": [
+                            "energy",
+                            "-10"
+                        ],
+                        "name": "set",
+                        "type": "command"
                     }
-                ],
-                "text": "Согласиться и сыграть"
+                ]
             },
             {
+                "text": "Вежливо отказаться и уйти",
                 "children": [
                     {
                         "character": "danila",
-                        "mood": "thinking_factory",
                         "side": "left",
-                        "text": "Спасибо за приглашение, но я устал. Может, в другой раз?",
+                        "expression": "casual_neutral",
+                        "text": "Не сегодня, мужики. Дела по горло, зайду в другой раз.",
                         "type": "dialogue"
                     },
                     {
-                        "text": "Понятно. Ничего страшного.",
-                        "type": "dialogue"
-                    },
-                    {
-                        "text": "Если захочешь - мы всегда здесь после смены.",
-                        "type": "dialogue"
-                    },
-                    {
-                        "character": "danila",
-                        "mood": "thinking_factory",
-                        "side": "left",
-                        "text": "Спасибо. Увидимся завтра.",
-                        "type": "dialogue"
-                    },
-                    {
-                        "text": "Ты уходишь, а рабочие продолжают играть.",
+                        "character": "worker",
+                        "side": "right",
+                        "expression": "neutral",
+                        "text": "Как знаешь. Если понадобятся быстрые злотые — знаешь, где нас искать.",
                         "type": "dialogue"
                     }
-                ],
-                "text": "Вежливо отказаться"
+                ]
             }
         ],
         "type": "choice"
@@ -214,141 +138,10 @@
         "type": "command"
     },
     {
-        "character": "",
-        "text": "Недели работы на заводе. Каждый день - тяжёлый труд.",
-        "translation_key": "PREQUEL_DANILA_1bef9a54",
-        "type": "dialogue"
-    },
-    {
-        "character": "danila",
-        "text": "Я устал. Очень устал.",
-        "translation_key": "PREQUEL_DANILA_c170181f",
-        "type": "dialogue"
-    },
-    {
-        "character": "",
-        "text": "Но я выжил. Заработал немного денег. Научился терпению.",
-        "translation_key": "PREQUEL_DANILA_829a073c",
-        "type": "dialogue"
-    },
-    {
-        "character": "danila",
-        "text": "Это было тяжело. Но я справился.",
-        "translation_key": "PREQUEL_DANILA_f18bf475",
-        "type": "dialogue"
-    },
-    {
         "args": [
-            "fade_out"
+            "WorldMap"
         ],
-        "name": "transition",
+        "name": "scene",
         "type": "command"
-    },
-    {
-        "args": [
-            "warsaw_metro",
-            ""
-        ],
-        "name": "background",
-        "type": "command"
-    },
-    {
-        "character": "",
-        "text": "Метро. Ежедневные поездки. Куда? Зачем?",
-        "translation_key": "PREQUEL_DANILA_644f7cba",
-        "type": "dialogue"
-    },
-    {
-        "character": "danila",
-        "text": "Я не знал, куда иду.",
-        "translation_key": "PREQUEL_DANILA_6a912cb9",
-        "type": "dialogue"
-    },
-    {
-        "character": "",
-        "text": "Но что-то внутри говорило: твоя судьба ещё не написана.",
-        "translation_key": "PREQUEL_DANILA_4d5492d2",
-        "type": "dialogue"
-    },
-    {
-        "character": "",
-        "text": "Однажды, в вагоне метро, он увидел плакат.",
-        "translation_key": "PREQUEL_DANILA_b4b163b4",
-        "type": "dialogue"
-    },
-    {
-        "character": "danila",
-        "text": "Школа офицеров польской разведки.",
-        "translation_key": "PREQUEL_DANILA_d377a286",
-        "type": "dialogue"
-    },
-    {
-        "character": "",
-        "text": "Сердце забилось чаще. Это было оно.",
-        "translation_key": "PREQUEL_DANILA_6b7c367f",
-        "type": "dialogue"
-    },
-    {
-        "character": "danila",
-        "text": "Судьба дала мне шанс.",
-        "translation_key": "PREQUEL_DANILA_07a25e85",
-        "type": "dialogue"
-    },
-    {
-        "args": [
-            "fade_out"
-        ],
-        "name": "transition",
-        "type": "command"
-    },
-    {
-        "args": [
-            "officer_school",
-            ""
-        ],
-        "name": "background",
-        "type": "command"
-    },
-    {
-        "character": "",
-        "text": "Экзамены. Тренировки. Жесткая дисциплина.",
-        "translation_key": "PREQUEL_DANILA_c1119399",
-        "type": "dialogue"
-    },
-    {
-        "character": "danila",
-        "text": "Я был готов. Готов ко всему.",
-        "translation_key": "PREQUEL_DANILA_d71aef30",
-        "type": "dialogue"
-    },
-    {
-        "character": "",
-        "text": "Сирота, который вырос на улицах, стал одним из лучших.",
-        "translation_key": "PREQUEL_DANILA_f9d35e4f",
-        "type": "dialogue"
-    },
-    {
-        "character": "danila",
-        "text": "Они научили меня быть невидимым. Собирать информацию. Действовать.",
-        "translation_key": "PREQUEL_DANILA_634d9d77",
-        "type": "dialogue"
-    },
-    {
-        "character": "",
-        "text": "Но главное - они дали мне цель. Принадлежность.",
-        "translation_key": "PREQUEL_DANILA_392639ea",
-        "type": "dialogue"
-    },
-    {
-        "character": "danila",
-        "text": "Я больше не был один.",
-        "translation_key": "PREQUEL_DANILA_a3c94ddf",
-        "type": "dialogue"
-    },
-    {
-        "character": "",
-        "text": "Годы обучения пролетели быстро.",
-        "translation_key": "PREQUEL_DANILA_3f970d9b",
-        "type": "dialogue"
     }
 ]

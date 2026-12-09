@@ -15,8 +15,8 @@ id = "mario"
 display_name = "Марио"
 bio = "Владелец пиццерии «У Марио». Импульсивный и эмоциональный сицилиец с пышными усами и громким голосом."
 age = 50
-scale_multiplier = 1.0
-position_offset = Vector2(0, 0)
+scale_multiplier = 1.24
+position_offset = Vector2(-45, -35)
 default_image = "neutral"
 images = {
 "neutral": ExtResource("2"),

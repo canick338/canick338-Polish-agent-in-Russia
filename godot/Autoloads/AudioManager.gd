@@ -25,6 +25,7 @@ const BUS_AMBIENCE := "Ambience"
 const BGM_WARSAW_CALM := "res://Assets/Audio/Music/WorldMap/Beauty_chosic.com_.ogg"
 const BGM_WARSAW_NOIR := "res://Assets/Audio/Music/Scenes/warsaw_noir.ogg"
 const BGM_SPY_GROOVE := "res://Assets/Audio/Music/Scenes/spy_groove.ogg"
+const BGM_PIZZERIA := "res://Assets/Audio/Music/Scenes/italian_tarantella.ogg"
 const BGM_INTRO_PULSE := "res://Assets/Audio/Music/Scenes/intro_detective_pulse.ogg"
 const BGM_MENU := "res://Assets/Audio/Music/Menu/menu.ogg"
 
@@ -60,7 +61,7 @@ const SCENE_BGM_MAP := {
 	"prequel_danila": BGM_WARSAW_NOIR,
 	# Comedic / Energetic Spy Groove (Instrumental Minus — zero vocal clash!)
 	"06_academy": BGM_SPY_GROOVE,
-	"09_pizzeria": BGM_SPY_GROOVE,
+	"09_pizzeria": BGM_PIZZERIA, # Authentic Italian Tarantella for Mario's Pizzeria
 	"03_casino_night": BGM_SPY_GROOVE,
 	"05_agent_awakening": BGM_SPY_GROOVE,
 	"01_briefing": BGM_SPY_GROOVE,
@@ -78,12 +79,16 @@ const BACKGROUND_AMBIENCE_MAP := {
 	"street_shop": AMB_SUNNY_COURTYARD,
 	"factory_exterior": AMB_SUNNY_COURTYARD,
 	"factory_street": AMB_SUNNY_COURTYARD,
+	"oboyan_square": AMB_SUNNY_COURTYARD,
 	# Wet dusk alleyway with puddles ONLY (gentle drizzle, NO heavy wind)
 	"polish_gateway": AMB_WARSAW_RAIN,
 	# Indoor environments
 	"polish_home": AMB_APARTMENT,
+	"oboyan_hotel": AMB_APARTMENT,
 	"polish_shop": AMB_ANTIQUE_SHOP,
 	"factory_inside": AMB_FACTORY,
+	"factory_line": AMB_FACTORY,
+	"factory_boilers": AMB_FACTORY,
 	"bar_inside": AMB_BAR_CAFE,
 	"pizzeria_inside": AMB_BAR_CAFE,
 	"cafe_interior": AMB_BAR_CAFE,
@@ -269,6 +274,51 @@ const SFX_EVENTS := {
 	"intro_focus_lock": {
 		"paths": ["res://Assets/Audio/SFX/Intro/intro_focus_lock.ogg"],
 		"vol": -5.5, "pitch_min": 0.98, "pitch_max": 1.03, "cooldown": 80
+	},
+	# Mario Emotional Stingers & Pizzeria Comedy FX
+	"mario_angry": {
+		"paths": ["res://Assets/Audio/SFX/Mario/mario_angry.ogg"],
+		"vol": -3.5, "pitch_min": 0.96, "pitch_max": 1.04, "cooldown": 180
+	},
+	"mario_fury_slam": {
+		"paths": ["res://Assets/Audio/SFX/Mario/mario_fury_slam.ogg"],
+		"vol": -1.5, "pitch_min": 0.97, "pitch_max": 1.03, "cooldown": 200
+	},
+	"mario_surprised": {
+		"paths": ["res://Assets/Audio/SFX/Mario/mario_surprised.ogg"],
+		"vol": -4.5, "pitch_min": 0.97, "pitch_max": 1.04, "cooldown": 180
+	},
+	"mario_panic": {
+		"paths": ["res://Assets/Audio/SFX/Mario/mario_panic.ogg"],
+		"vol": -3.0, "pitch_min": 0.96, "pitch_max": 1.04, "cooldown": 180
+	},
+	"mario_happy": {
+		"paths": ["res://Assets/Audio/SFX/Mario/mario_happy.ogg"],
+		"vol": -4.5, "pitch_min": 0.98, "pitch_max": 1.03, "cooldown": 180
+	},
+	"mario_suspicious": {
+		"paths": ["res://Assets/Audio/SFX/Mario/mario_suspicious.ogg"],
+		"vol": -5.0, "pitch_min": 0.98, "pitch_max": 1.02, "cooldown": 220
+	},
+	"mario_sad": {
+		"paths": ["res://Assets/Audio/SFX/Mario/mario_sad.ogg"],
+		"vol": -6.0, "pitch_min": 0.97, "pitch_max": 1.03, "cooldown": 220
+	},
+	"mario_dismiss": {
+		"paths": ["res://Assets/Audio/SFX/Mario/mario_dismiss.ogg"],
+		"vol": -5.5, "pitch_min": 0.96, "pitch_max": 1.04, "cooldown": 180
+	},
+	"pizzeria_rat_scurry": {
+		"paths": ["res://Assets/Audio/SFX/Mario/pizzeria_rat_scurry.ogg"],
+		"vol": -3.5, "pitch_min": 0.96, "pitch_max": 1.05, "cooldown": 200
+	},
+	"pizzeria_rider_kick": {
+		"paths": ["res://Assets/Audio/SFX/Mario/pizzeria_rider_kick.ogg"],
+		"vol": -1.0, "pitch_min": 0.98, "pitch_max": 1.02, "cooldown": 250
+	},
+	"pizzeria_ora_dough": {
+		"paths": ["res://Assets/Audio/SFX/Mario/pizzeria_ora_dough.ogg"],
+		"vol": -2.0, "pitch_min": 0.98, "pitch_max": 1.02, "cooldown": 250
 	},
 	# Card Game & Money (reuses real recorded Kenney boardgame Foley!)
 	"card_deal": {
@@ -764,6 +814,8 @@ func get_recommended_bgm_db(path: String) -> float:
 	if path == BGM_WARSAW_NOIR:
 		return -12.0
 	if path == BGM_SPY_GROOVE:
+		return -16.5
+	if path == BGM_PIZZERIA:
 		return -16.5
 	if path == BGM_WARSAW_CALM:
 		return -14.5

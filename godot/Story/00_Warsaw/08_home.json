@@ -12,30 +12,79 @@
         "side": "left",
         "animation": "enter",
         "expression": "casual_tired",
-        "text": "Моя съёмная конура. Мрачно, но крыша над головой есть.",
+        "text": "Моя съёмная конура. Скрипучий пол, ковёр на стене — зато тихо и никто не дышит в затылок.",
         "type": "dialogue",
         "event": {
             "name": "play_event",
             "args": [
-                "door_close"
+                "apartment_enter"
             ]
         }
     },
     {
-        "character": "danila",
-        "expression": "casual_thinking",
-        "text": "Сегодня день [current_day] из 7. Осталось [money] злотых. Нужно 60.",
-        "type": "dialogue"
+        "type": "if",
+        "condition": "hq_briefed==0",
+        "then": [
+            {
+                "type": "if",
+                "condition": "academy_stage<5",
+                "then": [
+                    {
+                        "character": "danila",
+                        "expression": "casual_thinking",
+                        "text": "(Мысли) Пройдено этапов в Академии: [academy_stage] из 5. Генерал выжимает все соки — без нормального сна завтра на полигоне я точно сдохну.",
+                        "type": "dialogue"
+                    }
+                ],
+                "else": [
+                    {
+                        "character": "danila",
+                        "expression": "casual_determined",
+                        "text": "(Мысли) Академия позади! Я официально Агент Ноль. Пора выспаться и явиться в Штаб Польской Разведки за настоящим заданием.",
+                        "type": "dialogue"
+                    }
+                ]
+            }
+        ],
+        "else": [
+            {
+                "type": "if",
+                "condition": "factory_heist_done==1 and warsaw_ticket_bought==1",
+                "then": [
+                    {
+                        "character": "danila",
+                        "expression": "casual_determined",
+                        "text": "(Мысли) Компромат с завода у меня, паспорт и билет от Шломо в кармане. Осталось дней: [days_left]. Пора на вокзал — поезд до Обояни ждёт!",
+                        "type": "dialogue"
+                    }
+                ],
+                "else": [
+                    {
+                        "character": "danila",
+                        "expression": "casual_thinking",
+                        "text": "(Мысли) Операция «Варшава» — день [current_day] из 7 (осталось дней: [days_left]). Смены на заводе: [factory_visit_count]/6. В кармане: [money] zł (нужно 60 zł для Шломо).",
+                        "type": "dialogue"
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "args": [
+            "home_menu"
+        ],
+        "name": "mark",
+        "type": "command"
     },
     {
         "options": [
             {
-                "text": "Лечь спать (Начнётся новый день)",
+                "text": "Лечь спать до утра (Восстановить 100% энергии и начать новый день)",
                 "children": [
                     {
                         "character": "danila",
                         "expression": "casual_tired",
-                        "text": "Всё... Сил больше нет. Завтра новый день.",
+                        "text": "Всё... Глаза слипаются. Завтра новый день — надо выспаться.",
                         "type": "dialogue"
                     },
                     {
@@ -48,40 +97,246 @@
                 ]
             },
             {
-                "text": "Проверить телефон",
+                "text": "Перекусить дома (5 zł за горячую лапшу, или хлеб бесплатно)",
                 "children": [
                     {
-                        "character": "danila",
-                        "expression": "casual_neutral",
-                        "text": "Посмотрю, что в телефоне...",
-                        "type": "dialogue",
-                        "event": {
-                            "name": "play_event",
-                            "args": [
-                                "phone_open"
-                            ]
-                        }
+                        "type": "if",
+                        "condition": "home_activity_done==1",
+                        "then": [
+                            {
+                                "character": "danila",
+                                "expression": "casual_neutral",
+                                "text": "(Мысли) Я уже сегодня возился на кухне — переводить продукты перед сном нет смысла.",
+                                "type": "dialogue"
+                            }
+                        ],
+                        "else": [
+                            {
+                                "args": [
+                                    "home_activity_done",
+                                    1
+                                ],
+                                "name": "set",
+                                "type": "command"
+                            },
+                            {
+                                "type": "if",
+                                "condition": "money>=5",
+                                "then": [
+                                    {
+                                        "args": [
+                                            "money",
+                                            "-5"
+                                        ],
+                                        "name": "set",
+                                        "type": "command"
+                                    },
+                                    {
+                                        "args": [
+                                            "hunger",
+                                            "+30"
+                                        ],
+                                        "name": "set",
+                                        "type": "command"
+                                    },
+                                    {
+                                        "args": [
+                                            "energy",
+                                            "+10"
+                                        ],
+                                        "name": "set",
+                                        "type": "command"
+                                    },
+                                    {
+                                        "character": "",
+                                        "text": "Данила кипятит старый чайник и заваривает пакет острой лапши быстрого приготовления. Пар согревает холодную кухню.",
+                                        "type": "dialogue",
+                                        "event": {
+                                            "name": "play_event",
+                                            "args": [
+                                                "cup_clink"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "character": "danila",
+                                        "expression": "casual_happy",
+                                        "text": "(Мысли) Не мишленовский ресторан, но горячий бульон творит чудеса. (+30 сытости, +10 энергии)",
+                                        "type": "dialogue"
+                                    }
+                                ],
+                                "else": [
+                                    {
+                                        "args": [
+                                            "hunger",
+                                            "+20"
+                                        ],
+                                        "name": "set",
+                                        "type": "command"
+                                    },
+                                    {
+                                        "character": "",
+                                        "text": "В кармане пусто, так что в ход идёт припрятанная краюха чёрствого хлеба и пустой кипяток.",
+                                        "type": "dialogue",
+                                        "event": {
+                                            "name": "play_event",
+                                            "args": [
+                                                "cup_clink"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "character": "danila",
+                                        "expression": "casual_sad",
+                                        "text": "(Мысли) Прямо как в приюте Святого Лаврентия. Но хотя бы живот перестал выть. (+20 сытости)",
+                                        "type": "dialogue"
+                                    }
+                                ]
+                            }
+                        ]
                     },
                     {
-                        "character": "danila",
-                        "expression": "casual_thinking",
-                        "text": "(Мысли) Надо проверить миссии и сообщения перед сном.",
-                        "type": "dialogue"
+                        "args": [
+                            "home_menu"
+                        ],
+                        "name": "jump",
+                        "type": "command"
                     }
                 ]
             },
             {
-                "text": "Выйти на карту",
+                "text": "Разобрать улики и набросать план операции",
+                "children": [
+                    {
+                        "type": "if",
+                        "condition": "hq_briefed==0",
+                        "then": [
+                            {
+                                "character": "danila",
+                                "expression": "casual_thinking",
+                                "text": "(Мысли) На столе лежит одна мятая листовка «Операция Белый Орёл». Сначала нужно закончить Академию и получить настоящее задание в Штабе.",
+                                "type": "dialogue"
+                            }
+                        ],
+                        "else": [
+                            {
+                                "character": "",
+                                "text": "Данила раскладывает на шатком столе блокнот, карту Варшавы и всё, что удалось нарыть за эти дни.",
+                                "type": "dialogue",
+                                "event": {
+                                    "name": "play_event",
+                                    "args": [
+                                        "paper_rustle"
+                                    ]
+                                }
+                            },
+                            {
+                                "type": "if",
+                                "condition": "factory_heist_done==1",
+                                "then": [
+                                    {
+                                        "character": "danila",
+                                        "expression": "casual_determined",
+                                        "text": "(Мысли) 1. Компромат на Карла Обломова уже у меня! Братва на заводе наверняка подняла тревогу — тянуть с отъездом нельзя.",
+                                        "type": "dialogue"
+                                    }
+                                ],
+                                "else": [
+                                    {
+                                        "character": "danila",
+                                        "expression": "casual_serious",
+                                        "text": "(Мысли) 1. Завод Обломова: отработано [factory_visit_count] из 6 смен. Надо ходить туда каждое утро или день, пока не доберусь до кабинета Бронислава и чёрной бухгалтерии.",
+                                        "type": "dialogue"
+                                    }
+                                ]
+                            },
+                            {
+                                "type": "if",
+                                "condition": "warsaw_ticket_bought==1",
+                                "then": [
+                                    {
+                                        "character": "danila",
+                                        "expression": "casual_happy",
+                                        "text": "(Мысли) 2. Билет на поезд и поддельный паспорт от Шломо уже в кармане. Как только закончу с заводом — сразу на вокзал.",
+                                        "type": "dialogue"
+                                    }
+                                ],
+                                "else": [
+                                    {
+                                        "character": "danila",
+                                        "expression": "casual_thinking",
+                                        "text": "(Мысли) 2. Связной Шломо ждёт 60 злотых за паспорт и билет (сейчас у меня [money] zł). Днём можно подрабатывать у Марио или на заводе.",
+                                        "type": "dialogue"
+                                    }
+                                ]
+                            },
+                            {
+                                "type": "if",
+                                "condition": "has_soviet_keychain==1",
+                                "then": [
+                                    {
+                                        "character": "danila",
+                                        "expression": "casual_thinking",
+                                        "text": "(Мысли) И этот жуткий светящийся брелок «Пропуск О-13» из промзоны... В Обояни он наверняка ещё всплывёт.",
+                                        "type": "dialogue"
+                                    }
+                                ],
+                                "else": []
+                            },
+                            {
+                                "type": "if",
+                                "condition": "home_activity_done==0",
+                                "then": [
+                                    {
+                                        "args": [
+                                            "home_activity_done",
+                                            1
+                                        ],
+                                        "name": "set",
+                                        "type": "command"
+                                    },
+                                    {
+                                        "args": [
+                                            "energy",
+                                            "+10"
+                                        ],
+                                        "name": "set",
+                                        "type": "command"
+                                    },
+                                    {
+                                        "character": "danila",
+                                        "expression": "casual_determined",
+                                        "text": "(Мысли) Когда всё разложено по полочкам, голова сразу светлеет. (+10 энергии)",
+                                        "type": "dialogue"
+                                    }
+                                ],
+                                "else": []
+                            }
+                        ]
+                    },
+                    {
+                        "args": [
+                            "home_menu"
+                        ],
+                        "name": "jump",
+                        "type": "command"
+                    }
+                ]
+            },
+            {
+                "text": "Выйти на карту (Без траты времени)",
                 "children": [
                     {
                         "character": "danila",
                         "expression": "casual_neutral",
-                        "text": "Нет, ещё рано. Пора за дело.",
+                        "text": "Ладно, рано залеживаться. Пора в город.",
                         "type": "dialogue"
                     },
                     {
-                        "args": [],
-                        "name": "end_scene",
+                        "args": [
+                            "WorldMap"
+                        ],
+                        "name": "scene",
                         "type": "command"
                     }
                 ]

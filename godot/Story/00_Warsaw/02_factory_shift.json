@@ -573,6 +573,14 @@
 				"type": "command"
 			},
 			{
+				"name": "set",
+				"args": [
+					"factory_worked_today",
+					1
+				],
+				"type": "command"
+			},
+			{
 				"name": "transition",
 				"args": [
 					"fade_out"
@@ -824,6 +832,22 @@
 						"type": "command"
 					},
 					{
+						"name": "set",
+						"args": [
+							"oblomov_secret_found",
+							1
+						],
+						"type": "command"
+					},
+					{
+						"name": "set",
+						"args": [
+							"factory_worked_today",
+							1
+						],
+						"type": "command"
+					},
+					{
 						"name": "transition",
 						"args": [
 							"fade_out"
@@ -858,7 +882,7 @@
 					{
 						"name": "background",
 						"args": [
-							"factory_inside",
+							"factory_line",
 							""
 						],
 						"type": "command"
@@ -998,6 +1022,14 @@
 						"args": [
 							"factory_visit_count",
 							5
+						],
+						"type": "command"
+					},
+					{
+						"name": "set",
+						"args": [
+							"factory_worked_today",
+							1
 						],
 						"type": "command"
 					},
@@ -1291,6 +1323,14 @@
 						"type": "command"
 					},
 					{
+						"name": "set",
+						"args": [
+							"factory_worked_today",
+							1
+						],
+						"type": "command"
+					},
+					{
 						"name": "transition",
 						"args": [
 							"fade_out"
@@ -1325,7 +1365,7 @@
 					{
 						"name": "background",
 						"args": [
-							"factory_inside",
+							"factory_boilers",
 							""
 						],
 						"type": "command"
@@ -1543,6 +1583,14 @@
 						"type": "command"
 					},
 					{
+						"name": "set",
+						"args": [
+							"factory_worked_today",
+							1
+						],
+						"type": "command"
+					},
+					{
 						"name": "transition",
 						"args": [
 							"fade_out"
@@ -1606,7 +1654,7 @@
 					{
 						"name": "background",
 						"args": [
-							"factory_inside",
+							"factory_boilers",
 							""
 						],
 						"type": "command"
@@ -1831,6 +1879,14 @@
 						"args": [
 							"factory_visit_count",
 							2
+						],
+						"type": "command"
+					},
+					{
+						"name": "set",
+						"args": [
+							"factory_worked_today",
+							1
 						],
 						"type": "command"
 					},

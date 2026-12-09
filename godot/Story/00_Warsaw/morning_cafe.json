@@ -107,5 +107,20 @@
         "expression": "casual_neutral",
         "text": "Неплохой кофе. По крайней мере, живот не бурчит.",
         "type": "dialogue"
+    },
+    {
+        "args": [
+            "cafe_visited_today",
+            1
+        ],
+        "name": "set",
+        "type": "command"
+    },
+    {
+        "args": [
+            "WorldMap"
+        ],
+        "name": "scene",
+        "type": "command"
     }
 ]

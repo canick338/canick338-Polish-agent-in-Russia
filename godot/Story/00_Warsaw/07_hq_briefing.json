@@ -312,6 +312,13 @@
         "character": "chief",
         "side": "right",
         "expression": "chief_neutral",
+        "text": "Запомни сроки: у тебя ровно НЕДЕЛЯ — семь дней! За эти семь дней ты должен отработать прикрытие на заводе, вытащить компромат на Обломова, накопить 60 злотых для Шломо и сесть на поезд до Обояни.",
+        "type": "dialogue"
+    },
+    {
+        "character": "chief",
+        "side": "right",
+        "expression": "chief_neutral",
         "text": "Ступай, Агент Ноль. И постарайся не сдохнуть от переработок до того, как купишь билет. Варшава — жестокий город.",
         "type": "dialogue"
     },
@@ -325,12 +332,20 @@
     {
         "character": "danila",
         "expression": "tired",
-        "text": "(Мысли) Что ж... Жизнь шпиона оказалась не такой гламурной, как в кино. Пора открывать карту города и искать этот проклятый завод.",
+        "text": "(Мысли) Что ж... Неделя на всё про всё: компромат с завода и 60 злотых для Шломо. Пора открывать карту города и начинать первый день операции.",
         "type": "dialogue"
     },
     {
         "args": [
             "factory_visit_count",
+            0
+        ],
+        "name": "set",
+        "type": "command"
+    },
+    {
+        "args": [
+            "factory_heist_done",
             0
         ],
         "name": "set",
@@ -348,6 +363,118 @@
         "args": [
             "hq_briefed",
             1
+        ],
+        "name": "set",
+        "type": "command"
+    },
+    {
+        "args": [
+            "accepted_johny",
+            1
+        ],
+        "name": "set",
+        "type": "command"
+    },
+    {
+        "args": [
+            "days_left",
+            7
+        ],
+        "name": "set",
+        "type": "command"
+    },
+    {
+        "args": [
+            "current_day",
+            1
+        ],
+        "name": "set",
+        "type": "command"
+    },
+    {
+        "args": [
+            "current_time",
+            0
+        ],
+        "name": "set",
+        "type": "command"
+    },
+    {
+        "args": [
+            "is_night",
+            0
+        ],
+        "name": "set",
+        "type": "command"
+    },
+    {
+        "args": [
+            "energy",
+            100
+        ],
+        "name": "set",
+        "type": "command"
+    },
+    {
+        "args": [
+            "hunger",
+            100
+        ],
+        "name": "set",
+        "type": "command"
+    },
+    {
+        "args": [
+            "factory_worked_today",
+            0
+        ],
+        "name": "set",
+        "type": "command"
+    },
+    {
+        "args": [
+            "pizzeria_worked_today",
+            0
+        ],
+        "name": "set",
+        "type": "command"
+    },
+    {
+        "args": [
+            "bar_visited_today",
+            0
+        ],
+        "name": "set",
+        "type": "command"
+    },
+    {
+        "args": [
+            "cafe_visited_today",
+            0
+        ],
+        "name": "set",
+        "type": "command"
+    },
+    {
+        "args": [
+            "casino_played_today",
+            0
+        ],
+        "name": "set",
+        "type": "command"
+    },
+    {
+        "args": [
+            "walked_today",
+            0
+        ],
+        "name": "set",
+        "type": "command"
+    },
+    {
+        "args": [
+            "home_activity_done",
+            0
         ],
         "name": "set",
         "type": "command"

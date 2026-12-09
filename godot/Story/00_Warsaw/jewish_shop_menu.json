@@ -78,7 +78,7 @@
                             {
                                 "character": "jew",
                                 "side": "right",
-                                "expression": "surprised",
+                                "expression": "worried",
                                 "text": "Вейзмир... У тебя не хватает злотых. Я, конечно, добрый еврей, но благотворительностью не занимаюсь. Возвращайся, когда накопишь 60.",
                                 "type": "dialogue"
                             },
@@ -202,7 +202,7 @@
                             {
                                 "character": "jew",
                                 "side": "right",
-                                "expression": "neutral",
+                                "expression": "angry",
                                 "text": "Даже на банку газировки не хватает? Иди поработай.",
                                 "type": "dialogue"
                             },

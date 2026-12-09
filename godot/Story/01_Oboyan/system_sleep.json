@@ -15,6 +15,11 @@
 		"type": "command"
 	},
 	{
+		"args": ["is_night", 0],
+		"name": "set",
+		"type": "command"
+	},
+	{
 		"args": ["current_day", "+1"],
 		"name": "set",
 		"type": "command"

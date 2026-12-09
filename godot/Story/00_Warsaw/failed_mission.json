@@ -16,7 +16,7 @@
     },
     {
         "character": "",
-        "text": "Данила выходит на улицу. Очередной серый день.",
+        "text": "Данила выходит на улицу. Очередной серый варшавский день — но у подъезда уже стоит чёрная «Волга» без номеров.",
         "type": "dialogue"
     },
     {
@@ -24,39 +24,166 @@
         "side": "right",
         "animation": "enter",
         "expression": "chief_neutral",
-        "text": "Агент Марек. Время вышло.",
+        "text": "Агент Ноль. Неделя вышла.",
         "type": "dialogue"
     },
     {
         "character": "danila",
-        "text": "Генерал?! Я... я почти собрал деньги. Мне нужен ещё один день!",
+        "side": "left",
+        "expression": "casual_worried",
+        "text": "Генерал?! Я... я почти собрал всё! Мне нужен ещё один день!",
         "type": "dialogue"
     },
     {
         "character": "chief",
+        "side": "right",
         "expression": "chief_crazy_pointing",
-        "text": "В разведке нет слова 'почти'! Ты провалил прикрытие и подвёл страну.",
+        "text": "В разведке нет слова «почти»! Люди Обломова уже свернули партию, а ты провалил сроки и подвёл Польшу!",
         "type": "dialogue"
     },
     {
         "character": "",
-        "text": "Генерал достаёт пистолет с глушителем.",
+        "text": "Генерал с тяжёлым вздохом достаёт пистолет с глушителем — и откидывает затвор.",
         "type": "dialogue"
     },
     {
         "character": "chief",
+        "side": "right",
         "expression": "chief_neutral",
-        "text": "Жаль. Ты подавал надежды.",
+        "text": "Жаль. Ты подавал надежды. Придётся списать тебя на учениях.",
         "type": "dialogue"
     },
     {
         "character": "",
-        "text": "*Глухой хлопок*",
-        "type": "dialogue"
+        "text": "*Глухой хлопок — экран гаснет.*",
+        "type": "dialogue",
+        "event": {
+            "name": "shake_and_play_event",
+            "args": [
+                0.7,
+                "heavy_thud"
+            ]
+        }
     },
     {
-        "args": [],
-        "name": "restart_scene",
-        "type": "command"
+        "options": [
+            {
+                "text": "Переиграть варшавскую неделю (сброс таймера на 7 дней)",
+                "children": [
+                    {
+                        "args": [
+                            "current_day",
+                            1
+                        ],
+                        "name": "set",
+                        "type": "command"
+                    },
+                    {
+                        "args": [
+                            "days_left",
+                            7
+                        ],
+                        "name": "set",
+                        "type": "command"
+                    },
+                    {
+                        "args": [
+                            "current_time",
+                            0
+                        ],
+                        "name": "set",
+                        "type": "command"
+                    },
+                    {
+                        "args": [
+                            "is_night",
+                            0
+                        ],
+                        "name": "set",
+                        "type": "command"
+                    },
+                    {
+                        "args": [
+                            "energy",
+                            100
+                        ],
+                        "name": "set",
+                        "type": "command"
+                    },
+                    {
+                        "args": [
+                            "hunger",
+                            100
+                        ],
+                        "name": "set",
+                        "type": "command"
+                    },
+                    {
+                        "args": [
+                            "factory_worked_today",
+                            0
+                        ],
+                        "name": "set",
+                        "type": "command"
+                    },
+                    {
+                        "args": [
+                            "pizzeria_worked_today",
+                            0
+                        ],
+                        "name": "set",
+                        "type": "command"
+                    },
+                    {
+                        "args": [
+                            "bar_visited_today",
+                            0
+                        ],
+                        "name": "set",
+                        "type": "command"
+                    },
+                    {
+                        "args": [
+                            "cafe_visited_today",
+                            0
+                        ],
+                        "name": "set",
+                        "type": "command"
+                    },
+                    {
+                        "args": [
+                            "casino_played_today",
+                            0
+                        ],
+                        "name": "set",
+                        "type": "command"
+                    },
+                    {
+                        "args": [
+                            "walked_today",
+                            0
+                        ],
+                        "name": "set",
+                        "type": "command"
+                    },
+                    {
+                        "args": [
+                            "home_activity_done",
+                            0
+                        ],
+                        "name": "set",
+                        "type": "command"
+                    },
+                    {
+                        "args": [
+                            "WorldMap"
+                        ],
+                        "name": "scene",
+                        "type": "command"
+                    }
+                ]
+            }
+        ],
+        "type": "choice"
     }
 ]
