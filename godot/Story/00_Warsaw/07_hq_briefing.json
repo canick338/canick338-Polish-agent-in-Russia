@@ -35,10 +35,17 @@
         "args": [
             "res://danilassets/location/PolishSecretOffice/cg_chief_workout.jpg",
             "breathing",
-            1.2
+            0.9
         ],
         "name": "cinematic",
-        "type": "command"
+        "type": "command",
+        "event": {
+            "name": "play_music",
+            "args": [
+                "res://Assets/Audio/Music/Scenes/spy_groove.ogg",
+                0.8
+            ]
+        }
     },
     {
         "character": "",
@@ -74,6 +81,7 @@
     },
     {
         "character": "danila",
+        "side": "left",
         "expression": "neutral",
         "text": "Так точно, сэр. Я прошёл базовую подготовку и готов к первому настоящему заданию. Надеюсь, оно не связано с метанием шаурмы.",
         "type": "dialogue"
@@ -82,30 +90,101 @@
         "character": "chief",
         "side": "right",
         "expression": "chief_sweating_proud",
-        "text": "Отличный настрой, салага. Сарказм — признак живого ума. Слушай меня предельно внимательно, повторять не буду. Садись.",
+        "text": "Отличный настрой, салага. Сарказм — признак живого ума.",
         "type": "dialogue"
+    },
+    {
+        "type": "if",
+        "condition": "agent_credo==1",
+        "then": [
+            {
+                "character": "chief",
+                "side": "right",
+                "expression": "chief_smile",
+                "text": "Ты сказал на присяге, что пришёл за деньгами и без иллюзий. Что ж — в этой операции денег в кассе нет, зато иллюзии сгорят на первом же часе.",
+                "type": "dialogue"
+            }
+        ],
+        "elif": [
+            {
+                "condition": "agent_credo==2",
+                "then": [
+                    {
+                        "character": "chief",
+                        "side": "right",
+                        "expression": "chief_neutral",
+                        "text": "Ты хотел увидеть всю шахматную доску, Агент Ноль? Сейчас я покажу тебе фигуру, которая сметает с неё всех остальных.",
+                        "type": "dialogue"
+                    }
+                ]
+            },
+            {
+                "condition": "agent_credo==3",
+                "then": [
+                    {
+                        "character": "chief",
+                        "side": "right",
+                        "expression": "chief_smile",
+                        "text": "Ты пообещал, что никогда больше не вернёшься на дно. Прекрасно. Потому что задание, которое ты сейчас получишь, проверит это обещание на прочность.",
+                        "type": "dialogue"
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "character": "chief",
+        "side": "right",
+        "expression": "chief_serious_dark",
+        "text": "А теперь забудь про шутки. Слушай меня предельно внимательно, повторять не буду. Садись.",
+        "type": "dialogue",
+        "event": {
+            "name": "stop_music",
+            "args": [
+                0.65
+            ]
+        }
+    },
+    {
+        "args": [
+            "fade_out"
+        ],
+        "name": "transition",
+        "type": "command"
+    },
+    {
+        "args": [
+            0.55
+        ],
+        "name": "wait",
+        "type": "command",
+        "event": {
+            "name": "play_event",
+            "args": [
+                "lighter_smoke"
+            ]
+        }
     },
     {
         "args": [
             "res://danilassets/location/PolishSecretOffice/cg_chief_smoke_portraits.jpg",
-            "zoom_in",
-            1.5
+            "slow_zoom",
+            1.35
         ],
         "name": "cinematic",
-        "type": "command"
+        "type": "command",
+        "event": {
+            "name": "play_music",
+            "args": [
+                "res://Assets/Audio/Music/Scenes/intro_detective_pulse.ogg",
+                0.9
+            ]
+        }
     },
     {
         "character": "",
-        "text": "Генерал обходит стол, закуривает толстую сигарету без фильтра и выпускает облако едкого дыма прямо в лица исторических деятелей на портретах.",
+        "text": "В тишине бункера щёлкает латунная зажигалка. Генерал обходит стол, прикуривает толстую сигарету без фильтра и выпускает облако едкого дыма прямо в лица исторических деятелей на портретах.",
         "type": "dialogue"
-    },
-    {
-        "args": [
-            "intelligence_hq",
-            ""
-        ],
-        "name": "background",
-        "type": "command"
     },
     {
         "character": "chief",
@@ -117,8 +196,24 @@
     {
         "character": "chief",
         "side": "right",
-        "expression": "chief_serious_dark",
-        "text": "Мы подозреваем, что за этим может стоять некий Карл Обломов. Русский бизнесмен новой формации. Формально он чист как стекло, но вокруг него происходят очень странные вещи.",
+        "expression": "chief_smoking",
+        "text": "Мы подозреваем, что за этим стоит некий Карл Обломов. Русский бизнесмен новой формации. Формально он чист как стекло, но вокруг него происходят очень странные вещи.",
+        "type": "dialogue"
+    },
+    {
+        "args": [
+            "intelligence_hq",
+            ""
+        ],
+        "name": "background",
+        "type": "command"
+    },
+    {
+        "character": "danila",
+        "side": "left",
+        "animation": "enter",
+        "expression": "serious",
+        "text": "(Мысли) Генерал даже в подвале держит сигарету так, будто собирается развязать холодную войну. И судя по его лицу — дело действительно грязное.",
         "type": "dialogue"
     },
     {
@@ -174,7 +269,13 @@
         "side": "right",
         "expression": "chief_furious",
         "text": "И что хуже всего — он пьёт ЧАЙ! Элитный чёрный чай с крупным листом! В то время как истинные европейские патриоты пьют чёрный кофе и водку из горла!",
-        "type": "dialogue"
+        "type": "dialogue",
+        "event": {
+            "name": "shake_camera",
+            "args": [
+                0.35
+            ]
+        }
     },
     {
         "character": "danila",
@@ -198,7 +299,14 @@
     {
         "character": "",
         "text": "Генерал открывает ящик стола и достаёт оттуда странного вида устройство.",
-        "type": "dialogue"
+        "type": "dialogue",
+        "event": {
+            "name": "play_music",
+            "args": [
+                "res://Assets/Audio/Music/Scenes/spy_groove.ogg",
+                1.2
+            ]
+        }
     },
     {
         "character": "chief",
@@ -346,7 +454,16 @@
         "side": "right",
         "expression": "chief_serious_dark",
         "text": "Запомни сроки: у тебя ровно НЕДЕЛЯ — семь дней! За эти семь дней ты должен отработать прикрытие на заводе, вытащить компромат на Обломова, накопить 60 злотых для Шломо и сесть на поезд до Обояни.",
-        "type": "dialogue"
+        "type": "dialogue",
+        "event": {
+            "name": "shake_music_and_event",
+            "args": [
+                0.35,
+                "res://Assets/Audio/Music/Scenes/intro_detective_pulse.ogg",
+                0.85,
+                "intro_bass_drop"
+            ]
+        }
     },
     {
         "character": "chief",

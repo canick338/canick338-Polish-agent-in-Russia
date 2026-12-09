@@ -34,6 +34,7 @@ var _dialogue_history: Array[Dictionary] = []
 
 
 func _ready() -> void:
+	clip_contents = true
 	add_to_group("ScenePlayer")
 
 
@@ -118,7 +119,28 @@ func run_scene(start_key: int = 0, restored_background: String = "") -> void:
 						var target_db := float(evt_args[2]) if evt_args.size() > 2 else AudioManager.get_recommended_bgm_db(track_path)
 						AudioManager.play_bgm(track_path, fade_s, target_db)
 				elif evt_name == "stop_music" or evt_name == "stop_bgm":
-					AudioManager.stop_bgm()
+					var fade_s := float(evt_args[0]) if evt_args.size() > 0 else AudioManager.CROSSFADE_TIME
+					AudioManager.stop_bgm(fade_s)
+				elif evt_name == "music_and_event":
+					var track_path := str(evt_args[0]) if evt_args.size() > 0 else ""
+					var fade_s := float(evt_args[1]) if evt_args.size() > 1 else AudioManager.CROSSFADE_TIME
+					if track_path == "":
+						AudioManager.stop_bgm(fade_s)
+					else:
+						AudioManager.play_bgm(track_path, fade_s, AudioManager.get_recommended_bgm_db(track_path))
+					if evt_args.size() > 2 and str(evt_args[2]) != "":
+						AudioManager.play_event(str(evt_args[2]))
+				elif evt_name == "shake_music_and_event":
+					var intensity := float(evt_args[0]) if evt_args.size() > 0 else 0.5
+					var track_path := str(evt_args[1]) if evt_args.size() > 1 else ""
+					var fade_s := float(evt_args[2]) if evt_args.size() > 2 else AudioManager.CROSSFADE_TIME
+					_trigger_screen_shake(intensity)
+					if track_path == "":
+						AudioManager.stop_bgm(fade_s)
+					else:
+						AudioManager.play_bgm(track_path, fade_s, AudioManager.get_recommended_bgm_db(track_path))
+					if evt_args.size() > 3 and str(evt_args[3]) != "":
+						AudioManager.play_event(str(evt_args[3]))
 				elif evt_name == "play_sfx":
 					if evt_args.size() > 0:
 						var vol = float(evt_args[1]) if evt_args.size() > 1 else -5.0
@@ -145,18 +167,26 @@ func run_scene(start_key: int = 0, restored_background: String = "") -> void:
 
 		if node is SceneTranspiler.BackgroundCommandNode:
 			_apply_background(node.background)
-			
+
+			# Hide cinematic layer BEFORE running fade_in so old CG never flashes during background fade-in!
+			var screen_black: bool = ($ColorRect and $ColorRect.modulate.a > 0.9)
+			if _cinematic_layer and _cinematic_layer.visible:
+				if screen_black:
+					_cinematic_layer.hide()
+					_cinematic_layer.reset_layer()
+				else:
+					await _cinematic_layer.fade_out_and_hide(0.45)
+					if not is_inside_tree():
+						return
+
 			# Handle transition if specified
 			if "transition" in node and node.transition != "" and TRANSITIONS.has(node.transition):
-				call(TRANSITIONS[node.transition])
-				await self.transition_finished
-				if not is_inside_tree():
-					return
-				
-			# Hide cinematic layer if we transition to a regular background
-			if _cinematic_layer and _cinematic_layer.visible:
-				_cinematic_layer.hide()
-				_cinematic_layer.stop_idle()
+				var skip_redundant_fade_in: bool = (node.transition == "fade_in" and $ColorRect and $ColorRect.modulate.a < 0.1)
+				if not skip_redundant_fade_in:
+					call(TRANSITIONS[node.transition])
+					await self.transition_finished
+					if not is_inside_tree():
+						return
 
 		# Displaying a character (or balancing both sprites when the narrator speaks).
 		var has_speaker: bool = ("character" in node and node.character != "" and character != null)
@@ -181,8 +211,11 @@ func run_scene(start_key: int = 0, restored_background: String = "") -> void:
 			if not is_inside_tree():
 				return
 			
-			if not _text_box.visible:
+			if not _text_box.visible or _text_box.self_modulate.a < 0.5:
 				_text_box.show()
+				await _text_box.fade_in_async()
+				if not is_inside_tree():
+					return
 			await get_tree().process_frame
 			if not is_inside_tree():
 				return
@@ -210,14 +243,17 @@ func run_scene(start_key: int = 0, restored_background: String = "") -> void:
 		# Transition animation.
 		elif node is SceneTranspiler.TransitionCommandNode:
 			if node.transition != "" and TRANSITIONS.has(node.transition):
-				AudioManager.play_event("transition_fade")
-				call(TRANSITIONS[node.transition])
-				if node.transition == "fade_out" and _character_displayer != null:
-					if not (_cinematic_layer and _cinematic_layer.visible):
-						_character_displayer.clear_characters()
-				await self.transition_finished
-				if not is_inside_tree():
-					return
+				# Prevent duplicate fade_in flash/sound if a cinematic reveal already lifted the black curtain!
+				var already_visible: bool = (node.transition == "fade_in" and $ColorRect and $ColorRect.modulate.a < 0.1)
+				if not already_visible:
+					AudioManager.play_event("transition_fade")
+					call(TRANSITIONS[node.transition])
+					if node.transition == "fade_out" and _character_displayer != null:
+						if not (_cinematic_layer and _cinematic_layer.visible):
+							_character_displayer.clear_characters()
+					await self.transition_finished
+					if not is_inside_tree():
+						return
 			key = node.next
 
 		# Cutscene video playback
@@ -382,14 +418,17 @@ func _trigger_screen_shake(intensity: float = 1.0) -> void:
 		_cinematic_layer.trigger_impact(intensity)
 		return
 	var target: Control = _background if _background else self
-	var base_pos := target.position
-	var mag := 14.0 * clampf(intensity, 0.2, 3.0)
+	target.pivot_offset = target.size * 0.5
+	var base_pos := Vector2.ZERO
+	var mag := clampf(14.0 * intensity, 4.0, 32.0)
+	target.scale = Vector2(1.06, 1.06)
 	var tw := create_tween()
 	for i in range(6):
 		var decay := 1.0 - (float(i) / 6.0)
 		var off := Vector2(randf_range(-mag, mag) * decay, randf_range(-mag, mag) * decay)
 		tw.tween_property(target, "position", base_pos + off, 0.04)
 	tw.tween_property(target, "position", base_pos, 0.05)
+	tw.parallel().tween_property(target, "scale", Vector2.ONE, 0.08)
 
 
 func load_scene(dialogue: SceneTranspiler.DialogueTree) -> void:
@@ -571,83 +610,103 @@ func _play_factory_jam_game() -> void:
 
 
 func _play_cinematic(node: SceneTranspiler.CinematicCommandNode) -> void:
-	"""Plays a cinematic effect on the Cinematic Layer."""
-	# 1. Instantiate layer if needed
+	"""Plays a cinematic CG reveal and camera motion on the Cinematic Layer."""
+	# 1. Instantiate layer if needed (placed above CharacterDisplayer, below TextBox & Fade ColorRect)
 	if not _cinematic_layer:
 		_cinematic_layer = CINEMATIC_LAYER_SCENE.instantiate()
-		# Add BEHIND the text box but ABOVE the background
-		# Assuming textbox is high in z-index or last in tree.
-		# Let's add it before textbox to be safe
 		add_child(_cinematic_layer)
-		# Move to be before textbox if possible, or just add.
-		# TextureRects draw order depends on tree order.
 		if _text_box:
 			move_child(_cinematic_layer, _text_box.get_index())
-	
+
+	var is_screen_black: bool = ($ColorRect and $ColorRect.modulate.a > 0.9)
+
+	# Hide stale dialogue box cleanly during a timed new-CG reveal so the player enjoys unobstructed artwork
+	if node.image_path != "" and node.duration > 0.0 and _text_box:
+		_text_box.set_input_blocked(true)
+		if not is_screen_black and _text_box.visible and _text_box.self_modulate.a > 0.1:
+			await _text_box.fade_out_async()
+			if not is_inside_tree():
+				return
+			_text_box.hide()
+
 	if not _cinematic_layer.visible:
 		_cinematic_layer.show()
-	
-	# 2. Show Image
+
+	# 2. Show Image (instant behind black curtain, smooth fade otherwise)
 	if node.image_path != "":
-		_cinematic_layer.show_image(node.image_path)
+		_cinematic_layer.show_image(node.image_path, 0.65, is_screen_black)
 		if "cg_intel_brochure" in node.image_path and has_node("/root/AudioManager"):
 			AudioManager.play_event("paper_rustle")
 		if "cg_intel_brochure" in node.image_path and has_node("/root/GameGlobal"):
 			if not GameGlobal.is_photo_unlocked("photo_intel_brochure"):
 				GameGlobal.unlock_photo("photo_intel_brochure")
 		if has_node("/root/GameGlobal"):
-			for cg_key in {
+			var cg_photo_map := {
 				"cg_chief_workout": "photo_chief_workout",
 				"cg_chief_kebab_throw": "photo_chief_kebab",
 				"cg_chief_smoke_portraits": "photo_chief_smoke"
-			}:
+			}
+			for cg_key in cg_photo_map:
 				if cg_key in node.image_path:
-					var pid: String = {
-						"cg_chief_workout": "photo_chief_workout",
-						"cg_chief_kebab_throw": "photo_chief_kebab",
-						"cg_chief_smoke_portraits": "photo_chief_smoke"
-					}[cg_key]
+					var pid: String = cg_photo_map[cg_key]
 					if not GameGlobal.is_photo_unlocked(pid):
 						GameGlobal.unlock_photo(pid)
-	
-	# 3. Apply Effect (Idle/Action)
-	if node.effect != "":
-		# Check if it's a movement command (zoom/pan) or idle
-		
-		# --- Idle Effects ---
+
+	# 3. Apply Continuous Effects (Idle / Smooth Ken Burns / Camera Move)
+	var is_deferred_burst: bool = is_screen_black and (node.effect == "impact" or node.effect.begins_with("flash"))
+	if node.effect != "" and not is_deferred_burst:
 		if node.effect in ["breathing", "shake", "handheld", "heartbeat", "wiggle", "bounce"]:
 			_cinematic_layer.start_idle(node.effect)
-			
-		# --- Camera Moves ---
+		elif node.effect == "slow_zoom":
+			_cinematic_layer.start_slow_zoom(1.0, 1.11, 11.0, Vector2(0, -10))
+		elif node.effect == "slow_zoom_out":
+			_cinematic_layer.start_slow_zoom(1.12, 1.0, 11.0, Vector2.ZERO)
 		elif node.effect == "zoom_in":
-			_cinematic_layer.move_camera(1.3, Vector2.ZERO, node.duration)
+			_cinematic_layer.move_camera(1.14, Vector2.ZERO, maxf(node.duration, 0.6))
 		elif node.effect == "zoom_out":
-			_cinematic_layer.move_camera(1.0, Vector2.ZERO, node.duration)
+			_cinematic_layer.start_slow_zoom(1.14, 1.0, maxf(node.duration, 0.8), Vector2.ZERO)
 		elif node.effect == "pan_right":
-			_cinematic_layer.move_camera(1.2, Vector2(-100, 0), node.duration)
+			_cinematic_layer.move_camera(1.15, Vector2(-80, 0), maxf(node.duration, 0.8))
 		elif node.effect == "pan_left":
-			_cinematic_layer.move_camera(1.2, Vector2(100, 0), node.duration)
-			
-		# --- Mood / Atmosphere ---
+			_cinematic_layer.move_camera(1.15, Vector2(80, 0), maxf(node.duration, 0.8))
 		elif node.effect in ["sepia", "night", "danger", "bw", "dark", "normal"]:
 			_cinematic_layer.apply_mood(node.effect, 1.0)
-			
-		# --- Flash Effects ---
 		elif node.effect.begins_with("flash"):
 			var color = "white"
 			if "red" in node.effect: color = "red"
 			elif "black" in node.effect: color = "black"
 			_cinematic_layer.trigger_flash(color, 0.5)
-
-		# --- Action Effects ---
 		elif node.effect == "impact":
 			_cinematic_layer.trigger_impact(1.0)
-			
-	# 4. Wait duration if specified (blocking)
-	
-	# 4. Wait duration if specified (blocking)
+
+	# 4. If screen was faded out, smoothly lift the black curtain directly onto the unobstructed CG!
+	if is_screen_black and _anim_player:
+		_anim_player.play("fade_in")
+		await _anim_player.animation_finished
+		if not is_inside_tree():
+			return
+
+	# Fire one-shot impact/flash AFTER lifting curtain so the player actually sees the slam!
+	if is_deferred_burst:
+		if node.effect.begins_with("flash"):
+			var color = "white"
+			if "red" in node.effect: color = "red"
+			elif "black" in node.effect: color = "black"
+			_cinematic_layer.trigger_flash(color, 0.5)
+		elif node.effect == "impact":
+			_cinematic_layer.trigger_impact(1.0)
+
+	# 5. Hold unobstructed reveal beat if duration specified
 	if node.duration > 0.0:
-		await get_tree().create_timer(node.duration).timeout
+		var hold_s: float = node.duration
+		if is_screen_black and not is_deferred_burst:
+			hold_s = maxf(node.duration - 0.50, 0.35)
+		await get_tree().create_timer(hold_s).timeout
+		if not is_inside_tree():
+			return
+
+	if _text_box:
+		_text_box.set_input_blocked(false)
 
 func _on_factory_game_finished(score: int, jars_labeled: int, jars_missed: int) -> void:
 	"""Мини-игра закончена"""

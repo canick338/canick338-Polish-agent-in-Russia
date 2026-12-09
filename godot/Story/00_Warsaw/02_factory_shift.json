@@ -32,7 +32,14 @@
 				"text": "(Мысли) Возвращаться на завод — чистейшее самоубийство. Я вижу через улицу четыре чёрных 'Гелика' с наглухо тонированными стёклами.",
 				"type": "dialogue",
 				"side": "left",
-				"animation": "enter"
+				"animation": "enter",
+				"event": {
+					"name": "play_music",
+					"args": [
+						"res://Assets/Audio/Music/Scenes/intro_detective_pulse.ogg",
+						1.2
+					]
+				}
 			},
 			{
 				"character": "danila",
@@ -47,7 +54,13 @@
 				"text": "(По рации) АГЕНТ НОЛЬ! Твоя операция подняла на уши всё подполье Варшавы! Аналитический отдел фиксирует небывалую паранойю в рядах синдиката Обояни!",
 				"type": "dialogue",
 				"side": "right",
-				"animation": "enter"
+				"animation": "enter",
+				"event": {
+					"name": "play_event",
+					"args": [
+						"radio_open"
+					]
+				}
 			},
 			{
 				"character": "danila",
@@ -61,7 +74,13 @@
 				"expression": "chief_serious_dark",
 				"text": "(По рации) Вынужден отказать. Официально ты не существуешь. Если мы сейчас пустим военный вертолёт над спальными районами Варшавы ради одного агента-фасовщика — это вызовет международный политический скандал.",
 				"type": "dialogue",
-				"side": "right"
+				"side": "right",
+				"event": {
+					"name": "play_event",
+					"args": [
+						"radio_open"
+					]
+				}
 			},
 			{
 				"character": "chief",
@@ -96,7 +115,15 @@
 				"expression": "casual_facepalm",
 				"text": "(Мысли) ...Гениально. Моя лучшая стратегия выживания от командования — это пойти прямо в пасть ко льву, заплатив за плацкарт свои же кровные.",
 				"type": "dialogue",
-				"side": "left"
+				"side": "left",
+				"event": {
+					"name": "music_and_event",
+					"args": [
+						"res://Assets/Audio/Music/Scenes/warsaw_noir.ogg",
+						1.8,
+						"radio_close"
+					]
+				}
 			},
 			{
 				"character": "danila",
@@ -132,7 +159,15 @@
 				"text": "Агент Ноль на связи. База, ответьте. Я успешно проник на прилегающую территорию. Включаю зашифрованный канал.",
 				"type": "dialogue",
 				"side": "left",
-				"animation": "enter"
+				"animation": "enter",
+				"event": {
+					"name": "music_and_event",
+					"args": [
+						"res://Assets/Audio/Music/Scenes/intro_detective_pulse.ogg",
+						1.4,
+						"radio_open"
+					]
+				}
 			},
 			{
 				"character": "chief",
@@ -140,7 +175,13 @@
 				"text": "(По рации) Отличная работа, сынок! Говорит Генерал Джонни. Я сейчас отжимаюсь от пола с секретаршей на спине, так что говори кратко. Как проходит внедрение?",
 				"type": "dialogue",
 				"side": "right",
-				"animation": "enter"
+				"animation": "enter",
+				"event": {
+					"name": "play_event",
+					"args": [
+						"radio_open"
+					]
+				}
 			},
 			{
 				"character": "danila",
@@ -159,7 +200,15 @@
 			{
 				"character": "",
 				"text": "Рация издевательски пискнула и отключилась. Данила тяжело вздохнул, поправил воротник своей куртки и толкнул массивную, покрытую рыжей ржавчиной дверь цеха.",
-				"type": "dialogue"
+				"type": "dialogue",
+				"event": {
+					"name": "music_and_event",
+					"args": [
+						"",
+						1.5,
+						"radio_disconnect"
+					]
+				}
 			},
 			{
 				"name": "background",
@@ -220,7 +269,14 @@
 				"expression": "serious",
 				"text": "Варшава прогнила. Люди на улицах пожирают друг друга за корку хлеба. А здесь — оазис порядка в пустыне абсолютного хаоса. Я Бронислав. Последний бастион логики.",
 				"type": "dialogue",
-				"side": "right"
+				"side": "right",
+				"event": {
+					"name": "play_music",
+					"args": [
+						"res://Assets/Audio/Music/Scenes/warsaw_noir.ogg",
+						2.2
+					]
+				}
 			},
 			{
 				"character": "",
@@ -266,7 +322,16 @@
 			{
 				"character": "",
 				"text": "Внезапно раздаётся леденящий душу скрежет. Тяжёлая промышленная колба, полная нестабильного зелёного концентрата, выскальзывает из потных и дрожащих рук Томаша!",
-				"type": "dialogue"
+				"type": "dialogue",
+				"event": {
+					"name": "shake_music_and_event",
+					"args": [
+						0.4,
+						"res://Assets/Audio/Music/Scenes/intro_detective_pulse.ogg",
+						0.45,
+						"metal_door_open"
+					]
+				}
 			},
 			{
 				"character": "",
@@ -315,7 +380,14 @@
 							{
 								"character": "",
 								"text": "Данила совершает идеальный футбольный подкат по грязному бетонному полу, перемазанному маслом, и ловит колбу в миллиметре от катастрофы.",
-								"type": "dialogue"
+								"type": "dialogue",
+								"event": {
+									"name": "shake_and_play_event",
+									"args": [
+										0.45,
+										"heavy_thud"
+									]
+								}
 							},
 							{
 								"character": "worker",
@@ -353,7 +425,14 @@
 							{
 								"character": "",
 								"text": "Звон разбитого стекла эхом разносится по цеху. Едкий зелёный дым моментально обжигает лёгкие всех присутствующих.",
-								"type": "dialogue"
+								"type": "dialogue",
+								"event": {
+									"name": "shake_and_play_event",
+									"args": [
+										0.65,
+										"glass_shatter"
+									]
+								}
 							},
 							{
 								"character": "boss_of_factory",
@@ -377,7 +456,14 @@
 			{
 				"character": "",
 				"text": "Цех приходит в себя после переполоха. Бронислав молча кивает в сторону грохочущей линии расфасовки: пора отрабатывать первую смену.",
-				"type": "dialogue"
+				"type": "dialogue",
+				"event": {
+					"name": "play_music",
+					"args": [
+						"res://Assets/Audio/Music/Scenes/warsaw_noir.ogg",
+						2.0
+					]
+				}
 			},
 			{
 				"type": "choice",
@@ -484,7 +570,13 @@
 			{
 				"character": "",
 				"text": "Смена наконец-то завершается. Рёв механизмов стихает, уступая место гудящей боли в пояснице.",
-				"type": "dialogue"
+				"type": "dialogue",
+				"event": {
+					"name": "stop_music",
+					"args": [
+						1.4
+					]
+				}
 			},
 			{
 				"character": "worker",
@@ -499,7 +591,14 @@
 				"expression": "excited",
 				"text": "Мы с парнями сейчас идём в левую подсобку за складом номер четыре. Спускать честно заработанные гроши в карты в нашем подпольном казино. Зайдёшь?",
 				"type": "dialogue",
-				"side": "left"
+				"side": "left",
+				"event": {
+					"name": "play_music",
+					"args": [
+						"res://Assets/Audio/Music/Scenes/spy_groove.ogg",
+						1.6
+					]
+				}
 			},
 			{
 				"character": "danila",
@@ -663,12 +762,25 @@
 					{
 						"character": "",
 						"text": "Данила скользит по грязным коридорам с грацией обожравшегося сметаны кота. Оказавшись у двери кабинета, он достаёт шпильку, украденную у пьяной буфетчицы из пиццерии, и вскрывает замок.",
-						"type": "dialogue"
+						"type": "dialogue",
+						"event": {
+							"name": "play_music",
+							"args": [
+								"res://Assets/Audio/Music/Scenes/intro_detective_pulse.ogg",
+								1.4
+							]
+						}
 					},
 					{
 						"character": "",
 						"text": "Сейф Бронислава открывается на удивление легко. Внутри лежит толстая чёрная тетрадь. Тот самый Гроссбух с финансовыми переводами синдиката Обояни.",
-						"type": "dialogue"
+						"type": "dialogue",
+						"event": {
+							"name": "play_event",
+							"args": [
+								"safe_unlock"
+							]
+						}
 					},
 					{
 						"character": "boss_of_factory",
@@ -676,7 +788,13 @@
 						"text": "Я так и знал. Никто не ловит стеклянные колбы в падении, если он не из Академии Разведки. Ваша выправка выдаёт вас, штирлицы недоделанные.",
 						"type": "dialogue",
 						"side": "right",
-						"animation": "enter"
+						"animation": "enter",
+						"event": {
+							"name": "stop_music",
+							"args": [
+								0.2
+							]
+						}
 					},
 					{
 						"name": "shake",
@@ -688,7 +806,13 @@
 					{
 						"character": "",
 						"text": "Данила медленно оборачивается. На пороге стоит Бронислав. В его массивной руке зажат воронёный пистолет ТТ. Но он не целится. Ствол опущен вниз.",
-						"type": "dialogue"
+						"type": "dialogue",
+						"event": {
+							"name": "play_event",
+							"args": [
+								"pistol_cock"
+							]
+						}
 					},
 					{
 						"character": "danila",
@@ -709,7 +833,14 @@
 						"expression": "sad",
 						"text": "Карл Обломов — чудовище. Но он платит деньги. Я даю этим бедолагам за станками работу. Я фильтрую грязь мафии, спасая работяг от ножа в тёмной подворотне.",
 						"type": "dialogue",
-						"side": "right"
+						"side": "right",
+						"event": {
+							"name": "play_music",
+							"args": [
+								"res://Assets/Audio/Music/Scenes/warsaw_noir.ogg",
+								2.4
+							]
+						}
 					},
 					{
 						"character": "boss_of_factory",
@@ -755,7 +886,13 @@
 									{
 										"character": "",
 										"text": "Бронислав лезет в карман засаленного халата и кидает Даниле толстую флешку.",
-										"type": "dialogue"
+										"type": "dialogue",
+										"event": {
+											"name": "play_event",
+											"args": [
+												"coin_clink"
+											]
+										}
 									},
 									{
 										"character": "boss_of_factory",
@@ -793,7 +930,15 @@
 									{
 										"character": "",
 										"text": "Бронислав медленно поднимает воронёный пистолет. Время замирает. Данила готовится принять горячую свинцовую пулю в грудь... Но тут в дело вмешивается абсолютный абсурд.",
-										"type": "dialogue"
+										"type": "dialogue",
+										"event": {
+											"name": "music_and_event",
+											"args": [
+												"",
+												0.35,
+												"pistol_cock"
+											]
+										}
 									},
 									{
 										"name": "shake",
@@ -805,7 +950,16 @@
 									{
 										"character": "",
 										"text": "БАБАХ! Оглушительный взрыв сбивает Данилу с ног!",
-										"type": "dialogue"
+										"type": "dialogue",
+										"event": {
+											"name": "shake_music_and_event",
+											"args": [
+												0.95,
+												"res://Assets/Audio/Music/Scenes/intro_detective_pulse.ogg",
+												0.25,
+												"extinguisher_blast"
+											]
+										}
 									},
 									{
 										"character": "danila",
@@ -841,7 +995,14 @@
 									{
 										"character": "",
 										"text": "Прижимая к груди чёрный гроссбух, Данила кувырком выскакивает в разбитое окно, оставляя ослепшего Бронислава захлёбываться в мыльной пене.",
-										"type": "dialogue"
+										"type": "dialogue",
+										"event": {
+											"name": "shake_and_play_event",
+											"args": [
+												0.55,
+												"glass_shatter"
+											]
+										}
 									}
 								]
 							}
@@ -945,7 +1106,16 @@
 					{
 						"character": "",
 						"text": "Дверь цеха с грохотом распахивается. Внутрь заходят трое. Но это не братки в малиновых пиджаках и спортивках. На них идеально сидящие чёрные костюмы-тройки, сквозь которые бугрятся мышцы профессиональных убийц.",
-						"type": "dialogue"
+						"type": "dialogue",
+						"event": {
+							"name": "shake_music_and_event",
+							"args": [
+								0.5,
+								"res://Assets/Audio/Music/Scenes/intro_detective_pulse.ogg",
+								0.8,
+								"metal_door_open"
+							]
+						}
 					},
 					{
 						"character": "boss_of_factory",
@@ -1024,7 +1194,14 @@
 									{
 										"character": "",
 										"text": "Бронислав с силой бьёт Данилу в живот, сбивая дыхание, и шепчет на ухо: 'Сдохнуть решил?! Жизнями всех рабочих рискнуть?!'",
-										"type": "dialogue"
+										"type": "dialogue",
+										"event": {
+											"name": "shake_and_play_event",
+											"args": [
+												0.55,
+												"heavy_thud"
+											]
+										}
 									},
 									{
 										"character": "danila",
@@ -1068,7 +1245,14 @@
 									{
 										"character": "",
 										"text": "Человек с кастетом наносит один короткий, хирургически точный удар в живот Томашу. Тот падает, задыхаясь от боли.",
-										"type": "dialogue"
+										"type": "dialogue",
+										"event": {
+											"name": "shake_and_play_event",
+											"args": [
+												0.6,
+												"heavy_thud"
+											]
+										}
 									},
 									{
 										"character": "",
@@ -1091,7 +1275,13 @@
 						"expression": "serious",
 						"text": "Завтра они уедут. Выживите сегодняшний день. Возвращайтесь к работе. И Томаш... иди в медпункт.",
 						"type": "dialogue",
-						"side": "right"
+						"side": "right",
+						"event": {
+							"name": "stop_music",
+							"args": [
+								1.8
+							]
+						}
 					},
 					{
 						"character": "",
@@ -1121,7 +1311,16 @@
 					{
 						"character": "",
 						"text": "Раздаётся истошный крик! Один из новых рабочих, заснув за пультом от переутомления, уронил руку в механизм пресса! Металл с хрустом зажёвывает его перчатку.",
-						"type": "dialogue"
+						"type": "dialogue",
+						"event": {
+							"name": "shake_music_and_event",
+							"args": [
+								0.55,
+								"res://Assets/Audio/Music/Scenes/intro_detective_pulse.ogg",
+								0.35,
+								"metal_door_open"
+							]
+						}
 					},
 					{
 						"character": "worker",
@@ -1154,7 +1353,14 @@
 									{
 										"character": "",
 										"text": "Данила швыряет тяжеленные ящики в стороны с невероятной силой, пробиваясь к заветной красной кнопке. Он со всей дури бьёт по ней кулаком! Конвейер со скрежетом останавливается.",
-										"type": "dialogue"
+										"type": "dialogue",
+										"event": {
+											"name": "shake_and_play_event",
+											"args": [
+												0.45,
+												"heavy_thud"
+											]
+										}
 									},
 									{
 										"character": "boss_of_factory",
@@ -1226,7 +1432,14 @@
 						"expression": "thinking_factory",
 						"text": "(Мысли) Бронислав на взводе. Его психологическая защита трещит по швам. Завтра он будет уязвим. Завтра я нанесу удар.",
 						"type": "dialogue",
-						"side": "left"
+						"side": "left",
+						"event": {
+							"name": "play_music",
+							"args": [
+								"res://Assets/Audio/Music/Scenes/warsaw_noir.ogg",
+								2.0
+							]
+						}
 					},
 					{
 						"name": "set",
@@ -1290,7 +1503,15 @@
 						"text": "Генерал, База, ответьте. Я успешно преодолел периметр второй раз. Жертва полностью доверяет мне.",
 						"type": "dialogue",
 						"side": "left",
-						"animation": "enter"
+						"animation": "enter",
+						"event": {
+							"name": "music_and_event",
+							"args": [
+								"res://Assets/Audio/Music/Scenes/intro_detective_pulse.ogg",
+								1.4,
+								"radio_open"
+							]
+						}
 					},
 					{
 						"character": "chief",
@@ -1298,7 +1519,13 @@
 						"text": "(По рации) На связи Джонни. Докладывай, сынок. Какие тёмные тайны Карла Обломова ты уже раскрыл?",
 						"type": "dialogue",
 						"side": "right",
-						"animation": "enter"
+						"animation": "enter",
+						"event": {
+							"name": "play_event",
+							"args": [
+								"radio_open"
+							]
+						}
 					},
 					{
 						"character": "danila",
@@ -1319,7 +1546,15 @@
 						"expression": "casual_tired",
 						"text": "(Мысли) Родина мной гордится, пока я грыжу зарабатываю. Пойду собирать информацию дальше.",
 						"type": "dialogue",
-						"side": "left"
+						"side": "left",
+						"event": {
+							"name": "music_and_event",
+							"args": [
+								"",
+								1.2,
+								"radio_close"
+							]
+						}
 					},
 					{
 						"name": "background",
@@ -1335,7 +1570,16 @@
 						"text": "ИЗЫДИ, СЛУГА ХАОСА! ОСТАВЬ В ПОКОЕ МОЕГО СТАЛЬНОГО ИСПОЛИНА! КРИВЕНЬ-ШРЫВЕНЬ!",
 						"type": "dialogue",
 						"side": "right",
-						"animation": "enter"
+						"animation": "enter",
+						"event": {
+							"name": "shake_music_and_event",
+							"args": [
+								0.45,
+								"res://Assets/Audio/Music/Scenes/spy_groove.ogg",
+								0.6,
+								"chair_smash"
+							]
+						}
 					},
 					{
 						"name": "shake",
@@ -1359,7 +1603,14 @@
 						"expression": "angry",
 						"text": "(УДАР!) Карл Обломов алчет совершенства! (УДАР!) Контракты с Обоянью зависят от идеального чистого веса компонентов! А ТЫ ГРЫЗЁШЬ ВЕСЫ!",
 						"type": "dialogue",
-						"side": "right"
+						"side": "right",
+						"event": {
+							"name": "shake_and_play_event",
+							"args": [
+								0.4,
+								"heavy_thud"
+							]
+						}
 					},
 					{
 						"character": "worker",
@@ -1453,7 +1704,13 @@
 					{
 						"character": "",
 						"text": "Бронислав проводит Данилу в самое жаркое место завода — котельную. Воздух здесь дрожит, как над раскалённым асфальтом, а огромные печи ревут, словно голодные демоны.",
-						"type": "dialogue"
+						"type": "dialogue",
+						"event": {
+							"name": "stop_music",
+							"args": [
+								1.5
+							]
+						}
 					},
 					{
 						"character": "boss_of_factory",
@@ -1486,7 +1743,14 @@
 						"expression": "neutral",
 						"text": "Синдикат Обояни — это не просто бандиты в спортивных костюмах. Это корпорация. Карл Обломов создал машину, которая пережёвывает судьбы.",
 						"type": "dialogue",
-						"side": "right"
+						"side": "right",
+						"event": {
+							"name": "play_music",
+							"args": [
+								"res://Assets/Audio/Music/Scenes/warsaw_noir.ogg",
+								2.2
+							]
+						}
 					},
 					{
 						"character": "boss_of_factory",

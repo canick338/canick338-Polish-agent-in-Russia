@@ -44,7 +44,9 @@ void fragment() {
 var _font_bold: Font = null
 var _skip_all: bool = false
 var _skip_shot: bool = false
+var _continue_pressed: bool = false
 var _finishing: bool = false
+var _input_lock_timer: float = 0.0
 
 var _bg_fill: ColorRect
 var _cam_rig: Control
@@ -89,6 +91,8 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_elapsed += delta
+	if _input_lock_timer > 0.0:
+		_input_lock_timer = maxf(0.0, _input_lock_timer - delta)
 	var shake_vec := Vector2.ZERO
 	if _shake_amp > 0.05:
 		shake_vec = Vector2(randf_range(-_shake_amp, _shake_amp), randf_range(-_shake_amp, _shake_amp))
@@ -115,6 +119,13 @@ func _process(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if _finishing:
 		return
+	# Protect important cutscene reveals from accidental leftover clicks/keypresses
+	if _input_lock_timer > 0.0:
+		if event is InputEventMouseButton and event.pressed:
+			get_viewport().set_input_as_handled()
+		elif event is InputEventKey and event.pressed:
+			get_viewport().set_input_as_handled()
+		return
 	if event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
 		_trigger_skip_all()
@@ -123,16 +134,21 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.keycode in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER]:
 			get_viewport().set_input_as_handled()
 			_skip_shot = true
+			_continue_pressed = true
 		elif event.keycode == KEY_ESCAPE:
 			get_viewport().set_input_as_handled()
 			_trigger_skip_all()
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		_skip_shot = true
+		_continue_pressed = true
 
 
 func _trigger_skip_all() -> void:
+	if _input_lock_timer > 0.0:
+		return
 	_skip_all = true
 	_skip_shot = true
+	_continue_pressed = true
 	_stop_vo()
 
 
@@ -1093,64 +1109,267 @@ func _shot_11_chapter_card() -> void:
 
 
 # ============================================================
-# SEQUENCE B: TEAM FORTRESS 2 "MEET THE AGENT" CARD
+# SEQUENCE B: TEAM FORTRESS 2 "MEET THE AGENT" CEREMONY & CARD
 # (Triggered AFTER Academy graduation when Danila officially becomes Agent Zero!)
 # ============================================================
 
 func _run_agent_reveal_sequence() -> void:
-	var open_tw := create_tween().set_parallel(true)
-	open_tw.tween_property(_fade_curtain, "color:a", 0.0, 0.20)
-	open_tw.tween_property(_skip_btn, "modulate:a", 0.82, 0.4).set_delay(0.4)
-
+	var vp := _get_vp()
+	# Lock input immediately so the final click from Academy dialogue can NEVER skip this reveal!
+	_input_lock_timer = 1.65
+	_skip_all = false
 	_skip_shot = false
+	_continue_pressed = false
+
+	# Hide skip controls during the dramatic build-up
+	_skip_btn.visible = false
+	_hint_label.visible = false
+
+	# ---------------------------------------------------------
+	# BEAT 1 (~3.8s): CLASSIFIED CLEARANCE BUILD-UP ON DARK DOSSIER SCREEN
+	# ---------------------------------------------------------
+	_clear_shot()
+	_shot_art.visible = false
+	_set_subtitle("")
+	_vignette_mat.set_shader_parameter("vignette_strength", 0.52)
+
+	var dark_bg := ColorRect.new()
+	dark_bg.size = vp
+	dark_bg.color = Color(0.03, 0.035, 0.045)
+	_world_layer.add_child(dark_bg)
+
+	var border_frame := Panel.new()
+	var bf_style := StyleBoxFlat.new()
+	bf_style.bg_color = Color(0, 0, 0, 0)
+	bf_style.border_width_left = 3
+	bf_style.border_width_top = 3
+	bf_style.border_width_right = 3
+	bf_style.border_width_bottom = 3
+	bf_style.border_color = Color(0.75, 0.16, 0.18, 0.45)
+	border_frame.add_theme_stylebox_override("panel", bf_style)
+	border_frame.position = Vector2(72, 64)
+	border_frame.size = Vector2(vp.x - 144, vp.y - 128)
+	_world_layer.add_child(border_frame)
+
+	_rec_badge.text = "● ШТАБ ПОЛЬСКОЙ РАЗВЕДКИ  //  ПРИКАЗ № 000-А"
+	_rec_badge.visible = true
+
+	# Smooth fade in from Academy's black transition
+	var open_tw := create_tween()
+	open_tw.tween_property(_fade_curtain, "color:a", 0.0, 0.55).set_trans(Tween.TRANS_SINE)
+
+	var header_lbl := Label.new()
+	header_lbl.text = "АКАДЕМИЯ ПОЛЬСКОЙ РАЗВЕДКИ  //  ЭКЗАМЕН СДАН"
+	header_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	header_lbl.size = Vector2(vp.x, 48)
+	header_lbl.position = Vector2(0, vp.y * 0.5 - 180)
+	header_lbl.modulate.a = 0.0
+	_apply_font(header_lbl, 28, Color(0.94, 0.84, 0.56))
+	_world_layer.add_child(header_lbl)
+
+	var cand_lbl := Label.new()
+	cand_lbl.text = "КУРСАНТ:  ДАНИЛА КОВАЛЬСКИЙ  —  ЗАЧИСЛЕН В ШТАТ"
+	cand_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	cand_lbl.size = Vector2(vp.x, 60)
+	cand_lbl.position = Vector2(0, vp.y * 0.5 - 108)
+	cand_lbl.modulate.a = 0.0
+	_apply_font(cand_lbl, 40, Color(0.96, 0.95, 0.91))
+	_world_layer.add_child(cand_lbl)
+
+	var file_lbl := Label.new()
+	file_lbl.text = "ЛИЧНОЕ ДЕЛО ПЕРЕВЕДЕНО ПОД ГРИФ «СОВЕРШЕННО СЕКРЕТНО»"
+	file_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	file_lbl.size = Vector2(vp.x, 42)
+	file_lbl.position = Vector2(0, vp.y * 0.5 - 32)
+	file_lbl.modulate.a = 0.0
+	_apply_font(file_lbl, 24, Color(0.72, 0.74, 0.78))
+	_world_layer.add_child(file_lbl)
+
+	var status_lbl := Label.new()
+	status_lbl.text = "ПРИСВОЕН СТАТУС:  АГЕНТ НОЛЬ"
+	status_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	status_lbl.size = Vector2(vp.x, 76)
+	status_lbl.position = Vector2(0, vp.y * 0.5 + 54)
+	status_lbl.pivot_offset = Vector2(vp.x * 0.5, 38)
+	status_lbl.modulate.a = 0.0
+	_apply_font(status_lbl, 52, Color(0.95, 0.22, 0.22), 3, Color(0.0, 0.0, 0.0, 0.8))
+	_world_layer.add_child(status_lbl)
+
+	if await _wait_skippable(0.38):
+		_play_event("intro_projector_click")
+		var tw1 := _track_tween(create_tween())
+		tw1.tween_property(header_lbl, "modulate:a", 1.0, 0.28)
+	if not _skip_all and await _wait_skippable(0.78):
+		_play_event("intro_typewriter")
+		var tw2 := _track_tween(create_tween())
+		tw2.tween_property(cand_lbl, "modulate:a", 1.0, 0.26)
+	if not _skip_all and await _wait_skippable(0.78):
+		_play_event("intro_typewriter")
+		var tw3 := _track_tween(create_tween())
+		tw3.tween_property(file_lbl, "modulate:a", 1.0, 0.28)
+	if not _skip_all and await _wait_skippable(0.82):
+		_play_event("intro_bass_drop")
+		_play_event("intro_stamp_slam")
+		_shake(18.0)
+		_flash(0.28, 0.22, Color(1.0, 0.26, 0.22))
+		status_lbl.modulate.a = 1.0
+		status_lbl.scale = Vector2(1.45, 1.45)
+		var tw4 := _track_tween(create_tween())
+		tw4.tween_property(status_lbl, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+		await _wait_skippable(1.15)
+
+	if _skip_all or not is_inside_tree():
+		await _finish()
+		return
+
+	# ---------------------------------------------------------
+	# BEAT 2: HEROIC TF2 "MEET THE POLISH SPY" CARD REVEAL
+	# (Stays on screen until player clicks LMB / Space so they can savor the moment!)
+	# ---------------------------------------------------------
+	_skip_shot = false
+	_continue_pressed = false
+	_input_lock_timer = 2.85  # Guarantees the full reveal choreography plays cleanly!
 	_clear_shot()
 	_load_art(TEX_TF2_CARD)
 	_rec_badge.visible = false
 	_set_subtitle("")
-	_vignette_mat.set_shader_parameter("vignette_strength", 0.22)
+	_vignette_mat.set_shader_parameter("vignette_strength", 0.20)
 
 	_play_event("intro_tf2_fanfare")
-	_flash(1.0, 0.24, Color(1.0, 0.96, 0.85))
+	_flash(0.95, 0.34, Color(1.0, 0.96, 0.86))
 	_shake(26.0)
 
-	_cam_rig.scale = Vector2(1.16, 1.16)
-	var tw := _track_tween(create_tween())
-	tw.tween_property(_cam_rig, "scale", Vector2(1.01, 1.01), 0.38).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
-	tw.tween_property(_cam_rig, "scale", Vector2(1.045, 1.045), 4.0).set_trans(Tween.TRANS_SINE)
+	# Heroic camera slam into gentle alive cinema breathing
+	_cam_rig.scale = Vector2(1.22, 1.22)
+	_handheld_amp = 2.0
+	var cam_tw := _track_tween(create_tween())
+	cam_tw.tween_property(_cam_rig, "scale", Vector2(1.01, 1.01), 0.44).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	cam_tw.tween_callback(func():
+		var breathe := _track_tween(create_tween().set_loops())
+		breathe.set_trans(Tween.TRANS_SINE)
+		breathe.set_ease(Tween.EASE_IN_OUT)
+		breathe.tween_property(_cam_rig, "scale", Vector2(1.048, 1.048), 4.5)
+		breathe.tween_property(_cam_rig, "scale", Vector2(1.01, 1.01), 4.5)
+	)
 
+	# Diagonal TF2 title assembly aligned to the center black stripe of intro_06_tf2_card.jpg
 	var title_box := Control.new()
-	title_box.position = Vector2(705, 390)
+	title_box.position = Vector2(700, 382)
 	title_box.rotation_degrees = 8.2
 	title_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_world_layer.add_child(title_box)
 
 	var pre_lbl := Label.new()
 	pre_lbl.text = "ПРЕДСТАВЛЯЕМ КЛАСС"
-	pre_lbl.position = Vector2(12, 0)
-	_apply_font(pre_lbl, 38, Color(0.92, 0.88, 0.78))
+	pre_lbl.position = Vector2(360, 0)
+	pre_lbl.modulate.a = 0.0
+	_apply_font(pre_lbl, 38, Color(0.94, 0.89, 0.78))
 	title_box.add_child(pre_lbl)
 
 	var big_lbl := Label.new()
 	big_lbl.text = "ПОЛЬСКИЙ ШПИОН"
-	big_lbl.position = Vector2(0, 46)
-	_apply_font(big_lbl, 92, Color(0.98, 0.94, 0.84), 4, Color(0.02, 0.02, 0.03, 0.85))
+	big_lbl.position = Vector2(420, 48)
+	big_lbl.modulate.a = 0.0
+	_apply_font(big_lbl, 92, Color(0.99, 0.95, 0.85), 4, Color(0.02, 0.02, 0.03, 0.88))
 	title_box.add_child(big_lbl)
 
+	var callsign_lbl := Label.new()
+	callsign_lbl.text = "ПОЗЫВНОЙ: АГЕНТ НОЛЬ   //   ОПЕРАЦИЯ «БЕЛЫЙ ОРЁЛ»"
+	callsign_lbl.position = Vector2(12, 168)
+	callsign_lbl.modulate.a = 0.0
+	_apply_font(callsign_lbl, 24, Color(0.96, 0.80, 0.36), 2, Color(0.02, 0.02, 0.03, 0.85))
+	title_box.add_child(callsign_lbl)
+
 	var credit_lbl := Label.new()
-	credit_lbl.text = "ОПЕРАЦИЯ «БЕЛЫЙ ОРЁЛ»   //   БЮДЖЕТ: 0 ЗЛОТЫХ   //   КОПИРАЙТ ГЫ-ГЫ-ГЫ"
-	credit_lbl.position = Vector2(12, 174)
-	_apply_font(credit_lbl, 19, Color(0.75, 0.78, 0.76))
+	credit_lbl.text = "БЮДЖЕТ: 0 ЗЛОТЫХ   //   ПОЛНОМОЧИЯ: НЕОГРАНИЧЕННЫЕ   //   КОПИРАЙТ ГЫ-ГЫ-ГЫ"
+	credit_lbl.position = Vector2(12, 206)
+	credit_lbl.modulate.a = 0.0
+	_apply_font(credit_lbl, 17, Color(0.78, 0.81, 0.79))
 	title_box.add_child(credit_lbl)
 
-	title_box.position.x = 1060
-	title_box.modulate.a = 0.0
+	# Staggered animated slam choreography
 	var ttw := _track_tween(create_tween().set_parallel(true))
-	ttw.tween_property(title_box, "position:x", 705.0, 0.30).set_delay(0.36).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
-	ttw.tween_property(title_box, "modulate:a", 1.0, 0.14).set_delay(0.36)
-	ttw.tween_callback(func(): _shake(20.0)).set_delay(0.42)
+	ttw.tween_callback(func(): _play_event("intro_whip_pan")).set_delay(0.32)
+	ttw.tween_property(pre_lbl, "position:x", 12.0, 0.28).set_delay(0.34).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	ttw.tween_property(pre_lbl, "modulate:a", 1.0, 0.14).set_delay(0.34)
 
-	var dur := _try_play_vo("agent_reveal", 4.6)
-	await _wait_skippable(dur)
+	ttw.tween_property(big_lbl, "position:x", 0.0, 0.30).set_delay(0.64).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	ttw.tween_property(big_lbl, "modulate:a", 1.0, 0.14).set_delay(0.64)
+	ttw.tween_callback(func():
+		_play_event("intro_stamp_slam")
+		_shake(22.0)
+		_flash(0.24, 0.16, Color(1.0, 0.96, 0.86))
+	).set_delay(0.70)
+
+	ttw.tween_property(callsign_lbl, "modulate:a", 1.0, 0.35).set_delay(1.30)
+	ttw.tween_property(credit_lbl, "modulate:a", 1.0, 0.38).set_delay(1.55)
+
+	# Optional VO support for future narrator clip
+	_try_play_vo("agent_reveal", 6.0)
+
+	# Top-left clearance stamp slam (cleanly inside upper-left blue corner)
+	await get_tree().create_timer(2.10).timeout
+	if not is_inside_tree():
+		return
+	_play_event("intro_stamp_slam")
+	_shake(14.0)
+	_make_hud_stamp("ДОПУСК К ШТАБУ ОТКРЫТ", Vector2(78, 76), -4.5, 34, Color(0.92, 0.18, 0.18))
+
+	# Wait until input lockout finishes, then show unmistakable pulsing continue prompt
+	await get_tree().create_timer(0.80).timeout
+	if not is_inside_tree():
+		return
+
+	# Bring in subtle spy detective groove after the fanfare chord tail so the card sits with swagger!
+	if has_node("/root/AudioManager"):
+		AudioManager.play_bgm(AudioManager.BGM_INTRO_PULSE, 1.3, -17.0)
+
+	var prompt_panel := PanelContainer.new()
+	var pst := StyleBoxFlat.new()
+	pst.bg_color = Color(0.04, 0.05, 0.07, 0.82)
+	pst.border_width_left = 2
+	pst.border_width_top = 2
+	pst.border_width_right = 2
+	pst.border_width_bottom = 2
+	pst.border_color = Color(0.95, 0.82, 0.42, 0.85)
+	pst.corner_radius_top_left = 6
+	pst.corner_radius_top_right = 6
+	pst.corner_radius_bottom_left = 6
+	pst.corner_radius_bottom_right = 6
+	pst.content_margin_left = 28
+	pst.content_margin_right = 28
+	pst.content_margin_top = 12
+	pst.content_margin_bottom = 12
+	prompt_panel.add_theme_stylebox_override("panel", pst)
+	prompt_panel.custom_minimum_size = Vector2(560, 0)
+	prompt_panel.position = Vector2(vp.x * 0.5 - 280.0, vp.y - 98.0)
+	prompt_panel.modulate.a = 0.0
+	prompt_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hud_layer.add_child(prompt_panel)
+
+	var prompt_lbl := Label.new()
+	prompt_lbl.text = "НАЖМИТЕ ЛКМ ИЛИ ПРОБЕЛ, ЧТОБЫ ПРОДОЛЖИТЬ"
+	prompt_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	prompt_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_apply_font(prompt_lbl, 20, Color(0.98, 0.93, 0.76))
+	prompt_panel.add_child(prompt_lbl)
+
+	var ptw := _track_tween(create_tween())
+	ptw.tween_property(prompt_panel, "modulate:a", 1.0, 0.45).set_trans(Tween.TRANS_SINE)
+	ptw.tween_callback(func():
+		var pulse := _track_tween(create_tween().set_loops())
+		pulse.tween_property(prompt_panel, "modulate:a", 0.55, 0.9).set_trans(Tween.TRANS_SINE)
+		pulse.tween_property(prompt_panel, "modulate:a", 1.0, 0.9).set_trans(Tween.TRANS_SINE)
+	)
+
+	# Hold proudly until the player clicks LMB / Space / Enter / ESC!
+	_continue_pressed = false
+	while not _continue_pressed and not _skip_all:
+		await get_tree().create_timer(0.04).timeout
+		if not is_inside_tree():
+			return
+
+	_play_event("ui_click")
 	await _finish()
 
 

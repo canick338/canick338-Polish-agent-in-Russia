@@ -8,9 +8,11 @@ signal cinematic_finished
 # Nodes
 @onready var _texture_rect: TextureRect = $TextureRect
 @onready var _dim: ColorRect = $Dim
+var _backdrop: ColorRect
 
 # State
 var _original_size: Vector2
+var _fade_tween: Tween
 var _current_tween: Tween
 var _idle_tween: Tween
 
@@ -25,24 +27,78 @@ const IDLE_EFFECTS = {
 }
 
 func _ready() -> void:
-	# Ensure the texture rect is centered
+	clip_contents = true
+	# Opaque dark backing underneath CG so shakes/impacts can NEVER expose the VN room behind!
+	_backdrop = ColorRect.new()
+	_backdrop.name = "Backdrop"
+	_backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_backdrop.color = Color(0.02, 0.02, 0.03, 0.0)
+	add_child(_backdrop)
+	move_child(_backdrop, 0)
+
+	# Ensure the texture rect fills cleanly and zooms from true center
 	_texture_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_texture_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_texture_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	_texture_rect.anchor_right = 1.0
 	_texture_rect.anchor_bottom = 1.0
 	_texture_rect.offset_left = 0
 	_texture_rect.offset_top = 0
 	_texture_rect.offset_right = 0
 	_texture_rect.offset_bottom = 0
-	_texture_rect.pivot_offset = size / 2 # Center pivot for zooming
+	_update_pivot()
+	resized.connect(_update_pivot)
 	
 	# Ensure Dim is ready
 	if _dim:
 		_dim.visible = false
 		_dim.color = Color(0, 0, 0, 0)
 
-func show_image(texture_path: String, transition_time: float = 0.5) -> void:
-	"""Shows a new CG image with a fade transition."""
+
+func _update_pivot() -> void:
+	if _texture_rect:
+		var sz := _texture_rect.size
+		if sz.x <= 1.0 or sz.y <= 1.0:
+			sz = size
+		_texture_rect.pivot_offset = sz * 0.5
+
+
+func reset_layer() -> void:
+	"""Completely clears texture, transforms, and tweens so an old CG can never flash on the next reveal."""
+	_kill_tweens()
+	if _fade_tween and _fade_tween.is_valid():
+		_fade_tween.kill()
+	_texture_rect.texture = null
+	_texture_rect.scale = Vector2.ONE
+	_texture_rect.position = Vector2.ZERO
+	_texture_rect.rotation = 0.0
+	_texture_rect.modulate = Color.WHITE
+	if _backdrop:
+		_backdrop.color.a = 0.0
+	if _dim:
+		_dim.visible = false
+		_dim.color = Color(0, 0, 0, 0)
+
+
+func fade_out_and_hide(duration: float = 0.45) -> void:
+	"""Smoothly dissolves the active CG back to the scene underneath, then resets cleanly."""
+	if not visible:
+		reset_layer()
+		return
+	if _fade_tween and _fade_tween.is_valid():
+		_fade_tween.kill()
+	_fade_tween = create_tween().set_parallel(true)
+	_fade_tween.tween_property(_texture_rect, "modulate:a", 0.0, duration).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	if _backdrop:
+		_fade_tween.tween_property(_backdrop, "color:a", 0.0, duration).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	await _fade_tween.finished
+	if is_inside_tree():
+		hide()
+		reset_layer()
+
+
+func show_image(texture_path: String, transition_time: float = 0.65, instant: bool = false) -> void:
+	"""Shows a new CG image with a smooth fade transition (or immediately behind a black curtain)."""
 	if not ResourceLoader.exists(texture_path):
 		push_error("Cinematic image not found: " + texture_path)
 		return
@@ -52,29 +108,59 @@ func show_image(texture_path: String, transition_time: float = 0.5) -> void:
 		push_error("Failed to load texture: " + texture_path)
 		return
 
-	# Reset transform
+	var had_visible_texture: bool = visible and _texture_rect.texture != null and _texture_rect.modulate.a > 0.05
+
+	# Reset transform and stop old motion/fade tweens
 	_kill_tweens()
+	if _fade_tween and _fade_tween.is_valid():
+		_fade_tween.kill()
+	_update_pivot()
 	_texture_rect.scale = Vector2.ONE
 	_texture_rect.position = Vector2.ZERO
 	_texture_rect.rotation = 0.0
-	_texture_rect.modulate = Color.WHITE # Reset mood
 
-	# Fade transition
-	if _texture_rect.texture:
-		# If we already have an image, crossfade (simplified: fade out then in)
-		var t = create_tween()
-		t.tween_property(_texture_rect, "modulate:a", 0.0, transition_time / 2)
-		t.tween_callback(func(): 
-			_texture_rect.texture = texture
-			_texture_rect.pivot_offset = size / 2 # Reset pivot
-		)
-		t.tween_property(_texture_rect, "modulate:a", 1.0, transition_time / 2)
-	else:
-		# First image
+	if instant:
 		_texture_rect.texture = texture
-		_texture_rect.modulate.a = 0.0
-		var t = create_tween()
-		t.tween_property(_texture_rect, "modulate:a", 1.0, transition_time)
+		_texture_rect.modulate = Color.WHITE
+		if _backdrop:
+			_backdrop.color.a = 1.0
+		return
+
+	if had_visible_texture:
+		# Smooth crossfade between back-to-back CG shots over opaque dark backdrop
+		if _backdrop:
+			_backdrop.color.a = 1.0
+		_fade_tween = create_tween()
+		_fade_tween.tween_property(_texture_rect, "modulate:a", 0.0, transition_time * 0.42).set_trans(Tween.TRANS_SINE)
+		_fade_tween.tween_callback(func():
+			_texture_rect.texture = texture
+			_texture_rect.modulate = Color(1.0, 1.0, 1.0, 0.0)
+			_update_pivot()
+		)
+		_fade_tween.tween_property(_texture_rect, "modulate:a", 1.0, transition_time * 0.58).set_trans(Tween.TRANS_SINE)
+	else:
+		# Clean fresh reveal from transparent
+		_texture_rect.texture = texture
+		_texture_rect.modulate = Color(1.0, 1.0, 1.0, 0.0)
+		_fade_tween = create_tween().set_parallel(true)
+		_fade_tween.tween_property(_texture_rect, "modulate:a", 1.0, transition_time).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		if _backdrop:
+			_backdrop.color.a = 0.0
+			_fade_tween.tween_property(_backdrop, "color:a", 1.0, transition_time).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+
+
+func start_slow_zoom(start_zoom: float = 1.0, end_zoom: float = 1.11, duration: float = 10.5, target_offset: Vector2 = Vector2.ZERO) -> void:
+	"""Non-blocking continuous Ken Burns cinema drift that keeps moving gently across multiple dialogue lines."""
+	_kill_tweens(true)
+	_update_pivot()
+	_texture_rect.scale = Vector2(start_zoom, start_zoom)
+	_texture_rect.position = Vector2.ZERO
+	_current_tween = create_tween()
+	_current_tween.set_parallel(true)
+	_current_tween.set_trans(Tween.TRANS_SINE)
+	_current_tween.set_ease(Tween.EASE_OUT)
+	_current_tween.tween_property(_texture_rect, "scale", Vector2(end_zoom, end_zoom), duration)
+	_current_tween.tween_property(_texture_rect, "position", target_offset, duration)
 
 func move_camera(target_zoom: float, target_offset: Vector2, duration: float = 0.0) -> void:
 	"""
@@ -83,6 +169,7 @@ func move_camera(target_zoom: float, target_offset: Vector2, duration: float = 0
 	target_offset: Vector2 offset from center in pixels.
 	"""
 	_kill_tweens(true) # Kill movement tween, keep idle
+	_update_pivot()
 
 	var target_scale = Vector2(target_zoom, target_zoom)
 	var target_pos = target_offset 
@@ -145,19 +232,24 @@ func trigger_flash(color_name: String = "white", duration: float = 0.5) -> void:
 	t.tween_callback(func(): _dim.visible = false)
 
 func trigger_impact(intensity: float = 1.0) -> void:
-	"""Triggers a single heavy impact shake."""
-	_kill_tweens(true) # Kill movement tweed
-	
-	var impact_vector = Vector2(randf_range(-1, 1), randf_range(-1, 1)).normalized() * 30.0 * intensity
-	var duration = 0.4
-	
+	"""Triggers a single heavy impact shake with overscan scaling so edges NEVER expose the room behind."""
+	_kill_tweens(true)
+	_update_pivot()
+	# Ensure safe overscan scale (at least 1.11x -> >59px bleed per edge at 1080p) before shaking
+	var min_scale := maxf(_texture_rect.scale.x, 1.11)
+	_texture_rect.scale = Vector2(min_scale, min_scale)
+
+	var mag := clampf(26.0 * intensity, 10.0, 44.0)
+	var impact_vector := Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)).normalized() * mag
+	var duration := 0.42
+
 	_current_tween = create_tween()
-	
-	# Initial hit
-	_current_tween.tween_property(_texture_rect, "position", impact_vector, 0.05).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
-	# Recovery (elastic)
-	_current_tween.tween_property(_texture_rect, "position", Vector2.ZERO, duration).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
-	
+	# Multi-hit punchy recoil damped smoothly back to center
+	_current_tween.tween_property(_texture_rect, "position", impact_vector, 0.045).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
+	_current_tween.tween_property(_texture_rect, "position", -impact_vector * 0.55, 0.055).set_trans(Tween.TRANS_SINE)
+	_current_tween.tween_property(_texture_rect, "position", impact_vector * 0.25, 0.065).set_trans(Tween.TRANS_SINE)
+	_current_tween.tween_property(_texture_rect, "position", Vector2.ZERO, duration * 0.6).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+
 	await _current_tween.finished
 	cinematic_finished.emit()
 
@@ -207,12 +299,15 @@ func _idle_heartbeat(intensity: float) -> void:
 	_idle_tween.tween_interval(0.4)
 
 func _idle_handheld(intensity: float) -> void:
-	"""Slow drift and rotation like a handheld camera."""
+	"""Slow drift and rotation like a handheld camera (overscanned so edges never reveal gaps)."""
+	_update_pivot()
+	var safe_s := maxf(_texture_rect.scale.x, 1.08)
+	_texture_rect.scale = Vector2(safe_s, safe_s)
 	var base_pos = _texture_rect.position
 	var base_rot = _texture_rect.rotation
 	
-	var drift_range = 15.0 * intensity
-	var rot_range = 0.02 * intensity # radians
+	var drift_range = 14.0 * intensity
+	var rot_range = 0.015 * intensity # radians
 	
 	_idle_tween = create_tween()
 	_idle_tween.set_loops()
@@ -227,9 +322,12 @@ func _idle_handheld(intensity: float) -> void:
 		_idle_tween.parallel().tween_property(_texture_rect, "rotation", target_rot, duration).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 func _idle_shake(intensity: float) -> void:
-	"""Nervous shaking."""
+	"""Nervous shaking (overscanned so edges never reveal background location)."""
+	_update_pivot()
+	var safe_s := maxf(_texture_rect.scale.x, 1.06)
+	_texture_rect.scale = Vector2(safe_s, safe_s)
 	var base_pos = _texture_rect.position
-	var shake_range = 5.0 * intensity
+	var shake_range = clampf(6.0 * intensity, 2.0, 14.0)
 	var duration = 0.05
 	
 	_idle_tween = create_tween()

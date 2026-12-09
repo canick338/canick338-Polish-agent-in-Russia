@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="Character" load_steps=17 format=3]
+[gd_resource type="Resource" script_class="Character" load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://Characters/Character.gd" id="1"]
 [ext_resource type="Texture2D" path="res://danilassets/characters/Polishcompany/PolishGeneral/chief_neutral.png" id="2"]
@@ -10,12 +10,6 @@
 [ext_resource type="Texture2D" path="res://danilassets/characters/Polishcompany/PolishGeneral/chief_phone_off.png" id="8"]
 [ext_resource type="Texture2D" path="res://danilassets/characters/Polishcompany/PolishGeneral/chief_shouting_messenger.png" id="9"]
 [ext_resource type="Texture2D" path="res://danilassets/characters/Polishcompany/PolishGeneral/chief_flag_phone.png" id="10"]
-[ext_resource type="Texture2D" path="res://danilassets/characters/Polishcompany/PolishGeneral/chief_serious_dark.png" id="11"]
-[ext_resource type="Texture2D" path="res://danilassets/characters/Polishcompany/PolishGeneral/chief_smug.png" id="12"]
-[ext_resource type="Texture2D" path="res://danilassets/characters/Polishcompany/PolishGeneral/chief_furious.png" id="13"]
-[ext_resource type="Texture2D" path="res://danilassets/characters/Polishcompany/PolishGeneral/chief_smoking.png" id="14"]
-[ext_resource type="Texture2D" path="res://danilassets/characters/Polishcompany/PolishGeneral/chief_sweating_proud.png" id="15"]
-[ext_resource type="Texture2D" path="res://danilassets/characters/Polishcompany/PolishGeneral/chief_shocked.png" id="16"]
 
 [resource]
 script = ExtResource("1")
@@ -27,24 +21,24 @@ default_image = "chief_neutral"
 images = {
 "chief_neutral": ExtResource("2"),
 "neutral": ExtResource("2"),
-"serious": ExtResource("11"),
-"chief_serious_dark": ExtResource("11"),
-"serious_dark": ExtResource("11"),
+"serious": ExtResource("2"),
+"chief_serious_dark": ExtResource("2"),
+"serious_dark": ExtResource("2"),
 "chief_smile": ExtResource("3"),
-"chief_smug": ExtResource("12"),
-"smug": ExtResource("12"),
+"chief_smug": ExtResource("3"),
+"smug": ExtResource("3"),
 "chief_pointing_smile": ExtResource("4"),
 "chief_crazy_pointing": ExtResource("5"),
 "chief_shouting": ExtResource("6"),
-"chief_furious": ExtResource("13"),
-"furious": ExtResource("13"),
-"angry": ExtResource("13"),
-"chief_smoking": ExtResource("14"),
-"smoking": ExtResource("14"),
-"chief_sweating_proud": ExtResource("15"),
-"workout": ExtResource("15"),
-"chief_shocked": ExtResource("16"),
-"shocked": ExtResource("16"),
+"chief_furious": ExtResource("6"),
+"furious": ExtResource("6"),
+"angry": ExtResource("6"),
+"chief_smoking": ExtResource("3"),
+"smoking": ExtResource("3"),
+"chief_sweating_proud": ExtResource("4"),
+"workout": ExtResource("4"),
+"chief_shocked": ExtResource("5"),
+"shocked": ExtResource("5"),
 "chief_phone_on": ExtResource("7"),
 "chief_phone_off": ExtResource("8"),
 "chief_shouting_messenger": ExtResource("9"),

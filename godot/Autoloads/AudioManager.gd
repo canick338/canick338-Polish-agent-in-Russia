@@ -51,10 +51,10 @@ const SCENE_BGM_MAP := {
 	"04_shop_poland": BGM_WARSAW_CALM,
 	# Atmospheric Slavic Noir (Felt Piano + Cello)
 	"08_home": BGM_WARSAW_NOIR,
-	"07_hq_briefing": BGM_WARSAW_NOIR,
+	"07_hq_briefing": "", # Directed dynamically per beat (silent bunker, dumbbell comedy, epic smoking pulse, noir/spy shifts)
 	"10_jewish_shop": BGM_WARSAW_NOIR,
 	"jewish_shop_menu": BGM_WARSAW_NOIR,
-	"02_factory_shift": BGM_WARSAW_NOIR,
+	"02_factory_shift": "", # Directed dynamically per shift (radio pulse, factory silence, noir truths, comedic groove)
 	"05_train_to_oboyan": BGM_WARSAW_NOIR,
 	"factory_death_ending": BGM_WARSAW_NOIR,
 	"failed_mission": BGM_WARSAW_NOIR,
@@ -235,6 +235,42 @@ const SFX_EVENTS := {
 	"logo_hit": {
 		"paths": ["res://Assets/Audio/SFX/Splash/logo_hit.ogg"],
 		"vol": -4.0, "pitch_min": 0.98, "pitch_max": 1.02, "cooldown": 150
+	},
+	# Analog Military Walkie-Talkie (S.T.A.L.K.E.R. / MDC-1200) & Factory Spy Foley
+	"radio_open": {
+		"paths": [
+			"res://Assets/Audio/SFX/Factory/radio_open.ogg",
+			"res://Assets/Audio/SFX/Factory/radio_open_2.ogg",
+		],
+		"vol": -1.5, "pitch_min": 0.98, "pitch_max": 1.03, "cooldown": 160
+	},
+	"radio_close": {
+		"paths": ["res://Assets/Audio/SFX/Factory/radio_close.ogg"],
+		"vol": -2.0, "pitch_min": 0.98, "pitch_max": 1.03, "cooldown": 160
+	},
+	"radio_disconnect": {
+		"paths": ["res://Assets/Audio/SFX/Factory/radio_disconnect.ogg"],
+		"vol": -2.0, "pitch_min": 0.98, "pitch_max": 1.02, "cooldown": 180
+	},
+	"glass_shatter": {
+		"paths": ["res://Assets/Audio/SFX/Factory/glass_shatter.ogg"],
+		"vol": -3.0, "pitch_min": 0.96, "pitch_max": 1.04, "cooldown": 200
+	},
+	"safe_unlock": {
+		"paths": ["res://Assets/Audio/SFX/Factory/safe_unlock.ogg"],
+		"vol": -3.5, "pitch_min": 0.98, "pitch_max": 1.02, "cooldown": 250
+	},
+	"pistol_cock": {
+		"paths": ["res://Assets/Audio/SFX/Factory/pistol_cock.ogg"],
+		"vol": -2.5, "pitch_min": 0.98, "pitch_max": 1.03, "cooldown": 200
+	},
+	"extinguisher_blast": {
+		"paths": ["res://Assets/Audio/SFX/Factory/extinguisher_blast.ogg"],
+		"vol": -1.5, "pitch_min": 0.98, "pitch_max": 1.02, "cooldown": 250
+	},
+	"lighter_smoke": {
+		"paths": ["res://Assets/Audio/SFX/Factory/lighter_smoke.ogg"],
+		"vol": -1.0, "pitch_min": 0.99, "pitch_max": 1.01, "cooldown": 300
 	},
 	# Cinematic Detective Intro Foley & Brass Stingers
 	"intro_shutter": {
@@ -551,12 +587,14 @@ func play_bgm(path: String, fade_time: float = CROSSFADE_TIME, target_db: float 
 	if fade_time <= 0.02:
 		new_player.volume_db = target_db
 		old_player.stop()
+		_refresh_ambience_ducking(0.6)
 		return
 
 	_bgm_tween = create_tween().set_parallel(true)
 	_bgm_tween.tween_property(new_player, "volume_db", target_db, fade_time).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	if old_player.playing:
 		_bgm_tween.tween_property(old_player, "volume_db", -80.0, fade_time).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	_refresh_ambience_ducking(maxf(fade_time * 0.8, 0.5))
 
 	await _bgm_tween.finished
 	if req_id != _bgm_req_id:
@@ -581,6 +619,7 @@ func stop_bgm(fade_time: float = CROSSFADE_TIME) -> void:
 	if fade_time <= 0.02:
 		_bgm_a.stop()
 		_bgm_b.stop()
+		_refresh_ambience_ducking(0.8)
 		return
 
 	_bgm_tween = create_tween().set_parallel(true)
@@ -588,6 +627,7 @@ func stop_bgm(fade_time: float = CROSSFADE_TIME) -> void:
 		_bgm_tween.tween_property(_bgm_a, "volume_db", -80.0, fade_time).set_trans(Tween.TRANS_SINE)
 	if _bgm_b.playing:
 		_bgm_tween.tween_property(_bgm_b, "volume_db", -80.0, fade_time).set_trans(Tween.TRANS_SINE)
+	_refresh_ambience_ducking(maxf(fade_time, 0.8))
 
 	await _bgm_tween.finished
 	if req_id != _bgm_req_id:
@@ -662,12 +702,13 @@ func play_ambience(path: String, fade_time: float = AMBIENCE_CROSSFADE_TIME, tar
 		return
 
 	if path == _amb_current_path and _amb_active.playing:
-		if absf(_amb_target_db - target_db) > 0.5:
-			_amb_target_db = target_db
+		_amb_target_db = target_db
+		var eff_db := _get_effective_ambience_db(target_db)
+		if absf(_amb_active.volume_db - eff_db) > 0.5:
 			if _amb_tween and _amb_tween.is_valid():
 				_amb_tween.kill()
 			_amb_tween = create_tween()
-			_amb_tween.tween_property(_amb_active, "volume_db", target_db, maxf(fade_time * 0.5, 0.3)).set_trans(Tween.TRANS_SINE)
+			_amb_tween.tween_property(_amb_active, "volume_db", eff_db, maxf(fade_time * 0.5, 0.3)).set_trans(Tween.TRANS_SINE)
 		return
 
 	var stream := _load_stream(path, true)
@@ -679,6 +720,7 @@ func play_ambience(path: String, fade_time: float = AMBIENCE_CROSSFADE_TIME, tar
 	var req_id := _amb_req_id
 	_amb_current_path = path
 	_amb_target_db = target_db
+	var effective_db := _get_effective_ambience_db(target_db)
 
 	if _amb_tween and _amb_tween.is_valid():
 		_amb_tween.kill()
@@ -692,12 +734,12 @@ func play_ambience(path: String, fade_time: float = AMBIENCE_CROSSFADE_TIME, tar
 	new_player.play()
 
 	if fade_time <= 0.02:
-		new_player.volume_db = target_db
+		new_player.volume_db = effective_db
 		old_player.stop()
 		return
 
 	_amb_tween = create_tween().set_parallel(true)
-	_amb_tween.tween_property(new_player, "volume_db", target_db, fade_time).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_amb_tween.tween_property(new_player, "volume_db", effective_db, fade_time).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	if old_player.playing:
 		_amb_tween.tween_property(old_player, "volume_db", -80.0, fade_time).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 
@@ -736,6 +778,24 @@ func stop_ambience(fade_time: float = 1.5) -> void:
 	_amb_b.stop()
 
 
+func _get_effective_ambience_db(base_db: float) -> float:
+	# Gently duck ambient bed by -6 dB whenever music is active so background noise never fights BGM
+	var music_active := (_bgm_current_path != "" and not _bgm_ducked)
+	return base_db - (6.0 if music_active else 0.0)
+
+
+func _refresh_ambience_ducking(fade_time: float = 0.8) -> void:
+	if _amb_current_path == "" or _amb_active == null or not _amb_active.playing:
+		return
+	var effective_db := _get_effective_ambience_db(_amb_target_db)
+	if absf(_amb_active.volume_db - effective_db) < 0.5:
+		return
+	if _amb_tween and _amb_tween.is_valid():
+		_amb_tween.kill()
+	_amb_tween = create_tween()
+	_amb_tween.tween_property(_amb_active, "volume_db", effective_db, fade_time).set_trans(Tween.TRANS_SINE)
+
+
 func play_ambience_for_background(bg_id: String) -> void:
 	"""Automatically crossfades to the matching weather-accurate environmental soundscape."""
 	if bg_id == "" or bg_id.begins_with("cg_"):
@@ -745,21 +805,21 @@ func play_ambience_for_background(bg_id: String) -> void:
 		var vol := AMBIENCE_DEFAULT_DB
 		match target_amb:
 			AMB_SUNNY_COURTYARD:
-				vol = -21.0
+				vol = -26.5
 			AMB_WARSAW_RAIN:
-				vol = -19.5
+				vol = -22.0
 			AMB_APARTMENT:
-				vol = -18.5
+				vol = -23.5
 			AMB_ANTIQUE_SHOP:
-				vol = -18.5
+				vol = -22.5
 			AMB_BAR_CAFE:
-				vol = -21.5
+				vol = -26.5
 			AMB_HQ_OFFICE:
-				vol = -21.0
+				vol = -25.5
 			AMB_FACTORY:
-				vol = -20.0
+				vol = -23.0
 			AMB_TRAIN:
-				vol = -16.5
+				vol = -19.0
 		play_ambience(target_amb, AMBIENCE_CROSSFADE_TIME, vol)
 
 
@@ -770,6 +830,8 @@ func play_ambience_for_background(bg_id: String) -> void:
 func get_recommended_bgm_db(path: String) -> float:
 	if path == BGM_WARSAW_NOIR:
 		return -12.0
+	if path == BGM_INTRO_PULSE:
+		return -15.5
 	if path == BGM_SPY_GROOVE:
 		return -16.5
 	if path == BGM_PIZZERIA:

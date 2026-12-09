@@ -294,6 +294,12 @@ def main() -> int:
                     if ename in ("play_music", "play_sfx") and eargs:
                         if not res_exists(str(eargs[0])):
                             errors.append(f"{rel}: missing audio '{eargs[0]}'")
+                    elif ename == "music_and_event" and eargs and str(eargs[0]) != "":
+                        if not res_exists(str(eargs[0])):
+                            errors.append(f"{rel}: missing audio '{eargs[0]}'")
+                    elif ename == "shake_music_and_event" and len(eargs) > 1 and str(eargs[1]) != "":
+                        if not res_exists(str(eargs[1])):
+                            errors.append(f"{rel}: missing audio '{eargs[1]}'")
                     elif ename == "shake_and_play_sfx" and len(eargs) > 1:
                         if not res_exists(str(eargs[1])):
                             errors.append(f"{rel}: missing audio '{eargs[1]}'")
