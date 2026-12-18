@@ -4,6 +4,7 @@ extends Node
 # Доступен везде как 'GameGlobal'.
 
 signal card_unlocked(card_id)
+signal character_met(char_id)
 signal money_changed(new_amount)
 signal gallery_photo_unlocked(photo_id)
 signal achievement_unlocked(achievement_id)
@@ -19,39 +20,164 @@ const MAX_TRANSACTIONS: int = 30
 const CARD_DATABASE = {
 	"card_danila": {
 		"name": "CHAR_DANILA",
-		"description": "Агент польской разведки под прикрытием. Прошёл жёсткую школу выживания на улицах Варшавы. Его цель — проникнуть на завод и выяснить правду.",
-		"texture_path": "res://Characters/Danila/Danil_stands_serious_pose.png",
-		"bio": "Данила вырос сиротой. Его детство прошло в интернатах и на улицах, где он научился драться, воровать и оставаться незамеченным. В 18 лет он был завербован разведкой, которая увидела в нём потенциал идеального «призрака». Обоянь — его первое крупное задание за границей.",
-		"relationships": "Привык не доверять никому, кроме себя. В Обояни действует под легендой польского бизнесмена Марека Ковальского.",
+		"codename": "АГЕНТ НОЛЬ // ДЕЛО № 000",
+		"status": "АКТИВЕН",
+		"accent": Color(0.855, 0.125, 0.185, 1.0),
+		"hint": "Доступно с начала расследования.",
+		"description": "Выпускник приюта Святого Лаврентия и новобранец Польской Разведки. Упрямый, язвительный и подозрительно живучий.",
+		"texture_path": "res://Characters/Danila/danila_casual_smirk.png",
+		"bio": "Пятнадцать лет назад Данилу подбросили в картонной коробке к воротам приюта Святого Лаврентия без имени и документов. Улицы Варшавы научили его выживать на пустом желудке и не верить красивым речам. Без родни и следов в реестрах он оказался идеальным «призраком» для операции против синдиката Обоянь.",
+		"relationships": "Привык рассчитывать только на себя. Под прикрытием работает на заводе Обломова и готовится к выезду в Россию под именем Марека Ковальского.",
 		"gallery": [
-			"res://Characters/Danila/Danil_stands_serious_pose.png",
-			"res://Characters/Danila/danila_happy.png"
+			"res://Characters/Danila/danila_casual_smirk.png",
+			"res://Characters/Danila/danila_casual_serious.png",
+			"res://Characters/Danila/danila_serious.png",
+			"res://Characters/Danila/malicioussmile.png",
+			"res://Characters/Danila/danila_salutes.png",
+			"res://Characters/Danila/danila_casual_facepalm.png"
+		],
+		"unlock_type": "default"
+	},
+	"card_chief": {
+		"name": "Генерал Джонни",
+		"codename": "ОБЪЕКТ «ДЖ.» // УРОВЕНЬ -4",
+		"status": "КОМАНДИР",
+		"accent": Color(0.91, 0.72, 0.30, 1.0),
+		"hint": "Встретьте в Академии Польской Разведки.",
+		"description": "Глава Польской Разведки. Фанат 30-килограммовых гантелей, тактических кебабов и операций с нулевым бюджетом.",
+		"texture_path": "res://danilassets/characters/Polishcompany/PolishGeneral/chief_pointing_smile.png",
+		"bio": "Командует секретным подземным штабом глубоко под Варшавой. Искренне убеждён, что лучший отбор оперативников — это спарринг с громилой Пшемеком и метание вчерашней шаурмы. Люто ненавидит элитный чёрный чай и Карла Обломова.",
+		"relationships": "Заметил Данилу ещё со времён приюта и лично присвоил ему позывной «Агент Ноль». Выдал секретный Huawei со скидкой из Бедронки.",
+		"gallery": [
+			"res://danilassets/characters/Polishcompany/PolishGeneral/chief_pointing_smile.png",
+			"res://danilassets/characters/Polishcompany/PolishGeneral/chief_smile.png",
+			"res://danilassets/characters/Polishcompany/PolishGeneral/chief_neutral.png",
+			"res://danilassets/characters/Polishcompany/PolishGeneral/chief_crazy_pointing.png",
+			"res://danilassets/characters/Polishcompany/PolishGeneral/chief_shouting.png"
 		],
 		"unlock_type": "event"
 	},
 	"card_bronislav": {
 		"name": "CHAR_BOSS",
-		"description": "Начальник завода. Жёсткий, подозрительный и не терпящий ошибок. Ходят слухи, что он замешан в тёмных делах.",
+		"codename": "ОБЪЕКТ «Б» // ПРОМЗОНА",
+		"status": "ПОДОЗРЕВАЕМЫЙ",
+		"accent": Color(0.42, 0.60, 0.70, 1.0),
+		"hint": "Устройтесь на Фасовочный Завод Обломова.",
+		"description": "Хладнокровный управляющий завода по фасовке джема. Не прощает ошибок и слишком ревностно охраняет закрытый склад.",
 		"texture_path": "res://Characters/boss_of_factory/boss_of_factory.png",
-		"bio": "Бронислав управляет заводом железной рукой уже 15 лет. Никто не знает, откуда он приехал, но его боятся все работники. Говорят, что у него есть связи с криминалом.",
-		"relationships": "Взаимодействие началось напряжённо. Он сразу заметил новичка и дал понять, кто здесь главный. Нужно быть осторожным с ним.",
+		"bio": "Управляет убыточной на бумаге фабрикой железной рукой. Носит дорогой костюм посреди ржавого цеха, презирает пустые разговоры и лично контролирует ночные отгрузки ящиков с красной маркировкой в сторону российской границы.",
+		"relationships": "Сразу приметил в Даниле слишком цепкий взгляд для обычного грузчика. Держать дистанцию и не попадаться в его кабинете.",
 		"gallery": [
 			"res://Characters/boss_of_factory/boss_of_factory.png",
+			"res://Characters/boss_of_factory/boss_of_factory_suspicious.png",
+			"res://Characters/boss_of_factory/boss_of_factory_happy.png",
 			"res://Characters/boss_of_factory/boss_of_factory_angry.png"
+		],
+		"unlock_type": "event"
+	},
+	"card_mario": {
+		"name": "Шеф Марио",
+		"codename": "ДЕЛО № 14 // ИТАЛЬЯНСКИЙ КВАРТАЛ",
+		"status": "СОЮЗНИК",
+		"accent": Color(0.90, 0.36, 0.22, 1.0),
+		"hint": "Загляните в пиццерию «У Марио» в Варшаве.",
+		"description": "Импульсивный сицилийский шеф-повар. В сводках полиции проходит как «ночной маньяк с печью», но на деле — добрейший фанат томатного соуса.",
+		"texture_path": "res://danilassets/characters/Mario/povar_happy.png",
+		"bio": "Приехал в Варшаву из Неаполя ради мечты о настоящей дровяной пиццерии. Соседи пугаются его ночных криков на итальянском и красных пятен на белом кителе — хотя это всего лишь санкции против подгоревшей «Маргариты».",
+		"relationships": "Даёт Даниле честную подработку на кухне и не жалеет горячей пиццы для тех, кто уважает тесто.",
+		"gallery": [
+			"res://danilassets/characters/Mario/povar_happy.png",
+			"res://danilassets/characters/Mario/povar_neutral.png",
+			"res://danilassets/characters/Mario/povar_tells.png",
+			"res://danilassets/characters/Mario/povar_angry.png",
+			"res://danilassets/characters/Mario/povar_surprise_shock.png"
+		],
+		"unlock_type": "event"
+	},
+	"card_shlomo": {
+		"name": "Шломо",
+		"codename": "СВЯЗНОЙ // АНТИКВАРНАЯ ЛАВКА",
+		"status": "ИНФОРМАТОР",
+		"accent": Color(0.84, 0.68, 0.34, 1.0),
+		"hint": "Найдите антикварную лавку в переулках Варшавы.",
+		"description": "Старый антиквар и теневой поставщик документов. Может достать хоть царские часы, хоть «чистый» билет до Обояни — за ровно 60 злотых.",
+		"texture_path": "res://danilassets/characters/Evrey/shlomo_neutral.png",
+		"bio": "Держит крошечную лавку, заваленную пыльными часами, старинными подсвечниками и секретами половины Варшавы. Уважает тех, кто умеет торговаться с умом и держит язык за зубами.",
+		"relationships": "Ключевой связной Польской Разведки. Именно через него проходит маршрут заброски Данилы в Россию.",
+		"gallery": [
+			"res://danilassets/characters/Evrey/shlomo_neutral.png",
+			"res://danilassets/characters/Evrey/shlomo_smiling.png",
+			"res://danilassets/characters/Evrey/shlomo_surprised.png",
+			"res://danilassets/characters/Evrey/shlomo_angry.png",
+			"res://danilassets/characters/Evrey/shlomo_worried.png"
+		],
+		"unlock_type": "event"
+	},
+	"card_hobo": {
+		"name": "Варшавский Бродяга",
+		"codename": "АГЕНТ ВЕРБОВКИ // АРКА № 3",
+		"status": "ИНФОРМАТОР",
+		"accent": Color(0.68, 0.72, 0.60, 1.0),
+		"hint": "Поговорите со стариком в прологе на улицах Варшавы.",
+		"description": "Загадочный философ из подворотни, который знает о Карле Обломове больше, чем половина полиции.",
+		"texture_path": "res://Characters/Hobo/hobo_static.png",
+		"bio": "На первый взгляд — обычный старик у кирпичной арки, просящий мелочь на жизнь. На деле именно он передал Даниле засекреченную брошюру с кодовым словом «Орёл» и запустил всю операцию.",
+		"relationships": "Работает на Генерала Джонни под самым надёжным прикрытием в городе — на бездомных никто не смотрит дважды.",
+		"gallery": [
+			"res://Characters/Hobo/hobo_static.png",
+			"res://Characters/Hobo/hobo_thoughtful.png",
+			"res://Characters/Hobo/hobo_excited.png",
+			"res://Characters/Hobo/hobo_asks_money.png"
 		],
 		"unlock_type": "event"
 	},
 	"card_worker": {
 		"name": "CHAR_WORKER",
-		"description": "Типичный трудяга завода. Любит поиграть в карты после смены и пожаловаться на жизнь. Может знать больше, чем говорит.",
+		"codename": "ИНСАЙДЕР // ФАСОВОЧНЫЙ ЦЕХ",
+		"status": "СВИДЕТЕЛЬ",
+		"accent": Color(0.60, 0.68, 0.76, 1.0),
+		"hint": "Познакомьтесь с рабочими на заводе.",
+		"description": "Обычный трудяга конвейера. Любит пожаловаться на начальство и сыграть в карты после смены — но видит больше, чем кажется.",
 		"texture_path": "res://Characters/Worker/worker_neutral.png",
-		"bio": "Работает на заводе всю жизнь. Знает каждый винтик и каждый слух. Простой мужик, которого легко разговорить за кружкой пива, но его лояльность переменчива.",
-		"relationships": "Через него можно узнать много интересного о внутренней кухне завода и подозрительных поставках.",
+		"bio": "Работает в цеху много лет и знает каждую щёлку на заводе. Простой мужик, который легко делится слухами о странных ночных фурах и пропавших коллегах.",
+		"relationships": "Полезный источник информации о внутренней кухне фабрики Обломова.",
 		"gallery": [
-			"res://Characters/Worker/worker_neutral.png"
+			"res://Characters/Worker/worker_neutral.png",
+			"res://Characters/Worker/worker_happy.png",
+			"res://Characters/Worker/worker_smug.png",
+			"res://Characters/Worker/worker_angry.png"
 		],
 		"unlock_type": "event"
 	}
+}
+
+# Соответствие speaker_id -> card_id и меню-персонажей
+const SPEAKER_TO_CARD_MAP = {
+	"danila": "card_danila",
+	"chief": "card_chief",
+	"Командир": "card_chief",
+	"boss_of_factory": "card_bronislav",
+	"boss": "card_bronislav",
+	"mario": "card_mario",
+	"jew": "card_shlomo",
+	"shlomo": "card_shlomo",
+	"hobo": "card_hobo",
+	"worker": "card_worker",
+	"worker_1": "card_worker",
+}
+
+const SPEAKER_TO_MENU_ID = {
+	"danila": "danila",
+	"chief": "chief",
+	"Командир": "chief",
+	"boss_of_factory": "boss",
+	"boss": "boss",
+	"mario": "mario",
+	"jew": "shlomo",
+	"shlomo": "shlomo",
+	"hobo": "hobo",
+	"worker": "worker",
+	"worker_1": "worker",
 }
 
 # === БАЗА ДАННЫХ ГАЛЕРЕИ ===
@@ -152,7 +278,11 @@ const GALLERY_DATABASE = {
 const ACHIEVEMENT_DATABASE = {
 	"warsaw_intro": {
 		"title": "Дитя улиц",
-		"description": "Выжили в прологе Варшавы."
+		"description": "Выжили в прологе Варшавы и вышли на след разведки."
+	},
+	"agent_zero": {
+		"title": "Позывной: Агент Ноль",
+		"description": "Уложили Пшемека тактическим кебабом и окончили Академию Польской Разведки."
 	},
 	"warsaw_achievement": {
 		"title": "Билет в один конец",
@@ -184,9 +314,11 @@ var save_data: Dictionary = {
 
 # === МЕТА-ПРОГРЕССИЯ (не сбрасывается при Новой игре) ===
 var meta_data: Dictionary = {
-	"unlocked_cards": [],
+	"unlocked_cards": ["card_danila"],
 	"unlocked_photos": [],
-	"unlocked_achievements": []
+	"unlocked_achievements": [],
+	"met_characters": ["danila"],
+	"unlocked_outfits": []
 }
 
 var _pending_screenshot: Image = null
@@ -259,7 +391,12 @@ func _load_meta_progress() -> void:
 					meta_data["unlocked_photos"] = d["unlocked_photos"]
 				if d.has("unlocked_achievements") and d["unlocked_achievements"] is Array:
 					meta_data["unlocked_achievements"] = d["unlocked_achievements"]
+				if d.has("met_characters") and d["met_characters"] is Array:
+					meta_data["met_characters"] = d["met_characters"]
+				if d.has("unlocked_outfits") and d["unlocked_outfits"] is Array:
+					meta_data["unlocked_outfits"] = d["unlocked_outfits"]
 			file.close()
+			_ensure_default_meta_unlocks()
 			return
 
 	# Migration fallback: pull unlocks from legacy slot 0 if meta_progress.dat doesn't exist yet
@@ -274,8 +411,67 @@ func _load_meta_progress() -> void:
 					meta_data["unlocked_cards"] = d["unlocked_cards"]
 				if d.has("unlocked_photos") and d["unlocked_photos"] is Array:
 					meta_data["unlocked_photos"] = d["unlocked_photos"]
+				_ensure_default_meta_unlocks()
 				_save_meta_progress()
 			file.close()
+			return
+
+	_ensure_default_meta_unlocks()
+
+
+func _ensure_default_meta_unlocks() -> void:
+	"""Guarantees Danila is always unlocked and backfills met cast from any previously unlocked cards/photos."""
+	var changed := false
+	if not meta_data.has("met_characters") or not meta_data["met_characters"] is Array:
+		meta_data["met_characters"] = []
+		changed = true
+	if not meta_data.has("unlocked_outfits") or not meta_data["unlocked_outfits"] is Array:
+		meta_data["unlocked_outfits"] = []
+		changed = true
+	if not ("danila" in meta_data["met_characters"]):
+		meta_data["met_characters"].append("danila")
+		changed = true
+	if not ("card_danila" in meta_data["unlocked_cards"]):
+		meta_data["unlocked_cards"].append("card_danila")
+		changed = true
+
+	# Sync existing unlocked cards / photos -> met_characters so existing players don't lose progress
+	var card_to_menu := {
+		"card_chief": "chief",
+		"card_bronislav": "boss",
+		"card_mario": "mario",
+		"card_shlomo": "shlomo",
+		"card_hobo": "hobo",
+		"card_worker": "worker",
+	}
+	for cid in card_to_menu:
+		if cid in meta_data["unlocked_cards"] and not (card_to_menu[cid] in meta_data["met_characters"]):
+			meta_data["met_characters"].append(card_to_menu[cid])
+			changed = true
+
+	var photo_to_menu := {
+		"photo_chief_kebab": ["chief", "card_chief"],
+		"photo_chief_workout": ["chief", "card_chief"],
+		"photo_chief_smoke": ["chief", "card_chief"],
+		"photo_hq_bunker": ["chief", "card_chief"],
+		"photo_factory": ["boss", "card_bronislav"],
+		"photo_shlomo_shop": ["shlomo", "card_shlomo"],
+	}
+	for pid in photo_to_menu:
+		if pid in meta_data["unlocked_photos"]:
+			var pair: Array = photo_to_menu[pid]
+			if not (pair[0] in meta_data["met_characters"]):
+				meta_data["met_characters"].append(pair[0])
+				changed = true
+			if not (pair[1] in meta_data["unlocked_cards"]):
+				meta_data["unlocked_cards"].append(pair[1])
+				changed = true
+	if "photo_hq_bunker" in meta_data["unlocked_photos"] and not ("danila_officer" in meta_data["unlocked_outfits"]):
+		meta_data["unlocked_outfits"].append("danila_officer")
+		changed = true
+
+	if changed:
+		_save_meta_progress()
 
 
 func _save_meta_progress() -> void:
@@ -357,6 +553,8 @@ func purchase_with_karma(base_price: int, reason: String = "Покупка") -> 
 # === КОЛЛЕКЦИЯ, ГАЛЕРЕЯ, ДОСТИЖЕНИЯ ===
 
 func is_card_unlocked(card_id: String) -> bool:
+	if card_id == "card_danila":
+		return true
 	return card_id in meta_data["unlocked_cards"]
 
 
@@ -364,10 +562,64 @@ func unlock_card(card_id: String) -> void:
 	if not CARD_DATABASE.has(card_id):
 		push_warning("GameGlobal: Unknown card_id '%s'" % card_id)
 		return
-	if not is_card_unlocked(card_id):
+	if not (card_id in meta_data["unlocked_cards"]):
 		meta_data["unlocked_cards"].append(card_id)
+		_ensure_default_meta_unlocks()
 		_save_meta_progress()
 		card_unlocked.emit(card_id)
+
+
+func is_character_met(char_id: String) -> bool:
+	var norm: String = SPEAKER_TO_MENU_ID.get(char_id, char_id)
+	if norm == "danila":
+		return true
+	return norm in meta_data.get("met_characters", [])
+
+
+func register_met_character(speaker_id: String) -> void:
+	"""Permanently registers a story encounter so the character appears in the Main Menu & Dossier."""
+	if speaker_id == "" or speaker_id == "narrator":
+		return
+	var menu_id: String = SPEAKER_TO_MENU_ID.get(speaker_id, "")
+	var card_id: String = SPEAKER_TO_CARD_MAP.get(speaker_id, "")
+	var changed := false
+	var newly_unlocked_card := false
+
+	if menu_id != "" and not (menu_id in meta_data["met_characters"]):
+		meta_data["met_characters"].append(menu_id)
+		changed = true
+		character_met.emit(menu_id)
+
+	if card_id != "" and CARD_DATABASE.has(card_id) and not (card_id in meta_data["unlocked_cards"]):
+		meta_data["unlocked_cards"].append(card_id)
+		changed = true
+		newly_unlocked_card = true
+		card_unlocked.emit(card_id)
+
+	if changed:
+		_save_meta_progress()
+		if newly_unlocked_card and card_id != "card_danila" and has_node("/root/NotificationLayer"):
+			var notif = get_node("/root/NotificationLayer")
+			if notif.has_method("show_notification"):
+				var cinfo: Dictionary = CARD_DATABASE.get(card_id, {})
+				notif.show_notification(tr(str(cinfo.get("name", card_id))), "НОВОЕ ДОСЬЕ ОТКРЫТО")
+
+
+func unlock_danila_officer_outfit() -> void:
+	if not meta_data.has("unlocked_outfits") or not meta_data["unlocked_outfits"] is Array:
+		meta_data["unlocked_outfits"] = []
+	if not ("danila_officer" in meta_data["unlocked_outfits"]):
+		meta_data["unlocked_outfits"].append("danila_officer")
+		_save_meta_progress()
+
+
+func is_danila_officer_unlocked() -> bool:
+	if "danila_officer" in meta_data.get("unlocked_outfits", []):
+		return true
+	if has_node("/root/Variables") and int(get_node("/root/Variables").get_variable("academy_done", 0)) == 1:
+		unlock_danila_officer_outfit()
+		return true
+	return false
 
 
 func is_photo_unlocked(photo_id: String) -> bool:

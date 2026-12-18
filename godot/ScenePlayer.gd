@@ -225,6 +225,8 @@ func run_scene(start_key: int = 0, restored_background: String = "") -> void:
 			if has_speaker:
 				display_name = tr(character.display_name) if character else "Unknown"
 				speaker_id = character.id if "id" in character else str(node.character)
+				if has_node("/root/GameGlobal") and GameGlobal.has_method("register_met_character"):
+					GameGlobal.register_met_character(speaker_id)
 			
 			var text_to_show = node.line
 			if "translation_key" in node and node.translation_key != "":
@@ -290,6 +292,9 @@ func run_scene(start_key: int = 0, restored_background: String = "") -> void:
 				AudioManager.play_event("sleep")
 			else:
 				Variables.add_variable(node.symbol, node.value)
+				if node.symbol == "academy_done" and int(node.value) == 1 and has_node("/root/GameGlobal"):
+					GameGlobal.unlock_danila_officer_outfit()
+					GameGlobal.unlock_achievement("agent_zero")
 			key = node.next
 
 		# Change to another scene

@@ -370,6 +370,8 @@ func _init_cast_definitions() -> void:
 			"id": "chief",
 			"name": "ГЕНЕРАЛ ДЖОННИ",
 			"tab": "02 ДЖОННИ",
+			"locked_tab": "02 ???",
+			"unlock_hint": "Встретьте персонажа в Академии Польской Разведки — и он появится в меню.",
 			"role": "ГЛАВА ПОЛЬСКОЙ РАЗВЕДКИ  //  УРОВЕНЬ -4",
 			"aura_a": COL_BRASS,
 			"aura_b": COL_CRIMSON,
@@ -398,6 +400,8 @@ func _init_cast_definitions() -> void:
 			"id": "boss",
 			"name": "БОСС ЗАВОДА",
 			"tab": "03 БОСС",
+			"locked_tab": "03 ???",
+			"unlock_hint": "Устройтесь на Фасовочный Завод Обломова — и фигурант появится в меню.",
 			"role": "ФИГУРАНТ «ОБЪЕКТ Б»  //  ПРОМЗОНА ВАРШАВЫ",
 			"aura_a": COL_STEEL,
 			"aura_b": COL_CRIMSON,
@@ -424,6 +428,8 @@ func _init_cast_definitions() -> void:
 			"id": "mario",
 			"name": "ШЕФ МАРИО",
 			"tab": "04 МАРИО",
+			"locked_tab": "04 ???",
+			"unlock_hint": "Загляните в пиццерию «У Марио» в Варшаве — и шеф появится в меню.",
 			"role": "ИТАЛЬЯНСКИЙ КВАРТАЛ  //  ПЕЧЬ НЕ ГАСНЕТ",
 			"aura_a": Color(0.90, 0.36, 0.22, 1.0),
 			"aura_b": COL_BRASS,
@@ -457,11 +463,11 @@ func _init_cast_definitions() -> void:
 func _build_scene() -> void:
 	var vp := _get_vp()
 
-	# Root container for subtle screen-shake impacts (rubber stamp / Easter egg!)
+	# Root container for subtle screen-shake impacts (IGNORE so sibling/child clicks route cleanly!)
 	_root_shake = Control.new()
 	_root_shake.name = "RootShake"
 	_root_shake.set_anchors_preset(PRESET_FULL_RECT)
-	_root_shake.mouse_filter = MOUSE_FILTER_PASS
+	_root_shake.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(_root_shake)
 	move_child(_root_shake, 0)
 
@@ -572,7 +578,7 @@ func _build_polaroids_layer(_vp: Vector2) -> void:
 	_polaroids_layer = Control.new()
 	_polaroids_layer.name = "PolaroidsLayer"
 	_polaroids_layer.set_anchors_preset(PRESET_FULL_RECT)
-	_polaroids_layer.mouse_filter = MOUSE_FILTER_PASS
+	_polaroids_layer.mouse_filter = MOUSE_FILTER_IGNORE
 	_root_shake.add_child(_polaroids_layer)
 
 	for i in range(POLAROID_DATA.size()):
@@ -588,8 +594,7 @@ func _create_polaroid_card(idx: int, pdata: Dictionary) -> Control:
 	wrapper.size = Vector2(216, 184)
 	wrapper.pivot_offset = wrapper.size * 0.5
 	wrapper.rotation_degrees = float(pdata["rot"])
-	wrapper.mouse_filter = MOUSE_FILTER_STOP
-	wrapper.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	wrapper.mouse_filter = MOUSE_FILTER_IGNORE
 
 	# Hard graphic drop shadow (offset charcoal cutout)
 	var shadow := ColorRect.new()
@@ -688,7 +693,7 @@ func _build_stage_layer(_vp: Vector2) -> void:
 	_stage_layer = Control.new()
 	_stage_layer.name = "StageLayer"
 	_stage_layer.set_anchors_preset(PRESET_FULL_RECT)
-	_stage_layer.mouse_filter = MOUSE_FILTER_PASS
+	_stage_layer.mouse_filter = MOUSE_FILTER_IGNORE
 	_root_shake.add_child(_stage_layer)
 
 	# Rotating Persona Graphic Sunburst AURA centered right behind the Hero!
@@ -738,7 +743,7 @@ func _build_stage_layer(_vp: Vector2) -> void:
 		holder.position = cdef["flank_pos"]
 		holder.size = cdef["flank_size"]
 		holder.pivot_offset = Vector2(holder.size.x * 0.5, holder.size.y * 0.82)
-		holder.mouse_filter = MOUSE_FILTER_PASS
+		holder.mouse_filter = MOUSE_FILTER_IGNORE
 		_stage_layer.add_child(holder)
 
 		var tex_rect := TextureRect.new()
@@ -891,13 +896,14 @@ func _build_menu_ui_layer(_vp: Vector2) -> void:
 	_ui_layer = Control.new()
 	_ui_layer.name = "MenuUILayer"
 	_ui_layer.set_anchors_preset(PRESET_FULL_RECT)
-	_ui_layer.mouse_filter = MOUSE_FILTER_PASS
+	_ui_layer.mouse_filter = MOUSE_FILTER_IGNORE
 	_root_shake.add_child(_ui_layer)
 
 	# 1. Top-Left Blinking Surveillance Archive Badge (Clickable Easter Egg!)
 	var rec_wrap := Control.new()
 	rec_wrap.position = Vector2(44, 28)
 	rec_wrap.size = Vector2(460, 34)
+	rec_wrap.mouse_filter = MOUSE_FILTER_IGNORE
 	_ui_layer.add_child(rec_wrap)
 
 	_rec_dot = ColorRect.new()
@@ -928,7 +934,7 @@ func _build_menu_ui_layer(_vp: Vector2) -> void:
 	_menu_container.name = "MenuContainer"
 	_menu_container.position = Vector2(42, 392)
 	_menu_container.size = Vector2(540, 480)
-	_menu_container.mouse_filter = MOUSE_FILTER_PASS
+	_menu_container.mouse_filter = MOUSE_FILTER_IGNORE
 	_ui_layer.add_child(_menu_container)
 
 	var items := [
@@ -970,6 +976,7 @@ func _build_ransom_title() -> void:
 	_title_root.position = Vector2(42, 74)
 	_title_root.size = Vector2(560, 285)
 	_title_root.pivot_offset = _title_root.size * 0.5
+	_title_root.mouse_filter = MOUSE_FILTER_IGNORE
 	_ui_layer.add_child(_title_root)
 
 	# Row 1: Individual tilted newspaper cutout letter tiles spelling "ПОЛЬСКИЙ"
@@ -1086,6 +1093,7 @@ func _create_persona_menu_strip(idx: int, item: Dictionary, y_pos: float) -> Dic
 	strip.size = Vector2(480, 74)
 	strip.pivot_offset = Vector2(36, 37)
 	strip.rotation_degrees = float(item["rot"])
+	strip.mouse_filter = MOUSE_FILTER_IGNORE
 	_menu_container.add_child(strip)
 
 	# Shadow jagged polygon
@@ -1275,7 +1283,7 @@ func _build_widgets_layer(vp: Vector2) -> void:
 	_widgets_layer = Control.new()
 	_widgets_layer.name = "WidgetsLayer"
 	_widgets_layer.set_anchors_preset(PRESET_FULL_RECT)
-	_widgets_layer.mouse_filter = MOUSE_FILTER_PASS
+	_widgets_layer.mouse_filter = MOUSE_FILTER_IGNORE
 	_root_shake.add_child(_widgets_layer)
 
 	# Bottom-right noir grounding scrim so character tabs, hint & lower pants edges blend seamlessly!
@@ -1577,8 +1585,11 @@ func _run_persona_entrance() -> void:
 
 	for i in range(_cast_nodes.size()):
 		var h: Control = _cast_nodes[i]["holder"]
-		h.modulate.a = 0.0
-		h.position.y += 90.0
+		if _is_cast_unlocked(i):
+			h.modulate.a = 0.0
+			h.position.y += 90.0
+		else:
+			h.visible = false
 
 	# Phase 1: Noir backdrop opens & jagged sidebar SLAMS in!
 	var tw1 := create_tween().set_parallel(true)
@@ -1587,8 +1598,10 @@ func _run_persona_entrance() -> void:
 	tw1.tween_property(_title_root, "position:x", 42.0, 0.42).set_delay(0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tw1.tween_property(_title_root, "modulate:a", 1.0, 0.22).set_delay(0.18)
 
-	# Characters rise into position with staggered swagger
+	# Characters rise into position with staggered swagger (only story-unlocked cast!)
 	for i in range(_cast_nodes.size()):
+		if not _is_cast_unlocked(i):
+			continue
 		var entry: Dictionary = _cast_nodes[i]
 		var h: Control = entry["holder"]
 		var target_pos: Vector2 = entry["base_pos"]
@@ -1648,8 +1661,10 @@ func _finish_intro_immediately() -> void:
 	for i in range(_cast_nodes.size()):
 		var entry: Dictionary = _cast_nodes[i]
 		var h: Control = entry["holder"]
-		h.position = entry["base_pos"]
-		h.modulate.a = 1.0 if i == _focused_idx else 0.92
+		h.visible = _is_cast_unlocked(i)
+		if h.visible:
+			h.position = entry["base_pos"]
+			h.modulate.a = 1.0 if i == _focused_idx else 0.92
 
 
 # ============================================================
@@ -1724,6 +1739,8 @@ func _process(delta: float) -> void:
 		for i in range(_cast_nodes.size()):
 			var entry: Dictionary = _cast_nodes[i]
 			var h: Control = entry["holder"]
+			if not h.visible:
+				continue
 			var bp: Vector2 = entry["base_pos"]
 			var is_hero := (i == _focused_idx)
 			var bob := sin(_elapsed * (2.1 if is_hero else 1.55) + i * 1.4) * (5.0 if is_hero else 3.2)
@@ -1835,8 +1852,41 @@ func _apply_cast_texture(idx: int, expr_idx: int) -> void:
 			_aura_inner_tex.flip_h = tr_node.flip_h
 
 
+func _is_cast_unlocked(idx: int) -> bool:
+	if idx == 0:
+		return true
+	if idx < 0 or idx >= _cast_defs.size():
+		return false
+	if has_node("/root/GameGlobal") and GameGlobal.has_method("is_character_met"):
+		return GameGlobal.is_character_met(str(_cast_defs[idx]["id"]))
+	return true
+
+
+func _is_officer_outfit_unlocked() -> bool:
+	if has_node("/root/GameGlobal") and GameGlobal.has_method("is_danila_officer_unlocked"):
+		return GameGlobal.is_danila_officer_unlocked()
+	return false
+
+
 func _on_character_clicked(idx: int) -> void:
 	if _is_exiting_menu or _active_submenus > 0:
+		return
+	if not _is_cast_unlocked(idx):
+		# Locked story character -> play mechanical lock tick and show spoiler-free dossier hint!
+		_play_sfx("intro_projector_click")
+		_trigger_shake(4.0)
+		var cdef: Dictionary = _cast_defs[idx]
+		_dossier_name_lbl.text = "ФИГУРАНТ ЗАСЕКРЕЧЕН"
+		_dossier_role_lbl.text = "ЛИЧНОСТЬ НЕ УСТАНОВЛЕНА  //  ДОСТУП ОГРАНИЧЕН"
+		_dossier_quote_lbl.text = "«" + str(cdef.get("unlock_hint", "Встретьте персонажа по ходу сюжета.")) + "»"
+		_pop_dossier_card()
+		if idx < _roster_tabs.size():
+			var tb: Button = _roster_tabs[idx]
+			var bx := tb.position.x
+			var tw := create_tween()
+			tw.tween_property(tb, "position:x", bx - 6.0, 0.04)
+			tw.tween_property(tb, "position:x", bx + 6.0, 0.04)
+			tw.tween_property(tb, "position:x", bx, 0.05)
 		return
 	if idx == _focused_idx:
 		# Already focused -> POKE! Cycle expression + witty quote + snappy spring pop!
@@ -1858,6 +1908,8 @@ func _on_character_clicked(idx: int) -> void:
 
 
 func _select_character(idx: int, animate: bool = true) -> void:
+	if not _is_cast_unlocked(idx):
+		idx = 0
 	_focused_idx = clampi(idx, 0, _cast_defs.size() - 1)
 	var hero_def: Dictionary = _cast_defs[_focused_idx]
 
@@ -1870,7 +1922,7 @@ func _select_character(idx: int, animate: bool = true) -> void:
 		_current_aura_a = hero_def["aura_a"]
 		_current_aura_b = hero_def["aura_b"]
 
-	# Assign crisp V-formation flank slots for the 3 non-focused characters
+	# Assign crisp V-formation flank slots ONLY for unlocked non-focused characters
 	var flank_slots := [
 		{"pos": Vector2(684, 265), "size": Vector2(500, 890)},
 		{"pos": Vector2(1290, 268), "size": Vector2(490, 880)},
@@ -1878,13 +1930,21 @@ func _select_character(idx: int, animate: bool = true) -> void:
 	]
 	var slot_cursor := 0
 
-	# Move sunburst to index 0, non-focused flanks next, then silhouette aura cutouts, then hero on top!
+	# Move sunburst to index 0, unlocked flanks next, then silhouette aura cutouts, then hero on top!
 	_stage_layer.move_child(_sunburst_rect, 0)
 
 	for i in range(_cast_nodes.size()):
 		var entry: Dictionary = _cast_nodes[i]
 		var h: Control = entry["holder"]
+		var hit_btn: Button = entry["hit_btn"]
 		var cdef: Dictionary = _cast_defs[i]
+		var unlocked := _is_cast_unlocked(i)
+
+		h.visible = unlocked
+		hit_btn.disabled = not unlocked
+		if not unlocked:
+			continue
+
 		var is_hero := (i == _focused_idx)
 		var target_pos: Vector2
 		var target_size: Vector2
@@ -1943,14 +2003,39 @@ func _select_character(idx: int, animate: bool = true) -> void:
 
 	for i in range(_roster_tabs.size()):
 		var tbtn: Button = _roster_tabs[i]
+		var unlocked := _is_cast_unlocked(i)
 		var st := tbtn.get_theme_stylebox("normal") as StyleBoxFlat
-		if st:
-			st.bg_color = hero_def["aura_a"] if i == _focused_idx else COL_CHARCOAL
-			st.border_color = COL_PAPER if i == _focused_idx else Color(0.55, 0.53, 0.48, 0.7)
-		tbtn.add_theme_color_override("font_color", COL_INK if (i == _focused_idx and hero_def["aura_a"].get_luminance() > 0.5) else COL_PAPER)
+		if unlocked:
+			tbtn.text = str(_cast_defs[i]["tab"])
+			if st:
+				st.bg_color = hero_def["aura_a"] if i == _focused_idx else COL_CHARCOAL
+				st.border_color = COL_PAPER if i == _focused_idx else Color(0.55, 0.53, 0.48, 0.7)
+			tbtn.add_theme_color_override("font_color", COL_INK if (i == _focused_idx and hero_def["aura_a"].get_luminance() > 0.5) else COL_PAPER)
+		else:
+			tbtn.text = str(_cast_defs[i].get("locked_tab", "???"))
+			if st:
+				st.bg_color = Color(0.05, 0.055, 0.07, 0.82)
+				st.border_color = Color(0.35, 0.14, 0.16, 0.65)
+			tbtn.add_theme_color_override("font_color", Color(0.52, 0.48, 0.46, 0.85))
 
 	if _outfit_btn:
-		_outfit_btn.visible = (str(hero_def["id"]) == "danila")
+		var is_danila := (str(hero_def["id"]) == "danila")
+		_outfit_btn.visible = is_danila
+		if is_danila:
+			var officer_ok := _is_officer_outfit_unlocked()
+			var ost := _outfit_btn.get_theme_stylebox("normal") as StyleBoxFlat
+			if officer_ok:
+				_outfit_btn.text = "ФОРМА: ОФИЦЕР" if _danila_officer_mode else "ФОРМА: УЛИЦА"
+				if ost:
+					ost.bg_color = COL_BRASS
+					ost.border_color = COL_PAPER
+				_outfit_btn.add_theme_color_override("font_color", COL_INK)
+			else:
+				_outfit_btn.text = "ФОРМА: ЗАКРЫТО"
+				if ost:
+					ost.bg_color = Color(0.10, 0.10, 0.12, 0.90)
+					ost.border_color = Color(0.45, 0.38, 0.24, 0.70)
+				_outfit_btn.add_theme_color_override("font_color", Color(0.68, 0.62, 0.50, 0.9))
 
 
 func _pop_dossier_card() -> void:
@@ -1963,6 +2048,14 @@ func _pop_dossier_card() -> void:
 
 
 func _toggle_danila_outfit() -> void:
+	if not _is_officer_outfit_unlocked():
+		_play_sfx("intro_projector_click")
+		_trigger_shake(4.0)
+		_dossier_name_lbl.text = "ОФИЦЕРСКИЙ МУНДИР — ЗАКРЫТ"
+		_dossier_role_lbl.text = "ТРЕБУЕТСЯ: ВЫПУСК ИЗ АКАДЕМИИ РАЗВЕДКИ"
+		_dossier_quote_lbl.text = "«Офицерский мундир Агента Ноль откроется после сдачи финального экзамена в Академии.»"
+		_pop_dossier_card()
+		return
 	_danila_officer_mode = not _danila_officer_mode
 	_play_sfx("paper_rustle")
 	_outfit_btn.text = "ФОРМА: ОФИЦЕР" if _danila_officer_mode else "ФОРМА: УЛИЦА"

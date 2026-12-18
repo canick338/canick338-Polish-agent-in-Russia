@@ -323,6 +323,9 @@ func _on_ScenePlayer_scene_finished() -> void:
 		and int(Variables.get_variable("academy_done", 0)) == 1 \
 		and int(Variables.get_variable("agent_card_shown", 0)) == 0:
 		Variables.add_variable("agent_card_shown", 1)
+		if GameGlobal and GameGlobal.has_method("unlock_danila_officer_outfit"):
+			GameGlobal.unlock_danila_officer_outfit()
+			GameGlobal.unlock_achievement("agent_zero")
 		Variables.add_variable("academy_done_today", 0)
 		Variables.add_variable("current_time", 0)
 		Variables.add_variable("is_night", 0)
