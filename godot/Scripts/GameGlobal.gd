@@ -357,6 +357,15 @@ func apply_settings() -> void:
 		if bus_idx != -1:
 			AudioServer.set_bus_volume_db(bus_idx, linear_to_db(maxf(master_vol, 0.001)))
 
+	# 2b. Audio Output Device (safe fallback to Default if unplugged)
+	var saved_dev := str(config.get_value("audio", "output_device", "Default"))
+	var dev_list := AudioServer.get_output_device_list()
+	if saved_dev == "Default" or saved_dev in dev_list:
+		if AudioServer.output_device != saved_dev:
+			AudioServer.output_device = saved_dev
+	elif AudioServer.output_device != "Default":
+		AudioServer.output_device = "Default"
+
 	# 3. Display
 	var is_fullscreen = bool(config.get_value("display", "fullscreen", false))
 	if is_fullscreen:
