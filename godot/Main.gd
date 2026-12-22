@@ -9,6 +9,7 @@ const MAIN_MENU_SCENE := preload("res://MainMenu.tscn")
 const PAUSE_MENU_SCENE := preload("res://PauseMenu.tscn")
 const WORLD_MAP_SCENE := preload("res://WorldMap.tscn")
 const INTRO_CUTSCENE_SCENE := preload("res://IntroCutscene.tscn")
+const WORLD_LOAD_SCRIPT := preload("res://WorldLoadTransition.gd")
 
 var _current_scene_path: String = ""
 var _pending_destination_scene: String = ""
@@ -17,6 +18,7 @@ var _casino_instance: Control = null
 var _main_menu_instance: Control = null
 var _world_map_instance: Control = null
 var _intro_cutscene_instance: Control = null
+var _is_loading_world: bool = false
 
 
 func _ready() -> void:
@@ -25,12 +27,12 @@ func _ready() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
-		if not get_tree().paused:
+		if not get_tree().paused and not _is_loading_world:
 			if _main_menu_instance != null or _intro_cutscene_instance != null or get_node_or_null("SplashScreen") != null:
 				return
 			show_pause_menu()
 	elif event is InputEventKey and event.pressed and not event.echo:
-		if _main_menu_instance != null or _intro_cutscene_instance != null or get_tree().paused:
+		if _main_menu_instance != null or _intro_cutscene_instance != null or get_tree().paused or _is_loading_world:
 			return
 		if event.keycode == KEY_F5:
 			GameGlobal.capture_pending_screenshot()
@@ -199,36 +201,70 @@ func get_current_state() -> Dictionary:
 	return state
 
 
+func _play_world_load_transition(badge: String, scene_path: String, on_midpoint: Callable) -> void:
+	"""Plays the stylized noir 'ЗАГРУЗКА МИРА' sector transition cleanly around world/save loads."""
+	var is_oboyan := false
+	var day := 1
+	var time_idx := 0
+	var money := 0
+	var currency := "zł"
+	if has_node("/root/Variables"):
+		var V = get_node("/root/Variables")
+		is_oboyan = int(V.get_variable("warsaw_prologue_done", 0)) == 1
+		day = maxi(1, int(V.get_variable("current_day", 1)))
+		time_idx = clampi(int(V.get_variable("current_time", 0)), 0, 3)
+	if has_node("/root/GameGlobal"):
+		money = GameGlobal.player_money
+		currency = GameGlobal.get_currency_symbol()
+		if currency == "₽":
+			is_oboyan = true
+
+	var time_names := ["УТРО", "ДЕНЬ", "ВЕЧЕР", "НОЧЬ"]
+	var loc_title := GameGlobal.get_scene_display_name(scene_path, is_oboyan) if has_node("/root/GameGlobal") else "КАРТА ГОРОДА"
+
+	_is_loading_world = true
+	var overlay = WORLD_LOAD_SCRIPT.new()
+	overlay.badge_text = badge
+	overlay.sector_text = "СЕКТОР // ОБОЯНЬ, КУРСКАЯ ОБЛ." if is_oboyan else "СЕКТОР // ВАРШАВА, ПРОЛОГ"
+	overlay.title_text = loc_title
+	overlay.meta_text = "ДЕНЬ %d  •  %s  •  %d %s" % [day, time_names[time_idx], money, currency]
+	overlay.is_oboyan = is_oboyan
+	add_child(overlay)
+	overlay.transition_finished.connect(func(): _is_loading_world = false)
+	overlay.run_transition(on_midpoint)
+
+
 func load_from_state(state: Dictionary) -> void:
-	"""Восстанавливает игру из сохранённого состояния."""
+	"""Восстанавливает игру из сохранённого состояния через стилизованный экран загрузки мира."""
 	_pending_destination_scene = ""
 	if has_node("/root/AudioManager"):
 		AudioManager.stop_menu_music_if_playing(0.3)
-	var scene_path = state.get("scene_path", "")
-	var node_idx = int(state.get("node_index", 0))
-	var bg_id = str(state.get("background_id", ""))
-	
-	# Очищаем все активные сцены перед загрузкой
-	if _scene_player:
-		_scene_player.queue_free()
-		_scene_player = null
-	if _world_map_instance:
-		_world_map_instance.queue_free()
-		_world_map_instance = null
-	if _casino_instance:
-		_casino_instance.queue_free()
-		_casino_instance = null
-	if _main_menu_instance:
-		_main_menu_instance.queue_free()
-		_main_menu_instance = null
-	if _intro_cutscene_instance:
-		_intro_cutscene_instance.queue_free()
-		_intro_cutscene_instance = null
-	
-	if scene_path != "":
-		_play_scene_from_path(scene_path, node_idx, bg_id)
-	else:
-		show_world_map()
+	var scene_path := str(state.get("scene_path", ""))
+	var node_idx := int(state.get("node_index", 0))
+	var bg_id := str(state.get("background_id", ""))
+
+	_play_world_load_transition("ЗАГРУЗКА МИРА // АРХИВ", scene_path, func():
+		if _scene_player:
+			_scene_player.queue_free()
+			_scene_player = null
+		if _world_map_instance:
+			_world_map_instance.queue_free()
+			_world_map_instance = null
+		if _casino_instance:
+			_casino_instance.queue_free()
+			_casino_instance = null
+		if _main_menu_instance:
+			_main_menu_instance.queue_free()
+			_main_menu_instance = null
+		if _intro_cutscene_instance:
+			_intro_cutscene_instance.queue_free()
+			_intro_cutscene_instance = null
+
+		if scene_path != "":
+			_play_scene_from_path(scene_path, node_idx, bg_id)
+		else:
+			show_world_map()
+	)
 
 
 func _on_main_menu_start_game() -> void:
@@ -306,7 +342,9 @@ func show_agent_reveal_card() -> void:
 
 func _on_agent_reveal_finished() -> void:
 	_intro_cutscene_instance = null
-	show_world_map()
+	_play_world_load_transition("ПЕРЕБРОСКА В СЕКТОР", "", func():
+		show_world_map()
+	)
 
 
 func _on_ScenePlayer_scene_finished() -> void:

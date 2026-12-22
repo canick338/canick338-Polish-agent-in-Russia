@@ -691,7 +691,7 @@ func capture_pending_screenshot() -> void:
 		return
 	var img = tex.get_image()
 	if img and img.get_size() != Vector2i.ZERO:
-		img.resize(320, 180, Image.INTERPOLATE_LANCZOS)
+		img.resize(640, 360, Image.INTERPOLATE_LANCZOS)
 		_pending_screenshot = img
 
 
@@ -766,10 +766,75 @@ func load_game(slot_id: int = 0) -> bool:
 	return true
 
 
+const SCENE_TITLE_MAP := {
+	"00_intro.json": "Пролог // Воспоминания",
+	"00_intro_memories.json": "Приют Святого Лаврентия",
+	"00_map_tutorial.json": "Инструктаж по карте",
+	"01_briefing.json": "Брифинг операции",
+	"01_intro_streets.json": "Улицы Варшавы",
+	"02_factory_shift.json": "Фасовочный завод Обломова",
+	"03_casino_night.json": "Ночное казино",
+	"04_shop_poland.json": "Ночной магазин",
+	"05_agent_awakening.json": "Пробуждение агента",
+	"05_train_to_oboyan.json": "Ночной поезд на Обоянь",
+	"06_academy.json": "Академия Польской Разведки",
+	"07_hq_briefing.json": "Бункер // Уровень −4",
+	"08_home.json": "Квартира Данилы",
+	"09_pizzeria.json": "Пиццерия «У Марио»",
+	"10_jewish_shop.json": "Антикварная лавка Шломо",
+	"jewish_shop_menu.json": "Антикварная лавка Шломо",
+	"evening_bar.json": "Вечерний бар",
+	"morning_cafe.json": "Утреннее кафе",
+	"random_event.json": "Случайная встреча",
+	"system_sleep.json": "Отдых до утра",
+	"failed_mission.json": "Провал операции",
+	"factory_death_ending.json": "Инцидент на заводе",
+	"01_arrival.json": "Прибытие в Обоянь",
+	"01_casino_night.json": "Казино «Три Топора»",
+	"act1_arrival.json": "Обоянь // Прибытие",
+	"act2_infiltration.json": "Обоянь // Внедрение",
+	"act3_danger.json": "Опасность раскрытия",
+}
+
+const SAVE_TIME_NAMES := ["Утро", "День", "Вечер", "Ночь"]
+
+
+func get_scene_display_name(scene_path: String, is_oboyan: bool = false) -> String:
+	if scene_path.is_empty():
+		return "Карта Обояни" if is_oboyan else "Карта Варшавы"
+	var fname := scene_path.get_file()
+	if SCENE_TITLE_MAP.has(fname):
+		return str(SCENE_TITLE_MAP[fname])
+	return fname.get_basename().replace("_", " ").capitalize()
+
+
+func format_save_timestamp(raw_ts: String) -> String:
+	var clean := raw_ts.strip_edges().replace("T", " ")
+	var parts := clean.split(" ")
+	if parts.size() >= 2:
+		var d := parts[0].split("-")
+		var t := parts[1].substr(0, 5)
+		if d.size() == 3:
+			return "%s.%s.%s  •  %s" % [d[2], d[1], d[0], t]
+	return clean
+
+
+func delete_save(slot_id: int) -> bool:
+	var save_path := get_save_path(slot_id)
+	var shot_path := get_screenshot_path(slot_id)
+	var removed := false
+	if FileAccess.file_exists(save_path):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(save_path))
+		removed = true
+	if FileAccess.file_exists(shot_path):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(shot_path))
+	return removed
+
+
 func get_slot_info(slot_id: int) -> Dictionary:
 	var path = get_save_path(slot_id)
 	if not FileAccess.file_exists(path):
-		return {"empty": true}
+		return {"empty": true, "slot_id": slot_id}
 
 	var file = FileAccess.open(path, FileAccess.READ)
 	if file:
@@ -778,15 +843,35 @@ func get_slot_info(slot_id: int) -> Dictionary:
 		file.close()
 		if parse_result == OK and json.data is Dictionary:
 			var data: Dictionary = json.data
+			var sv: Dictionary = data.get("story_vars", {}) if data.get("story_vars", {}) is Dictionary else {}
+			var scene_path := str(data.get("scene_path", ""))
+			var currency := str(data.get("currency", "zł"))
+			var is_oboyan := int(sv.get("warsaw_prologue_done", 0)) == 1 or currency == "₽" or ("01_Oboyan" in scene_path)
+			var day := maxi(1, int(sv.get("current_day", 1)))
+			var time_idx := clampi(int(sv.get("current_time", 0)), 0, 3)
+			var hunger := clampi(int(sv.get("hunger", 100)), 0, 100)
+			var energy := clampi(int(sv.get("energy", 100)), 0, 100)
+			var raw_ts := str(data.get("timestamp", "???"))
 			return {
 				"empty": false,
-				"timestamp": str(data.get("timestamp", "???")),
+				"slot_id": slot_id,
+				"is_quicksave": slot_id == 0,
+				"timestamp": raw_ts,
+				"formatted_date": format_save_timestamp(raw_ts),
 				"money": int(data.get("money", 0)),
-				"currency": str(data.get("currency", "zł")),
-				"scene_path": str(data.get("scene_path", ""))
+				"currency": currency,
+				"scene_path": scene_path,
+				"location_title": get_scene_display_name(scene_path, is_oboyan),
+				"city": "ОБОЯНЬ" if is_oboyan else "ВАРШАВА",
+				"is_oboyan": is_oboyan,
+				"day": day,
+				"time_idx": time_idx,
+				"time_name": SAVE_TIME_NAMES[time_idx],
+				"hunger": hunger,
+				"energy": energy,
 			}
 
-	return {"empty": true}
+	return {"empty": true, "slot_id": slot_id}
 
 
 func _save_screenshot(slot_id: int) -> void:
