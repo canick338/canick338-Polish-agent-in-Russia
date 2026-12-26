@@ -138,8 +138,8 @@
                     ],
                     "priority": "side",
                     "position": {
-                        "x": 1520,
-                        "y": 620
+                        "x": 1080,
+                        "y": 410
                     }
                 },
                 {
@@ -283,7 +283,7 @@
                     "name": "Прибытие в Обоянь",
                     "description": "Первые шаги в российском городе.",
                     "icon": "🚉",
-                    "chibi": "danila",
+                    "chibi": "anna",
                     "scene": "res://Story/01_Oboyan/act1_arrival.json",
                     "requires": [
                         "!oboyan_act1_done",
@@ -300,7 +300,7 @@
                     "name": "Вхождение в доверие",
                     "description": "Устроиться на завод. Подружиться с местными.",
                     "icon": "🕵️",
-                    "chibi": "danila",
+                    "chibi": "serega",
                     "scene": "res://Story/01_Oboyan/act2_infiltration.json",
                     "requires": [
                         "oboyan_act1_done",
@@ -318,7 +318,7 @@
                     "name": "Опасность раскрытия",
                     "description": "Майор Волков сужает кольцо.",
                     "icon": "⚠️",
-                    "chibi": "danila",
+                    "chibi": "volkov",
                     "scene": "res://Story/01_Oboyan/act3_danger.json",
                     "requires": [
                         "oboyan_act2_done",

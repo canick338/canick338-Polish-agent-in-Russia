@@ -1,23 +1,390 @@
 extends Control
+## Persona 5 Cut-Out World Map HUD
+## - Текущие иллюстрации карт Варшавы и Обояни с чистой цветокоррекцией времени суток (без сеток и мутных облаков)
+## - Резкий диагональный календарь в духе Persona 5 с гигантской цифрой дня и косыми вырезными полигонами
+## - Правые парящие скошенные ленты-индикаторы (деньги, сытость, энергия, остаток дней — без коробок и скруглений)
+## - Острые вырезные портреты-стикеры на карте, вырезная лента цели внизу, без бесполезной левой панели и эмодзи
 
 const MANIFEST_PATH = "res://Story/Manifests/main_story.json"
 const PHONE_HUD_SCENE = preload("res://PhoneHUD.tscn")
+const MAP_TRAFFIC_3D_SCRIPT = preload("res://UI/WorldMap/MapTraffic3D.gd")
+const FONT_BOLD_PATH := "res://Theme/Montserrat-ExtraBold.ttf"
+
+const COL_BLACK := Color(0.04, 0.045, 0.06, 1.0)
+const COL_WHITE := Color(0.97, 0.95, 0.90, 1.0)
+const COL_CRIMSON := Color(0.88, 0.11, 0.17, 1.0)
+const COL_GOLD := Color(0.94, 0.72, 0.18, 1.0)
+const COL_ORANGE := Color(0.95, 0.44, 0.18, 1.0)
+const COL_CYAN := Color(0.18, 0.68, 0.94, 1.0)
+const COL_NIGHT_BLUE := Color(0.24, 0.42, 0.88, 1.0)
+
+# Чистая цветокоррекция карты по времени суток с тёплым свечением окон вечером/ночью и плавным ходом солнца
+const SHADER_CLEAN_MAP := """
+shader_type canvas_item;
+
+uniform float time_idx_f : hint_range(0.0, 3.0) = 1.0;
+uniform float time_sec = 0.0;
+
+vec3 grade_period(vec3 c, int p) {
+	float luma = dot(c, vec3(0.299, 0.587, 0.114));
+	if (p == 0) {
+		// УТРО — свежий лёгкий рассвет с тёплым утренним светом
+		return mix(vec3(luma), c, 0.94) * vec3(0.98, 0.96, 1.04) + vec3(0.025, 0.018, 0.028);
+	} else if (p == 1) {
+		// ДЕНЬ — чистая живая рисованная карта
+		return c * vec3(1.02, 1.01, 0.98);
+	} else if (p == 2) {
+		// ВЕЧЕР — сочный золотисто-медный закат
+		vec3 dusk = mix(vec3(luma), c, 0.92) * vec3(1.06, 0.82, 0.64) + vec3(0.022, 0.008, 0.014);
+		float warm_w = smoothstep(0.62, 0.88, luma) * 0.12;
+		return dusk + vec3(1.0, 0.72, 0.32) * warm_w;
+	} else {
+		// НОЧЬ — глубокий кинематографичный синий с тёплым светом фонарей и окон
+		vec3 night_c = mix(vec3(luma), c, 0.52) * vec3(0.32, 0.39, 0.62);
+		float warm_win = smoothstep(0.62, 0.90, luma) * (0.26 + 0.04 * sin(time_sec * 1.4));
+		return night_c + vec3(1.0, 0.78, 0.38) * warm_win;
+	}
+}
+
+void fragment() {
+	vec4 src = texture(TEXTURE, UV);
+	float t = clamp(time_idx_f, 0.0, 3.0);
+	int p0 = int(floor(t));
+	int p1 = min(p0 + 1, 3);
+	float f = fract(t);
+
+	vec3 col = mix(grade_period(src.rgb, p0), grade_period(src.rgb, p1), f);
+
+	// Мягкое живое «дыхание» солнечного света по диагонали карты
+	float sun_wave = sin(UV.x * 2.2 - UV.y * 1.4 + time_sec * 0.25) * 0.018 * (1.0 - smoothstep(2.0, 3.0, t));
+	col += vec3(1.0, 0.94, 0.80) * sun_wave;
+
+	// Лёгкая виньетка по самым краям
+	vec2 d = (UV - vec2(0.5)) * vec2(1.04, 1.08);
+	float vig = smoothstep(0.56, 1.06, length(d)) * 0.25;
+	col *= (1.0 - vig);
+
+	COLOR = vec4(clamp(col, 0.0, 1.0), src.a);
+}
+"""
+
+
+# ============================================================
+# PERSONA 5 CUT-OUT GRAPHIC PRIMITIVES (Острые полигоны, 0 скруглений)
+# ============================================================
+
+class P5CalendarGraphic extends Control:
+	var phase_color: Color = Color(0.88, 0.11, 0.17, 1.0)
+	var time_idx: int = 1
+
+	func _draw() -> void:
+		var blk := Color(0.04, 0.045, 0.06, 1.0)
+		var wht := Color(0.97, 0.95, 0.90, 1.0)
+
+		# 1. Резкий алый вырезной росчерк-подложка сзади календаря
+		var red_slash := PackedVector2Array([
+			Vector2(18.0, 10.0),
+			Vector2(294.0, -4.0),
+			Vector2(268.0, 114.0),
+			Vector2(0.0, 100.0),
+		])
+		draw_colored_polygon(red_slash, phase_color)
+
+		# 2. Контрастный белый срез
+		var white_cut := PackedVector2Array([
+			Vector2(10.0, 3.0),
+			Vector2(284.0, -9.0),
+			Vector2(256.0, 104.0),
+			Vector2(-6.0, 92.0),
+		])
+		draw_colored_polygon(white_cut, wht)
+
+		# 3. Основной чёрный блок гигантской цифры дня (левая часть)
+		var day_poly := PackedVector2Array([
+			Vector2(14.0, 7.0),
+			Vector2(138.0, 1.0),
+			Vector2(118.0, 96.0),
+			Vector2(0.0, 88.0),
+		])
+		draw_colored_polygon(day_poly, blk)
+
+		# 4. Правая скошенная плашка времени суток (ДЕНЬ / ВЕЧЕР / НОЧЬ / УТРО)
+		var phase_poly := PackedVector2Array([
+			Vector2(130.0, 14.0),
+			Vector2(288.0, 4.0),
+			Vector2(274.0, 56.0),
+			Vector2(120.0, 62.0),
+		])
+		draw_colored_polygon(phase_poly, phase_color)
+		draw_polyline(
+			PackedVector2Array([phase_poly[0], phase_poly[1], phase_poly[2], phase_poly[3], phase_poly[0]]),
+			blk, 3.0, true
+		)
+
+		# 5. Нижняя чёрная полоса города + часов
+		var sub_poly := PackedVector2Array([
+			Vector2(118.0, 62.0),
+			Vector2(266.0, 56.0),
+			Vector2(254.0, 94.0),
+			Vector2(110.0, 96.0),
+		])
+		draw_colored_polygon(sub_poly, blk)
+
+
+class P5SlantButtonBg extends Control:
+	var base_col: Color = Color(0.04, 0.045, 0.06, 1.0)
+	var trim_col: Color = Color(0.88, 0.11, 0.17, 1.0)
+	var hovered: bool = false
+
+	func _draw() -> void:
+		var w := size.x
+		var h := size.y
+		var sk := 12.0
+		var shift := Vector2(6.0, 5.0) if not hovered else Vector2(8.0, 6.0)
+		var back := PackedVector2Array([
+			Vector2(sk, 0.0) + shift,
+			Vector2(w, -2.0) + shift,
+			Vector2(w - sk, h) + shift,
+			Vector2(0.0, h + 1.0) + shift,
+		])
+		draw_colored_polygon(back, Color(0.04, 0.045, 0.06, 1.0) if hovered else trim_col)
+
+		var front := PackedVector2Array([
+			Vector2(sk, 0.0),
+			Vector2(w, -2.0),
+			Vector2(w - sk, h),
+			Vector2(0.0, h + 1.0),
+		])
+		draw_colored_polygon(front, trim_col if hovered else base_col)
+		draw_polyline(
+			PackedVector2Array([front[0], front[1], front[2], front[3], front[0]]),
+			Color(0.97, 0.95, 0.90, 1.0), 2.5, true
+		)
+
+
+class P5MoneyRibbon extends Control:
+	func _draw() -> void:
+		var w := size.x
+		var h := size.y
+		var blk := Color(0.04, 0.045, 0.06, 1.0)
+		var wht := Color(0.97, 0.95, 0.90, 1.0)
+		var gold := Color(0.94, 0.72, 0.18, 1.0)
+
+		# Золотой резкий срез-подложка
+		draw_colored_polygon(PackedVector2Array([
+			Vector2(18.0, 6.0),
+			Vector2(w + 4.0, 1.0),
+			Vector2(w, h + 6.0),
+			Vector2(4.0, h + 4.0),
+		]), gold)
+
+		# Белая вырезная подложка
+		draw_colored_polygon(PackedVector2Array([
+			Vector2(12.0, 1.0),
+			Vector2(w + 2.0, -3.0),
+			Vector2(w, h + 1.0),
+			Vector2(-2.0, h),
+		]), wht)
+
+		# Основной чёрный острый клин
+		draw_colored_polygon(PackedVector2Array([
+			Vector2(15.0, 4.0),
+			Vector2(w - 2.0, 0.0),
+			Vector2(w - 2.0, h - 2.0),
+			Vector2(3.0, h - 3.0),
+		]), blk)
+
+
+class P5GaugeRibbon extends Control:
+	var ratio: float = 1.0
+	var bar_color: Color = Color(0.95, 0.44, 0.18, 1.0)
+
+	func _draw() -> void:
+		var w := size.x
+		var h := size.y
+		var blk := Color(0.04, 0.045, 0.06, 1.0)
+		var wht := Color(0.97, 0.95, 0.90, 1.0)
+
+		# Острая чёрная рамка-трапеция с белой тенью-срезом
+		draw_colored_polygon(PackedVector2Array([
+			Vector2(14.0, 4.0),
+			Vector2(w + 3.0, 1.0),
+			Vector2(w, h + 4.0),
+			Vector2(3.0, h + 3.0),
+		]), wht)
+
+		draw_colored_polygon(PackedVector2Array([
+			Vector2(11.0, 0.0),
+			Vector2(w, -2.0),
+			Vector2(w - 2.0, h),
+			Vector2(0.0, h + 1.0),
+		]), blk)
+
+		# Скошенная внутренняя шкала заполнения (справа от ярлыка)
+		var tx0 := 104.0
+		var tx1 := w - 58.0
+		var ty0 := 9.0
+		var ty1 := h - 8.0
+		var sk := 7.0
+
+		# Тёмный пустой трек
+		draw_colored_polygon(PackedVector2Array([
+			Vector2(tx0 + sk, ty0),
+			Vector2(tx1 + sk, ty0 - 1.0),
+			Vector2(tx1, ty1),
+			Vector2(tx0, ty1 + 1.0),
+		]), Color(0.97, 0.95, 0.90, 0.14))
+
+		# Яркое заполнение
+		var r := clampf(ratio, 0.0, 1.0)
+		if r > 0.01:
+			var fx := lerpf(tx0, tx1, r)
+			draw_colored_polygon(PackedVector2Array([
+				Vector2(tx0 + sk, ty0),
+				Vector2(fx + sk, ty0 - 1.0 * r),
+				Vector2(fx, ty1),
+				Vector2(tx0, ty1 + 1.0),
+			]), bar_color)
+
+
+class P5QuestRibbonBg extends Control:
+	func _draw() -> void:
+		var w := size.x
+		var h := size.y
+		if w < 40.0 or h < 20.0:
+			return
+		var blk := Color(0.04, 0.045, 0.06, 1.0)
+		var wht := Color(0.97, 0.95, 0.90, 1.0)
+		var red := Color(0.88, 0.11, 0.17, 1.0)
+
+		# Вырезная алая подложка
+		draw_colored_polygon(PackedVector2Array([
+			Vector2(20.0, 5.0),
+			Vector2(w + 5.0, 0.0),
+			Vector2(w - 4.0, h + 6.0),
+			Vector2(4.0, h + 5.0),
+		]), red)
+
+		# Основная чёрная полоса с белым контуром
+		var front := PackedVector2Array([
+			Vector2(14.0, 0.0),
+			Vector2(w, -3.0),
+			Vector2(w - 10.0, h),
+			Vector2(0.0, h + 1.0),
+		])
+		draw_colored_polygon(front, blk)
+		draw_polyline(
+			PackedVector2Array([front[0], front[1], front[2], front[3], front[0]]),
+			wht, 2.5, true
+		)
+
+		# Острый алый клин слева под слово «ЦЕЛЬ»
+		draw_colored_polygon(PackedVector2Array([
+			Vector2(15.0, 1.0),
+			Vector2(98.0, -1.0),
+			Vector2(86.0, h - 1.0),
+			Vector2(2.0, h),
+		]), red)
+
+
+class P5PhoneGlyph extends Control:
+	func _draw() -> void:
+		var wht := Color(0.97, 0.95, 0.90, 1.0)
+		draw_rect(Rect2(5.0, 2.0, 13.0, 21.0), wht, false, 2.2)
+		draw_rect(Rect2(7.5, 5.0, 8.0, 12.0), Color(wht.r, wht.g, wht.b, 0.25), true)
+		draw_rect(Rect2(10.0, 19.5, 3.0, 2.0), wht, true)
+
+
+class P5NightLanterns extends Control:
+	# Шелковистые оптические ореолы уличных фонарей (без ступенек-колец!) поверх карты вечером и ночью
+	var city_id: String = "warsaw_center"
+	var night_strength: float = 0.0
+	var _glow_tex: GradientTexture2D = null
+
+	const WARSAW_LAMPS := [
+		Vector3(440, 270, 84),   # Перекрёсток у костёла / Шломо
+		Vector3(566, 636, 92),   # Левый перекрёсток
+		Vector3(636, 838, 82),   # Южный выезд к квартире
+		Vector3(1196, 514, 96),  # Центральная площадь у пиццерии
+		Vector3(1296, 668, 92),  # Перекрёсток под казино
+		Vector3(1432, 916, 92),  # Переезд у завода Обломова
+		Vector3(1635, 760, 114), # Перрон завода Обломова
+		Vector3(1408, 224, 118), # Подсветка ратуши с флагом
+		Vector3(1548, 464, 88),  # Огни казино
+		Vector3(240, 820, 84),   # Окна дома Данилы
+	]
+
+	const OBOYAN_LAMPS := [
+		Vector3(1126, 466, 130), # Тёплая подсветка золотых куполов собора
+		Vector3(856, 424, 92),   # Здание администрации на площади
+		Vector3(974, 594, 88),   # Площадь у собора
+		Vector3(974, 924, 88),   # Нижний перекрёсток проспекта
+		Vector3(736, 594, 78),   # Левый перекрёсток
+		Vector3(1328, 594, 82),  # Правый перекрёсток у казино
+		Vector3(1448, 924, 82),  # Юго-восточный перекрёсток
+		Vector3(260, 820, 88),   # Гостиница «Обоянь»
+	]
+
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		var mat := CanvasItemMaterial.new()
+		mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+		material = mat
+
+		# Деликатная мягкая радиальная подсветка фонарей (не перебивает яркие конусы фар 3D-машин!)
+		var grad := Gradient.new()
+		grad.offsets = PackedFloat32Array([0.0, 0.20, 0.50, 0.80, 1.0])
+		grad.colors = PackedColorArray([
+			Color(1.0, 0.86, 0.50, 0.25),
+			Color(1.0, 0.72, 0.32, 0.14),
+			Color(1.0, 0.58, 0.20, 0.055),
+			Color(1.0, 0.48, 0.14, 0.012),
+			Color(1.0, 0.44, 0.12, 0.0),
+		])
+		_glow_tex = GradientTexture2D.new()
+		_glow_tex.gradient = grad
+		_glow_tex.fill = GradientTexture2D.FILL_RADIAL
+		_glow_tex.fill_from = Vector2(0.5, 0.5)
+		_glow_tex.fill_to = Vector2(0.5, 0.0)
+		_glow_tex.width = 128
+		_glow_tex.height = 128
+
+	func set_state(p_city: String, time_f: float) -> void:
+		city_id = p_city
+		night_strength = smoothstep(1.55, 2.85, clampf(time_f, 0.0, 3.0))
+		visible = night_strength > 0.01
+		if visible:
+			queue_redraw()
+
+	func _draw() -> void:
+		if night_strength <= 0.01 or _glow_tex == null:
+			return
+		var sx := size.x / 1920.0
+		var sy := size.y / 1080.0
+		var pts: Array = OBOYAN_LAMPS if city_id == "oboyan_center" else WARSAW_LAMPS
+		var tint := Color(1.0, 1.0, 1.0, night_strength)
+		for p in pts:
+			var center := Vector2(p.x * sx, p.y * sy)
+			var rad: float = p.z * minf(sx, sy)
+			var rect := Rect2(center - Vector2(rad, rad), Vector2(rad * 2.0, rad * 2.0))
+			draw_texture_rect(_glow_tex, rect, false, tint)
+
 
 var manifest_data: Dictionary = {}
 var current_location_id: String = "warsaw_center"
-var _tooltip_root: Control
-var _tooltip_portrait: TextureRect
-var _tooltip_portrait_panel: PanelContainer
-var _tooltip_title: Label
-var _tooltip_desc: Label
-var _hovered_node_data: Dictionary = {}
-
-var custom_tooltip_loaded: bool = false
+var _font_bold: Font = null
+var _map_mat: ShaderMaterial = null
+var _map_time_f: float = 1.0
+var _map_grade_tween: Tween = null
+var _night_lanterns: P5NightLanterns = null
+var _traffic_3d: Control = null
+var _cycle_timer: float = 0.0
 var _custom_tooltip_node: Control = null
-
-# === ACTION-BASED TIME ===
-# Время меняется только через действия игрока (посещение локаций)
-# Нет пассивного таймера — как в визуальных новеллах (Persona, Steins;Gate)
+var custom_tooltip_loaded: bool = false
+var _quest_ribbon: Control = null
+var _quest_ribbon_bg: P5QuestRibbonBg = null
+var _quest_text_lbl: Label = null
 
 @onready var map_background: TextureRect = $MapBackground
 @onready var nodes_container: Control = $MapNodes
@@ -27,45 +394,57 @@ var _custom_tooltip_node: Control = null
 @onready var side_panel: Control = %SidePanel
 @onready var location_buttons_container: VBoxContainer = %LocationButtonsContainer
 
-const TIME_NAMES = ["Утро", "День", "Вечер", "Ночь"]
+const TIME_NAMES = ["УТРО", "ДЕНЬ", "ВЕЧЕР", "НОЧЬ"]
+const TIME_HOURS = ["07:30", "13:00", "19:30", "23:30"]
 const TIME_COLORS = [
-	Color(1.0, 0.95, 0.7),   # Утро — тёплый жёлтый
-	Color(1.0, 1.0, 1.0),    # День — белый
-	Color(0.9, 0.7, 0.5),    # Вечер — оранжевый
-	Color(0.5, 0.5, 0.8),    # Ночь — синеватый
+	Color(0.86, 0.62, 0.18, 1.0),   # УТРО — дерзкое золото
+	Color(0.88, 0.11, 0.17, 1.0),   # ДЕНЬ — фирменный алый Persona 5
+	Color(0.94, 0.36, 0.14, 1.0),   # ВЕЧЕР — яркий огненный закат
+	Color(0.22, 0.42, 0.88, 1.0),   # НОЧЬ — контрастный электрик-синий
 ]
 
 signal scene_requested(scene_path: String)
 signal transit_event_requested(event_path: String, destination_path: String)
 
+
 func _ready() -> void:
-	# Smooth fade in transition
+	if ResourceLoader.exists(FONT_BOLD_PATH):
+		_font_bold = load(FONT_BOLD_PATH)
+
 	modulate.a = 0.0
 	var tw = create_tween()
-	tw.tween_property(self, "modulate:a", 1.0, 1.0)
-	
+	tw.tween_property(self, "modulate:a", 1.0, 0.48).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
 	if has_node("/root/AudioManager"):
 		AudioManager.play_event("map_open")
-	
+
 	_load_manifest()
 	_sync_time_and_day_state()
 	if int(Variables.get_variable("warsaw_prologue_done", 0)) == 1:
 		current_location_id = "oboyan_center"
-	if phone_button: phone_button.pressed.connect(_on_phone_pressed)
-	if get_node_or_null("%ToggleSidePanelButton"):
-		%ToggleSidePanelButton.pressed.connect(_toggle_side_panel)
-	
+
+	# Навсегда убираем старую бесполезную левую панель и базовые кнопки из .tscn
+	if side_panel:
+		side_panel.visible = false
+	var old_loc_btn = get_node_or_null("%ToggleSidePanelButton")
+	if old_loc_btn:
+		old_loc_btn.visible = false
+	if phone_button:
+		phone_button.visible = false
+	var old_qb = get_node_or_null("%QuestBanner")
+	if old_qb:
+		old_qb.visible = false
+
+	_setup_map_visuals()
 	_create_tooltip_ui()
+	_build_quest_ribbon()
+
 	_refresh_map()
-	_update_side_panel_locations()
 	_update_time_hud()
 	_update_quest_banner()
 	_setup_ambient_barks()
-	
-	# Start background music
 	_start_map_music()
-	
-	# Tutorial: first time on map
+
 	if Variables.get_variable("map_tutorial_done") != 1:
 		_run_map_tutorial()
 	elif int(Variables.get_variable("current_time", 0)) == 3:
@@ -75,8 +454,54 @@ func _ready() -> void:
 			Variables.add_variable("night_popup_shown_key", shown_key)
 			_show_night_popup()
 
+
+func _apply_font(ctrl: Control, font_size: int, col: Color, outline_px: int = 0) -> void:
+	if _font_bold:
+		ctrl.add_theme_font_override("font", _font_bold)
+	ctrl.add_theme_font_size_override("font_size", font_size)
+	ctrl.add_theme_color_override("font_color", col)
+	if outline_px > 0:
+		ctrl.add_theme_constant_override("outline_size", outline_px)
+		ctrl.add_theme_color_override("font_outline_color", COL_BLACK)
+
+
+func _setup_map_visuals() -> void:
+	if map_background:
+		var sh := Shader.new()
+		sh.code = SHADER_CLEAN_MAP
+		_map_mat = ShaderMaterial.new()
+		_map_mat.shader = sh
+		_map_time_f = float(clampi(int(Variables.get_variable("current_time", 0)), 0, 3))
+		_map_mat.set_shader_parameter("time_idx_f", _map_time_f)
+		map_background.material = _map_mat
+
+		var cloud_layer = map_background.get_node_or_null("CloudLayer")
+		if cloud_layer:
+			cloud_layer.visible = false
+
+	var time_modulate = get_node_or_null("DayNightModulate")
+	if time_modulate:
+		time_modulate.color = Color.WHITE
+
+	# Слой мягких ночных фонарей и огней кварталов (между картой и 3D-машинами)
+	if not _night_lanterns:
+		_night_lanterns = P5NightLanterns.new()
+		add_child(_night_lanterns)
+		if nodes_container:
+			move_child(_night_lanterns, nodes_container.get_index())
+		_night_lanterns.set_state(current_location_id, _map_time_f)
+
+	# Слой 3D-машинок и 3D-поезда прямо поверх 2D-дорог и ПОД пинами локаций!
+	if not _traffic_3d and MAP_TRAFFIC_3D_SCRIPT:
+		_traffic_3d = MAP_TRAFFIC_3D_SCRIPT.new()
+		add_child(_traffic_3d)
+		if nodes_container:
+			move_child(_traffic_3d, nodes_container.get_index())
+		_traffic_3d.set_city(current_location_id)
+		_traffic_3d.set_time_of_day(_map_time_f)
+
+
 func _sync_time_and_day_state() -> void:
-	"""Гарантирует консистентность дня, времени суток, is_night и статов ДО отрисовки карты."""
 	var day := int(Variables.get_variable("current_day", 0))
 	if day <= 0:
 		day = 1
@@ -97,39 +522,37 @@ func _sync_time_and_day_state() -> void:
 	else:
 		Variables.add_variable("energy", clampi(int(e), 0, 100))
 
+
 func _run_map_tutorial() -> void:
 	Variables.add_variable("map_tutorial_done", 1)
-	
-	# Small delay to let map render first
 	await get_tree().create_timer(0.5).timeout
 	if not is_inside_tree():
 		return
-	
+
 	var tutorial_path = "res://Story/00_Warsaw/00_map_tutorial.json"
 	if FileAccess.file_exists(tutorial_path):
 		var sp_scene = load("res://ScenePlayer.tscn")
 		if sp_scene:
-			# Создаём CanvasLayer, чтобы ScenePlayer был поверх UI карты (QuestBanner и т.д.)
 			var canvas = CanvasLayer.new()
 			canvas.name = "TutorialCanvas"
 			canvas.layer = 100
 			add_child(canvas)
-			
+
 			var sp = sp_scene.instantiate()
 			sp.name = "TutorialScenePlayer"
 			canvas.add_child(sp)
-			
-			# Для загрузки парсера
+
 			var LoaderClass = load("res://Parser/JSONDialogueLoader.gd")
 			var loader = LoaderClass.new()
 			var tree = loader.load_scene(tutorial_path)
-			
+
 			if tree:
 				sp.load_scene(tree)
 				sp.scene_finished.connect(func():
-					canvas.queue_free() # Удаляем вместе с CanvasLayer
+					canvas.queue_free()
 				)
 				sp.run_scene(0)
+
 
 func _create_tooltip_ui() -> void:
 	var custom_tt_path = "res://UI/WorldMap/Tooltip.tscn"
@@ -140,344 +563,487 @@ func _create_tooltip_ui() -> void:
 			_custom_tooltip_node.name = "CustomTooltipRoot"
 			_custom_tooltip_node.visible = false
 			_custom_tooltip_node.z_index = 100
-			add_child(_custom_tooltip_node)
+			var ui_layer = get_node_or_null("UI")
+			if ui_layer:
+				ui_layer.add_child(_custom_tooltip_node)
+			else:
+				add_child(_custom_tooltip_node)
 			custom_tooltip_loaded = true
-			return
-			
-	_tooltip_root = Control.new()
-	_tooltip_root.name = "TooltipRoot"
-	_tooltip_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_tooltip_root.visible = false
-	_tooltip_root.z_index = 100
-	
-	# Main Container for unified outer red border
-	var main_bg = PanelContainer.new()
-	main_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var main_style = StyleBoxFlat.new()
-	main_style.bg_color = Color.BLACK # Inner black border
-	main_style.border_width_left = 6; main_style.border_width_top = 6; main_style.border_width_right = 6; main_style.border_width_bottom = 6
-	main_style.border_color = Color(0.85, 0.1, 0.2) # Thick red outer border
-	main_style.content_margin_left = 4; main_style.content_margin_right = 4; main_style.content_margin_top = 4; main_style.content_margin_bottom = 4
-	main_bg.add_theme_stylebox_override("panel", main_style)
-	
-	var vbox = VBoxContainer.new()
-	vbox.add_theme_constant_override("separation", 0)
-	vbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	main_bg.add_child(vbox)
-	
-	_tooltip_portrait_panel = PanelContainer.new()
-	_tooltip_portrait_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var p_style = StyleBoxFlat.new()
-	p_style.bg_color = Color(0.1, 0.1, 0.1)
-	_tooltip_portrait_panel.add_theme_stylebox_override("panel", p_style)
-	
-	_tooltip_portrait = TextureRect.new()
-	_tooltip_portrait.custom_minimum_size = Vector2(250, 140)
-	_tooltip_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_tooltip_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	_tooltip_portrait_panel.add_child(_tooltip_portrait)
-	vbox.add_child(_tooltip_portrait_panel)
-	
-	var text_panel = PanelContainer.new()
-	text_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var t_style = StyleBoxFlat.new()
-	t_style.bg_color = Color.WHITE
-	t_style.border_width_left = 3; t_style.border_width_top = 4; t_style.border_width_right = 3; t_style.border_width_bottom = 3
-	t_style.border_color = Color.BLACK
-	t_style.content_margin_left = 12; t_style.content_margin_right = 12; t_style.content_margin_top = 10; t_style.content_margin_bottom = 10
-	text_panel.add_theme_stylebox_override("panel", t_style)
-	
-	var inner_v = VBoxContainer.new()
-	inner_v.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_tooltip_title = Label.new()
-	_tooltip_title.add_theme_font_size_override("font_size", 20)
-	_tooltip_title.add_theme_color_override("font_color", Color.BLACK)
-	inner_v.add_child(_tooltip_title)
-	
-	var hbox = HBoxContainer.new()
-	hbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hbox.add_theme_constant_override("separation", 12)
-	
-	# Stylized Exclamation Icon
-	var icon_panel = PanelContainer.new()
-	icon_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var i_style = StyleBoxFlat.new()
-	i_style.bg_color = Color(0.95, 0.8, 0.2)
-	i_style.border_width_left = 3; i_style.border_width_top = 3; i_style.border_width_right = 3; i_style.border_width_bottom = 3
-	i_style.border_color = Color.BLACK
-	if "skew" in i_style: i_style.skew = Vector2(0.1, 0.0)
-	i_style.content_margin_left = 6; i_style.content_margin_right = 6
-	icon_panel.add_theme_stylebox_override("panel", i_style)
-	icon_panel.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	var icon_lbl = Label.new()
-	icon_lbl.text = "!"
-	icon_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	icon_lbl.add_theme_font_size_override("font_size", 22)
-	icon_lbl.add_theme_color_override("font_color", Color.BLACK)
-	icon_panel.add_child(icon_lbl)
-	hbox.add_child(icon_panel)
-	
-	_tooltip_desc = Label.new()
-	_tooltip_desc.add_theme_font_size_override("font_size", 16)
-	_tooltip_desc.add_theme_color_override("font_color", Color.BLACK)
-	_tooltip_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_tooltip_desc.custom_minimum_size = Vector2(160, 0)
-	_tooltip_desc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_tooltip_desc.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hbox.add_child(_tooltip_desc)
-	
-	var go_panel = PanelContainer.new()
-	go_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var go_style = StyleBoxFlat.new()
-	go_style.bg_color = Color(0.95, 0.8, 0.2)
-	go_style.border_width_left = 4; go_style.border_width_top = 4; go_style.border_width_right = 4; go_style.border_width_bottom = 4
-	go_style.border_color = Color.BLACK
-	go_style.content_margin_left = 12; go_style.content_margin_right = 12
-	go_panel.add_theme_stylebox_override("panel", go_style)
-	go_panel.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	var go_lbl = Label.new()
-	go_lbl.text = "GO"
-	go_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	go_lbl.add_theme_color_override("font_color", Color.BLACK)
-	go_lbl.add_theme_font_size_override("font_size", 20)
-	go_panel.add_child(go_lbl)
-	hbox.add_child(go_panel)
-	
-	inner_v.add_child(hbox)
-	text_panel.add_child(inner_v)
-	vbox.add_child(text_panel)
-	_tooltip_root.add_child(main_bg)
-	
-	# Tail piece (red triangle pointing down, from the bottom center of main_bg)
-	var tail = ColorRect.new()
-	tail.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tail.color = Color(0.85, 0.1, 0.2)
-	tail.size = Vector2(40, 40)
-	tail.rotation_degrees = 45
-	tail.position = Vector2(160, -20)
-	tail.z_index = -1
-	
-	# To make tail sit relative properly, we attach it to _tooltip_root with layout.
-	# The position must be manually updated in _show_tooltip or we just attach it to text_panel!
-	# Actually, since main_bg contains everything, the tail should be slightly below it.
-	text_panel.add_child(tail)
-	
-	add_child(_tooltip_root)
+
+
+func _build_quest_ribbon() -> void:
+	var ui_layer = get_node_or_null("UI")
+	if not ui_layer:
+		return
+
+	_quest_ribbon = Control.new()
+	_quest_ribbon.name = "P5QuestRibbon"
+	_quest_ribbon.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	_quest_ribbon.offset_left = -740.0
+	_quest_ribbon.offset_top = -74.0
+	_quest_ribbon.offset_right = -24.0
+	_quest_ribbon.offset_bottom = -24.0
+	_quest_ribbon.rotation_degrees = -0.8
+	_quest_ribbon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_quest_ribbon.z_index = 50
+	ui_layer.add_child(_quest_ribbon)
+
+	_quest_ribbon_bg = P5QuestRibbonBg.new()
+	_quest_ribbon_bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_quest_ribbon_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_quest_ribbon.add_child(_quest_ribbon_bg)
+
+	var tag := Label.new()
+	tag.text = "ЦЕЛЬ"
+	tag.position = Vector2(12.0, 0.0)
+	tag.size = Vector2(78.0, 50.0)
+	tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	tag.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_apply_font(tag, 16, COL_WHITE)
+	tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_quest_ribbon.add_child(tag)
+
+	_quest_text_lbl = Label.new()
+	_quest_text_lbl.position = Vector2(108.0, 0.0)
+	_quest_text_lbl.size = Vector2(640.0, 50.0)
+	_quest_text_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_apply_font(_quest_text_lbl, 15, COL_WHITE)
+	_quest_text_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_quest_ribbon.add_child(_quest_text_lbl)
+
+
+func _get_unlocked_locations() -> Array[Dictionary]:
+	var res: Array[Dictionary] = []
+	if not manifest_data.has("locations"):
+		return res
+	for loc in manifest_data["locations"]:
+		if _check_requirements(loc.get("requires_location", [])):
+			res.append(loc)
+	return res
+
 
 func _update_time_hud() -> void:
-	if not time_label: return
-	
-	# Hide old basic text label and its parent container
-	var center_info = time_label.get_parent()
-	center_info.visible = false
-	var top_bar = center_info.get_parent()
-	
-	# Clear out any previous Anime HUD elements (SYNCHRONOUS delete!)
-	var to_remove = []
-	for c in top_bar.get_children():
-		if c.name.begins_with("AnimeHUD_"):
-			to_remove.append(c)
-	for c in to_remove:
-		top_bar.remove_child(c)
-		c.free()
-			
-	var day = int(Variables.get_variable("current_day", 1))
-	if day == 0: day = 1
-	var time_idx = int(Variables.get_variable("current_time", 0))
-	if time_idx < 0 or time_idx > 3: time_idx = 0
-	
-	if time_idx == 3:
-		Variables.add_variable("is_night", 1)
-	else:
-		Variables.add_variable("is_night", 0)
-	
-	var hud_wrapper = Control.new()
-	hud_wrapper.name = "AnimeHUD_Wrapper"
-	hud_wrapper.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	top_bar.add_child(hud_wrapper)
-	
-	# --- Left HUD: DAY and TIME ---
-	# Base black shadow/border
-	var l_base = Panel.new()
-	var lb_style = StyleBoxFlat.new()
-	lb_style.bg_color = Color.BLACK
-	l_base.add_theme_stylebox_override("panel", lb_style)
-	l_base.size = Vector2(240, 90)
-	l_base.position = Vector2(40, 15)
-	l_base.rotation_degrees = -6
-	hud_wrapper.add_child(l_base)
-	
-	# Top White panel (УТРО)
-	var l_top = Panel.new()
-	var lt_style = StyleBoxFlat.new()
-	lt_style.bg_color = Color.WHITE
-	lt_style.border_width_left = 4; lt_style.border_width_top = 4; lt_style.border_width_right = 4; lt_style.border_width_bottom = 4
-	lt_style.border_color = Color.BLACK
-	l_top.add_theme_stylebox_override("panel", lt_style)
-	l_top.size = Vector2(230, 45)
-	l_top.position = Vector2(40, 10)
-	l_top.rotation_degrees = -6
-	hud_wrapper.add_child(l_top)
-	
-	# Dynamic time icon and color
-	var time_icon = "🌅"
-	var time_panel_color = Color(0.85, 0.7, 0.95)
-	var day_panel_color = Color(0.2, 0.8, 0.2)
-	match time_idx:
-		0:
-			time_icon = "🌅"
-			time_panel_color = Color(0.85, 0.7, 0.95) # Фиолетовый рассвет
-			day_panel_color = Color(0.6, 0.4, 0.8)
-		1:
-			time_icon = "☀️"
-			time_panel_color = Color(1.0, 0.95, 0.8) # Ясный жёлтый
-			day_panel_color = Color(0.2, 0.75, 0.3)
-		2:
-			time_icon = "🌇"
-			time_panel_color = Color(1.0, 0.7, 0.4) # Оранжевый закат
-			day_panel_color = Color(0.9, 0.5, 0.2)
-		3:
-			time_icon = "🌙"
-			time_panel_color = Color(0.25, 0.25, 0.5) # Глубокий синий
-			day_panel_color = Color(0.15, 0.15, 0.4)
-	
-	var time_lbl = Label.new()
-	time_lbl.text = time_icon + " " + TIME_NAMES[time_idx].to_upper()
-	time_lbl.add_theme_font_size_override("font_size", 24)
-	time_lbl.add_theme_color_override("font_color", Color.BLACK if time_idx != 3 else Color.WHITE)
-	time_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	time_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	time_lbl.size = l_top.size
-	l_top.add_child(time_lbl)
-	
-	# Tint the top panel based on time
-	lt_style.bg_color = time_panel_color
-	
-	# Bottom Green panel (ДЕНЬ)
-	var l_bot = Panel.new()
-	var lbot_style = StyleBoxFlat.new()
-	lbot_style.bg_color = day_panel_color
-	lbot_style.border_width_left = 4; lbot_style.border_width_top = 4; lbot_style.border_width_right = 4; lbot_style.border_width_bottom = 4
-	lbot_style.border_color = Color.BLACK
-	l_bot.add_theme_stylebox_override("panel", lbot_style)
-	l_bot.size = Vector2(250, 45)
-	l_bot.position = Vector2(35, 50)
-	l_bot.rotation_degrees = -6
-	hud_wrapper.add_child(l_bot)
-	
-	var day_lbl = Label.new()
+	var ui_layer = get_node_or_null("UI")
+	if not ui_layer:
+		return
+
+	if time_label and time_label.get_parent():
+		time_label.get_parent().visible = false
+
+	var old_hud = ui_layer.get_node_or_null("P5MapHUD")
+	if old_hud:
+		ui_layer.remove_child(old_hud)
+		old_hud.free()
+
+	var day := int(Variables.get_variable("current_day", 1))
+	if day <= 0:
+		day = 1
+	var time_idx := clampi(int(Variables.get_variable("current_time", 0)), 0, 3)
+	Variables.add_variable("is_night", 1 if time_idx == 3 else 0)
+
 	var in_warsaw_week := (int(Variables.get_variable("accepted_johny", 0)) == 1 and int(Variables.get_variable("warsaw_prologue_done", 0)) == 0)
+	var in_oboyan := (current_location_id == "oboyan_center")
+	var phase_col: Color = TIME_COLORS[time_idx]
+
+	var hud := Control.new()
+	hud.name = "P5MapHUD"
+	hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ui_layer.add_child(hud)
+
+	# ==========================================================
+	# 1. TOP-LEFT: КУЛЬТОВЫЙ КАЛЕНДАРЬ PERSONA 5 + ТЕЛЕФОН
+	# ==========================================================
+	var cal_wrap := Control.new()
+	cal_wrap.position = Vector2(22.0, 20.0)
+	cal_wrap.size = Vector2(300.0, 118.0)
+	cal_wrap.rotation_degrees = -2.8
+	cal_wrap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(cal_wrap)
+
+	var cal_gfx := P5CalendarGraphic.new()
+	cal_gfx.phase_color = phase_col
+	cal_gfx.time_idx = time_idx
+	cal_gfx.size = Vector2(300.0, 118.0)
+	cal_gfx.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cal_wrap.add_child(cal_gfx)
+
+	# Маленькая подпись «ДЕНЬ» сверху над гигантской цифрой
+	var day_word := Label.new()
+	day_word.text = "ДЕНЬ"
+	day_word.position = Vector2(20.0, 9.0)
+	day_word.size = Vector2(70.0, 18.0)
+	_apply_font(day_word, 12, Color(0.97, 0.95, 0.90, 0.72))
+	cal_wrap.add_child(day_word)
+
+	# ГИГАНТСКАЯ цифра дня (главный якорь Persona 5!)
+	var big_num := Label.new()
+	big_num.text = "%02d" % day
+	big_num.position = Vector2(12.0, 20.0)
+	big_num.size = Vector2(96.0, 74.0)
+	big_num.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	big_num.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	big_num.rotation_degrees = -4.0
+	_apply_font(big_num, 54, COL_WHITE)
+	cal_wrap.add_child(big_num)
+
 	if in_warsaw_week:
-		day_lbl.text = "📅 ДЕНЬ %d / 7" % day
-	else:
-		day_lbl.text = "📅 ДЕНЬ %d" % day
-	day_lbl.add_theme_font_size_override("font_size", 22)
-	day_lbl.add_theme_color_override("font_color", Color.BLACK if time_idx != 3 else Color.WHITE)
-	day_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	day_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	day_lbl.size = l_bot.size
-	l_bot.add_child(day_lbl)
-	
-	# --- Right HUD: STATS ---
-	var right_container = Control.new()
-	right_container.set_anchors_preset(Control.PRESET_TOP_RIGHT, true)
-	right_container.offset_left = -350
-	right_container.offset_top = 20
-	right_container.offset_right = -30
-	right_container.offset_bottom = 120
-	hud_wrapper.add_child(right_container)
-	
-	var y_offset = 0
-	
-	# Инициализация статов, если их ещё нет
-	var hunger = Variables.get_variable("hunger", -1)
-	if hunger <= 0 and hunger != 0: # -1 means not set
-		hunger = 100
-		Variables.add_variable("hunger", 100)
-		
-	var energy = Variables.get_variable("energy", -1)
-	if energy <= 0 and energy != 0:
-		energy = 100
-		Variables.add_variable("energy", 100)
-		
-	var money = GameGlobal.player_money
-	
-	_create_stat_panel(right_container, "ДЕНЬГИ", GameGlobal.format_money(int(money)), y_offset, Color(0.2, 0.8, 0.3))
-	y_offset += 55
-	
-	_create_stat_panel(right_container, "СЫТОСТЬ", str(int(hunger)), y_offset, Color(0.9, 0.2, 0.2))
-	y_offset += 55
-	
-	_create_stat_panel(right_container, "ЭНЕРГИЯ", str(int(energy)), y_offset, Color(0.2, 0.6, 0.9))
-	y_offset += 55
-		
-	# Days Left Alert Panel (только во время 7-дневной варшавской операции)
-	var days_left = int(Variables.get_variable("days_left", -1))
+		var of_lbl := Label.new()
+		of_lbl.text = "/7"
+		of_lbl.position = Vector2(95.0, 56.0)
+		of_lbl.size = Vector2(34.0, 32.0)
+		_apply_font(of_lbl, 20, phase_col.lightened(0.18))
+		cal_wrap.add_child(of_lbl)
+
+	# Крупное время суток в яркой диагональной плашке
+	var phase_lbl := Label.new()
+	phase_lbl.text = TIME_NAMES[time_idx]
+	phase_lbl.position = Vector2(138.0, 12.0)
+	phase_lbl.size = Vector2(142.0, 44.0)
+	phase_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	phase_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_apply_font(phase_lbl, 26, COL_BLACK if time_idx == 0 else COL_WHITE)
+	cal_wrap.add_child(phase_lbl)
+
+	# Город и часы в нижней чёрной плашке
+	var city_hr := Label.new()
+	city_hr.text = "%s   %s" % [("ОБОЯНЬ" if in_oboyan else "ВАРШАВА"), TIME_HOURS[time_idx]]
+	city_hr.position = Vector2(124.0, 62.0)
+	city_hr.size = Vector2(136.0, 30.0)
+	city_hr.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	city_hr.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_apply_font(city_hr, 13, COL_WHITE)
+	cal_wrap.add_child(city_hr)
+
+	# Кнопка «ТЕЛЕФОН» — резкий скошенный вырез рядом с календарём
+	var phone_wrap := _make_p5_action_button("ТЕЛЕФОН", COL_CRIMSON, true)
+	phone_wrap.position = Vector2(326.0, 22.0)
+	phone_wrap.rotation_degrees = -2.0
+	hud.add_child(phone_wrap)
+
+	# Компактная кнопка смены времени суток («ЖДАТЬ» — плавно переводит Утро→День→Вечер→Ночь на глазах у игрока!)
+	var wait_label := "ДО УТРА" if time_idx == 3 else "ЖДАТЬ"
+	var wait_col := COL_NIGHT_BLUE if time_idx == 3 else COL_GOLD
+	var wait_wrap := _make_p5_wait_button(wait_label, wait_col)
+	wait_wrap.position = Vector2(320.0, 78.0)
+	wait_wrap.rotation_degrees = -2.2
+	hud.add_child(wait_wrap)
+
+	# Компактный переключатель города ТОЛЬКО если открыто 2+ города!
+	var unlocked_locs := _get_unlocked_locations()
+	if unlocked_locs.size() > 1:
+		var sx := 498.0
+		for loc in unlocked_locs:
+			var is_cur: bool = (loc["id"] == current_location_id)
+			var short_name := str(loc.get("name", "")).split(" (")[0].to_upper()
+			var sw := _make_p5_city_tab(short_name, is_cur, loc["id"])
+			sw.position = Vector2(sx, 28.0)
+			sw.rotation_degrees = -1.8
+			hud.add_child(sw)
+			sx += 136.0
+
+	# ==========================================================
+	# 2. TOP-RIGHT: ПАРЯЩИЕ ДИАГОНАЛЬНЫЕ ЛЕНТЫ СТАТУСА (HP/SP STYLE)
+	# ==========================================================
+	var hunger := int(Variables.get_variable("hunger", 100))
+	var energy := int(Variables.get_variable("energy", 100))
+	var money := int(GameGlobal.player_money)
+	var days_left := int(Variables.get_variable("days_left", -1))
+
+	var right_hud := Control.new()
+	right_hud.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	right_hud.offset_left = -332.0
+	right_hud.offset_top = 20.0
+	right_hud.offset_right = -18.0
+	right_hud.offset_bottom = 240.0
+	right_hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(right_hud)
+
+	# Лента 1: Крупные деньги
+	var mon_wrap := Control.new()
+	mon_wrap.position = Vector2(34.0, 0.0)
+	mon_wrap.size = Vector2(280.0, 48.0)
+	mon_wrap.rotation_degrees = 1.6
+	mon_wrap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	right_hud.add_child(mon_wrap)
+
+	var mon_bg := P5MoneyRibbon.new()
+	mon_bg.size = Vector2(280.0, 48.0)
+	mon_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mon_wrap.add_child(mon_bg)
+
+	var mon_tag := Label.new()
+	mon_tag.text = "ДЕНЬГИ"
+	mon_tag.position = Vector2(26.0, 0.0)
+	mon_tag.size = Vector2(90.0, 46.0)
+	mon_tag.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_apply_font(mon_tag, 13, Color(0.97, 0.95, 0.90, 0.72))
+	mon_wrap.add_child(mon_tag)
+
+	var mon_val := Label.new()
+	mon_val.text = GameGlobal.format_money(money)
+	mon_val.position = Vector2(106.0, -1.0)
+	mon_val.size = Vector2(158.0, 48.0)
+	mon_val.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	mon_val.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_apply_font(mon_val, 28, COL_GOLD)
+	mon_wrap.add_child(mon_val)
+
+	# Лента 2: СЫТОСТЬ (скошенная шкала Persona 5)
+	var h_col := COL_CRIMSON if hunger <= 25 else COL_ORANGE
+	_add_p5_gauge(right_hud, "СЫТОСТЬ", hunger, h_col, Vector2(10.0, 58.0), 304.0, 1.2)
+
+	# Лента 3: ЭНЕРГИЯ (скошенная шкала Persona 5)
+	var e_col := COL_CRIMSON if energy <= 25 else COL_CYAN
+	_add_p5_gauge(right_hud, "ЭНЕРГИЯ", energy, e_col, Vector2(22.0, 100.0), 292.0, 1.2)
+
+	# Лента 4: ОСТАЛОСЬ ДНЕЙ (алый дерзкий штамп-клин во время 7-дневной операции)
 	if in_warsaw_week and days_left >= 0:
-		_create_stat_panel(right_container, "ОСТАЛОСЬ ДНЕЙ", str(days_left), y_offset, Color(0.95, 0.2, 0.25))
-		
-	_style_top_buttons()
+		var dl_wrap := Control.new()
+		dl_wrap.position = Vector2(78.0, 146.0)
+		dl_wrap.size = Vector2(236.0, 34.0)
+		dl_wrap.rotation_degrees = 2.0
+		dl_wrap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		right_hud.add_child(dl_wrap)
 
-func _create_stat_panel(parent: Control, title: String, val: String, y_pos: float, accent: Color = Color(0.95, 0.8, 0.2)) -> void:
-	var p = Panel.new()
-	var style = StyleBoxFlat.new()
-	style.bg_color = Color.WHITE
-	style.border_width_left = 4; style.border_width_top = 4; style.border_width_right = 4; style.border_width_bottom = 4
-	style.border_color = Color.BLACK
-	p.add_theme_stylebox_override("panel", style)
-	p.size = Vector2(280, 40)
-	p.position = Vector2(0, y_pos)
-	p.rotation_degrees = 3
-	parent.add_child(p)
-	
-	# Accent color stripe at bottom
-	var stripe = ColorRect.new()
-	stripe.color = accent
-	stripe.size = Vector2(272, 6)
-	stripe.position = Vector2(4, 30)
-	p.add_child(stripe)
-	
-	var val_lbl = Label.new()
-	val_lbl.text = val
-	val_lbl.add_theme_font_size_override("font_size", 22)
-	val_lbl.add_theme_color_override("font_color", Color.BLACK)
-	val_lbl.position = Vector2(20, 5)
-	p.add_child(val_lbl)
-	
-	var title_lbl = Label.new()
-	title_lbl.text = title
-	title_lbl.add_theme_font_size_override("font_size", 16)
-	title_lbl.add_theme_color_override("font_color", Color.BLACK)
-	title_lbl.position = Vector2(100, 10)
-	p.add_child(title_lbl)
+		var dl_bg := P5SlantButtonBg.new()
+		dl_bg.base_col = COL_CRIMSON
+		dl_bg.trim_col = COL_BLACK
+		dl_bg.size = Vector2(236.0, 34.0)
+		dl_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		dl_wrap.add_child(dl_bg)
 
-func _style_top_buttons() -> void:
-	var btn_loc = get_node_or_null("%ToggleSidePanelButton")
-	var btn_phone = get_node_or_null("%PhoneButton")
-	for b in [btn_loc, btn_phone]:
-		if b and b is Button:
-			var sb = StyleBoxFlat.new()
-			sb.bg_color = Color.WHITE
-			sb.border_width_left = 4; sb.border_width_top = 4; sb.border_width_right = 4; sb.border_width_bottom = 4
-			sb.border_color = Color.BLACK
-			sb.content_margin_left = 16; sb.content_margin_right = 16; sb.content_margin_top = 8; sb.content_margin_bottom = 8
-			if "skew" in sb:
-				sb.skew = Vector2(0.2, 0.0)
-			b.add_theme_stylebox_override("normal", sb)
-			var sb_h = sb.duplicate()
-			sb_h.bg_color = Color(0.85, 0.1, 0.2)
-			b.add_theme_stylebox_override("hover", sb_h)
-			b.add_theme_color_override("font_color", Color.BLACK)
-			b.add_theme_color_override("font_hover_color", Color.WHITE)
-			b.rotation_degrees = 0
-			if "skew" in b:
-				b.skew = 0.1 # Try canvas level skew as well for 4.x
-			
-	# Also hide container bg if needed
-	var c = get_node_or_null("%TopLeftMenu")
-	if c and c is PanelContainer:
-		var st = StyleBoxEmpty.new()
-		c.add_theme_stylebox_override("panel", st)
+		var dl_lbl := Label.new()
+		dl_lbl.text = "ОСТАЛОСЬ: %s" % _format_days_ru(days_left).to_upper()
+		dl_lbl.position = Vector2(10.0, 0.0)
+		dl_lbl.size = Vector2(216.0, 34.0)
+		dl_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		dl_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		_apply_font(dl_lbl, 14, COL_WHITE)
+		dl_wrap.add_child(dl_lbl)
+
+
+func _add_p5_gauge(parent: Control, label_txt: String, value: int, fill_col: Color, pos: Vector2, width: float, rot_deg: float) -> void:
+	var h := 34.0
+	var wrap := Control.new()
+	wrap.position = pos
+	wrap.size = Vector2(width, h)
+	wrap.rotation_degrees = rot_deg
+	wrap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(wrap)
+
+	var bg := P5GaugeRibbon.new()
+	bg.size = Vector2(width, h)
+	bg.ratio = float(clampi(value, 0, 100)) / 100.0
+	bg.bar_color = fill_col
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	wrap.add_child(bg)
+
+	var k := Label.new()
+	k.text = label_txt
+	k.position = Vector2(18.0, 0.0)
+	k.size = Vector2(86.0, h)
+	k.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_apply_font(k, 13, COL_WHITE)
+	wrap.add_child(k)
+
+	var v := Label.new()
+	v.text = str(clampi(value, 0, 100))
+	v.position = Vector2(width - 54.0, -1.0)
+	v.size = Vector2(46.0, h)
+	v.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	v.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_apply_font(v, 17, Color(1.0, 0.36, 0.38, 1.0) if value <= 25 else COL_WHITE)
+	wrap.add_child(v)
+
+
+func _make_p5_action_button(label_txt: String, accent: Color, with_phone_icon: bool) -> Control:
+	var w := 160.0
+	var h := 48.0
+	var wrap := Control.new()
+	wrap.size = Vector2(w, h)
+	wrap.pivot_offset = Vector2(w * 0.5, h * 0.5)
+
+	var bg := P5SlantButtonBg.new()
+	bg.size = Vector2(w, h)
+	bg.base_col = COL_BLACK
+	bg.trim_col = accent
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	wrap.add_child(bg)
+
+	var hb := HBoxContainer.new()
+	hb.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	hb.alignment = BoxContainer.ALIGNMENT_CENTER
+	hb.add_theme_constant_override("separation", 8)
+	hb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	wrap.add_child(hb)
+
+	if with_phone_icon:
+		var ic := P5PhoneGlyph.new()
+		ic.custom_minimum_size = Vector2(22.0, 24.0)
+		ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		hb.add_child(ic)
+
+	var lbl := Label.new()
+	lbl.text = label_txt
+	_apply_font(lbl, 16, COL_WHITE)
+	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hb.add_child(lbl)
+
+	var btn := Button.new()
+	btn.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	btn.flat = true
+	btn.focus_mode = Control.FOCUS_NONE
+	btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	btn.mouse_entered.connect(func():
+		bg.hovered = true
+		bg.queue_redraw()
+		if has_node("/root/AudioManager"):
+			AudioManager.play_event("map_node_hover")
+		var tw := create_tween()
+		tw.tween_property(wrap, "scale", Vector2(1.07, 1.07), 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	)
+	btn.mouse_exited.connect(func():
+		bg.hovered = false
+		bg.queue_redraw()
+		var tw := create_tween()
+		tw.tween_property(wrap, "scale", Vector2.ONE, 0.14).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	)
+	btn.pressed.connect(_on_phone_pressed)
+	wrap.add_child(btn)
+	return wrap
+
+
+func _make_p5_wait_button(label_txt: String, accent: Color) -> Control:
+	var w := 134.0
+	var h := 34.0
+	var wrap := Control.new()
+	wrap.size = Vector2(w, h)
+	wrap.pivot_offset = Vector2(w * 0.5, h * 0.5)
+
+	var bg := P5SlantButtonBg.new()
+	bg.size = Vector2(w, h)
+	bg.base_col = COL_BLACK
+	bg.trim_col = accent
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	wrap.add_child(bg)
+
+	var lbl := Label.new()
+	lbl.text = label_txt
+	lbl.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_apply_font(lbl, 13, COL_WHITE)
+	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	wrap.add_child(lbl)
+
+	var btn := Button.new()
+	btn.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	btn.flat = true
+	btn.focus_mode = Control.FOCUS_NONE
+	btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	btn.mouse_entered.connect(func():
+		bg.hovered = true
+		bg.queue_redraw()
+		_apply_font(lbl, 13, COL_BLACK if accent == COL_GOLD else COL_WHITE)
+		if has_node("/root/AudioManager"):
+			AudioManager.play_event("map_node_hover")
+		var tw := create_tween()
+		tw.tween_property(wrap, "scale", Vector2(1.07, 1.07), 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	)
+	btn.mouse_exited.connect(func():
+		bg.hovered = false
+		bg.queue_redraw()
+		_apply_font(lbl, 13, COL_WHITE)
+		var tw := create_tween()
+		tw.tween_property(wrap, "scale", Vector2.ONE, 0.14).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	)
+	btn.pressed.connect(_on_wait_period_pressed)
+	wrap.add_child(btn)
+	return wrap
+
+
+func _on_wait_period_pressed() -> void:
+	if has_node("/root/AudioManager"):
+		AudioManager.play_event("time_pass")
+	var time_idx := clampi(int(Variables.get_variable("current_time", 0)), 0, 3)
+	if time_idx >= 3:
+		# Ночью мягко подсказываем лечь спать дома, чтобы не тратить дни операции случайно
+		_show_map_bark("Уже глубокая ночь — лучше дойти до квартиры и выспаться до утра.", "thinking")
+		return
+	var next_t := time_idx + 1
+	Variables.add_variable("current_time", next_t)
+	Variables.add_variable("is_night", 1 if next_t == 3 else 0)
+	_update_weather_visuals_instant(next_t)
+	_update_time_hud()
+	_refresh_map(false)
+	_update_quest_banner()
+	if next_t == 3:
+		_show_night_popup()
+
+
+func _make_p5_city_tab(label_txt: String, is_cur: bool, loc_id: String) -> Control:
+	var w := 124.0
+	var h := 40.0
+	var wrap := Control.new()
+	wrap.size = Vector2(w, h)
+	wrap.pivot_offset = Vector2(w * 0.5, h * 0.5)
+
+	var bg := P5SlantButtonBg.new()
+	bg.size = Vector2(w, h)
+	bg.base_col = COL_WHITE if is_cur else COL_BLACK
+	bg.trim_col = COL_CRIMSON if is_cur else COL_GOLD
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	wrap.add_child(bg)
+
+	var lbl := Label.new()
+	lbl.text = label_txt
+	lbl.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_apply_font(lbl, 14, COL_BLACK if is_cur else COL_WHITE)
+	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	wrap.add_child(lbl)
+
+	if not is_cur:
+		var btn := Button.new()
+		btn.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		btn.flat = true
+		btn.focus_mode = Control.FOCUS_NONE
+		btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		btn.mouse_entered.connect(func():
+			bg.hovered = true
+			bg.queue_redraw()
+			_apply_font(lbl, 14, COL_BLACK)
+			var tw := create_tween()
+			tw.tween_property(wrap, "scale", Vector2(1.07, 1.07), 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		)
+		btn.mouse_exited.connect(func():
+			bg.hovered = false
+			bg.queue_redraw()
+			_apply_font(lbl, 14, COL_WHITE)
+			var tw := create_tween()
+			tw.tween_property(wrap, "scale", Vector2.ONE, 0.14).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		)
+		btn.pressed.connect(func():
+			if has_node("/root/AudioManager"):
+				AudioManager.play_event("ui_click")
+			set_location(loc_id)
+		)
+		wrap.add_child(btn)
+	return wrap
+
+
+func _format_days_ru(n: int) -> String:
+	var m := n % 10
+	var m100 := n % 100
+	if m == 1 and m100 != 11:
+		return "%d день" % n
+	elif m >= 2 and m <= 4 and (m100 < 12 or m100 > 14):
+		return "%d дня" % n
+	return "%d дней" % n
+
 
 func _load_manifest() -> void:
 	if not FileAccess.file_exists(MANIFEST_PATH):
@@ -488,44 +1054,57 @@ func _load_manifest() -> void:
 	if json.parse(file.get_as_text()) == OK:
 		manifest_data = json.get_data()
 
+
 func set_location(loc_id: String) -> void:
 	current_location_id = loc_id
-	_refresh_map()
+	if _traffic_3d and _traffic_3d.has_method("set_city"):
+		_traffic_3d.set_city(loc_id)
+	_refresh_map(true)
+	_update_time_hud()
+	_update_quest_banner()
 
-func _refresh_map() -> void:
-	var time_idx = int(Variables.get_variable("current_time", 0))
-	if time_idx < 0 or time_idx > 3: time_idx = 0
-	
-	# === DAY-NIGHT MODULATE ===
+
+func _refresh_map(snap_lighting: bool = true) -> void:
+	var time_idx := clampi(int(Variables.get_variable("current_time", 0)), 0, 3)
+
+	if snap_lighting:
+		_map_time_f = float(time_idx)
+		if _map_mat:
+			_map_mat.set_shader_parameter("time_idx_f", _map_time_f)
+		if _night_lanterns:
+			_night_lanterns.set_state(current_location_id, _map_time_f)
+		if _traffic_3d and _traffic_3d.has_method("set_time_of_day"):
+			_traffic_3d.set_time_of_day(_map_time_f)
+
 	var time_modulate = get_node_or_null("DayNightModulate")
 	if time_modulate:
-		var target_color = Color.WHITE
-		match time_idx:
-			0: target_color = Color(0.92, 0.88, 0.98)
-			1: target_color = Color(1.0, 1.0, 1.0)
-			2: target_color = Color(0.95, 0.65, 0.45)
-			3: target_color = Color(0.35, 0.35, 0.55)  # Ночь — тёмный, но ЧИТАЕМЫЙ
-		time_modulate.color = target_color  # Instant on first load
-	
-	# === CLOUDS: instant set on first load ===
-	var cloud_layer = map_background.get_node_or_null("CloudLayer")
-	if cloud_layer:
-		match time_idx:
-			0: cloud_layer.modulate = Color(1.0, 1.0, 1.0, 0.4)
-			1: cloud_layer.modulate = Color(1.0, 1.0, 1.0, 0.0)
-			2: cloud_layer.modulate = Color(1.0, 0.7, 0.5, 0.5)
-			3: cloud_layer.modulate = Color(0.4, 0.4, 0.6, 0.3)
-		
-	var preplaced_nodes = []
+		time_modulate.color = Color.WHITE
+
+	# Слой мягких ночных фонарей и огней кварталов (между картой и 3D-машинами)
+	if not _night_lanterns:
+		_night_lanterns = P5NightLanterns.new()
+		add_child(_night_lanterns)
+		if nodes_container:
+			move_child(_night_lanterns, nodes_container.get_index())
+		_night_lanterns.set_state(current_location_id, _map_time_f)
+
+	# Слой 3D-машинок и 3D-поезда прямо поверх 2D-дорог и ПОД пинами локаций!
+	if not _traffic_3d and MAP_TRAFFIC_3D_SCRIPT:
+		_traffic_3d = MAP_TRAFFIC_3D_SCRIPT.new()
+		add_child(_traffic_3d)
+		if nodes_container:
+			move_child(_traffic_3d, nodes_container.get_index())
+		_traffic_3d.set_city(current_location_id)
+		_traffic_3d.set_time_of_day(_map_time_f)
+
+	var preplaced_nodes: Array[Node] = []
 	for child in nodes_container.get_children():
-		# Preserve nodes that the user placed manually in the inspector
 		if child.has_method("setup") or child.name.begins_with("MapNode"):
 			preplaced_nodes.append(child)
-			child.visible = false # hide them initially, show only if unlocked
+			child.visible = false
 		else:
 			child.queue_free()
-	
-	# Map background texture (export-safe via ResourceLoader)
+
 	var map_res_path := ""
 	var fallback_color := Color(0.15, 0.2, 0.25)
 	if current_location_id == "warsaw_center":
@@ -540,67 +1119,61 @@ func _refresh_map() -> void:
 		if tex is Texture2D:
 			map_background.texture = tex
 			map_background.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-			map_background.modulate = Color(1.0, 1.0, 1.0)
+			map_background.modulate = Color.WHITE
 			img_loaded = true
 
 	var fallback = map_background.get_node_or_null("MapColorFallback")
 	if fallback:
-		if img_loaded:
-			fallback.visible = false
-			fallback.material = null
-		else:
-			fallback.visible = true
+		fallback.visible = not img_loaded
+		if not img_loaded:
 			fallback.material = null
 			fallback.color = fallback_color
-	
-	if not manifest_data.has("locations"): return
-	
+
+	if not manifest_data.has("locations"):
+		return
+
 	var loc_data = null
 	for loc in manifest_data["locations"]:
 		if loc["id"] == current_location_id:
 			loc_data = loc
 			break
-	if not loc_data: return
-	
-	location_label.text = loc_data.get("name", "Unknown")
-	
+	if not loc_data:
+		return
+
+	if location_label:
+		location_label.text = loc_data.get("name", "Unknown")
+
 	if loc_data.has("nodes"):
 		for node in loc_data["nodes"]:
 			if not _check_time_period(node.get("time_period", []), time_idx):
 				continue
 			if _check_requirements(node.get("requires", [])):
-				var nid = node.get("id", "")
+				var nid := str(node.get("id", ""))
 				var existing_node = null
-				
-				# Check if the user placed this node manually in the scene
 				for pn in preplaced_nodes:
 					var ed_id = pn.get("location_id") if "location_id" in pn else ""
 					if ed_id == nid or pn.name.to_lower().ends_with(nid.to_lower()):
 						existing_node = pn
 						break
-				
+
 				if existing_node:
 					existing_node.visible = true
-					var chibi_id = node.get("chibi", "")
-					var tex_path = _get_chibi_texture(chibi_id)
+					var chibi_id := str(node.get("chibi", ""))
+					var tex_path := _get_chibi_texture(chibi_id)
 					existing_node.setup(node, tex_path)
-					
-					# Connect manually placed node signals
 					if not existing_node.node_clicked.is_connected(_on_node_clicked):
 						existing_node.node_clicked.connect(_on_node_clicked)
 						existing_node.node_hovered.connect(_on_node_hovered)
 						existing_node.node_unhovered.connect(_hide_tooltip)
 				else:
-					# Fallback logic: auto-create the node like before
 					_create_map_node(node)
+
 
 func _on_node_clicked(scene_path: String) -> void:
 	if has_node("/root/AudioManager"):
 		AudioManager.play_event("map_node_click")
 	_hide_tooltip()
-	
-	# Время НЕ продвигается здесь — только в Main.gd после завершения сцены
-	# Не вычитаем статы за поход домой, на вокзал, в Академию или в Штаб (чтобы нельзя было застрять в прологе или по дороге ко сну)
+
 	var is_exempt_travel := scene_path.ends_with("08_home.json") \
 		or scene_path.ends_with("system_sleep.json") \
 		or scene_path.ends_with("01_intro_streets.json") \
@@ -614,19 +1187,15 @@ func _on_node_clicked(scene_path: String) -> void:
 		var e = clampi(int(Variables.get_variable("energy", 100)) - 5, 0, 100)
 		Variables.add_variable("hunger", h)
 		Variables.add_variable("energy", e)
-		
 		if h <= 0 or e <= 0:
 			_handle_exhaustion()
 			return
-		
-	# Ироничная концовка "Долгая счастливая жизнь на заводе" (50 дней)
+
 	if scene_path.ends_with("02_factory_shift.json"):
 		if int(Variables.get_variable("current_day", 1)) >= 50 and int(Variables.get_variable("refused_johny", 0)) == 1:
 			scene_requested.emit("res://Story/00_Warsaw/factory_death_ending.json")
 			return
-		
-	# 1. Явный клик по «Прогулка по парку» (random_event.json):
-	# Всегда выбираем валидный тип события (приоритет — ещё не виденным, затем только повторяемым 2/3)
+
 	if scene_path.ends_with("random_event.json"):
 		var picked := _pick_random_event_type(true)
 		Variables.add_variable("random_event_type", picked)
@@ -635,11 +1204,6 @@ func _on_node_clicked(scene_path: String) -> void:
 		scene_requested.emit(scene_path)
 		return
 
-	# 2. Дорожные случайные встречи (Transit Encounters):
-	# - Не прерывают сюжетные (priority == "main"), дом, вокзал, туториал
-	# - Только в Варшаве после брифинга (hq_briefed == 1)
-	# - Только если есть ещё НЕ виденные события (никаких навязчивых повторов) и нет кулдауна
-	# - НЕ угоняют пункт назначения и НЕ тратят время: после короткой сценки игрок сразу попадёт туда, куда шёл!
 	var node_meta := _find_node_meta_by_scene(scene_path)
 	var is_main_quest := str(node_meta.get("priority", "")) == "main"
 	var is_safe_dest := is_main_quest \
@@ -663,7 +1227,7 @@ func _on_node_clicked(scene_path: String) -> void:
 				if FileAccess.file_exists(event_path):
 					transit_event_requested.emit(event_path, scene_path)
 					return
-			
+
 	scene_requested.emit(scene_path)
 
 
@@ -679,8 +1243,19 @@ func _find_node_meta_by_scene(scene_path: String) -> Dictionary:
 	return {}
 
 
+func _find_node_meta_by_title(title: String) -> Dictionary:
+	if not manifest_data.has("locations"):
+		return {}
+	for loc in manifest_data["locations"]:
+		if loc.get("id", "") != current_location_id:
+			continue
+		for node in loc.get("nodes", []):
+			if str(node.get("name", "")) == title:
+				return node
+	return {}
+
+
 func _pick_random_event_type(allow_repeatable_fallback: bool) -> int:
-	# Сначала собираем ещё не виденные события (1..4)
 	var unseen: Array[int] = []
 	for i in range(1, 5):
 		if int(Variables.get_variable("rand_evt_%d_done" % i, 0)) == 0:
@@ -688,7 +1263,6 @@ func _pick_random_event_type(allow_repeatable_fallback: bool) -> int:
 	if not unseen.is_empty():
 		return unseen[randi() % unseen.size()]
 	if allow_repeatable_fallback:
-		# Повторяемые события для осознанной прогулки (без дублирования уникальной находки пропуска О-13)
 		var repeat_pool: Array[int] = [2, 3]
 		var last_type := int(Variables.get_variable("random_event_type", 0))
 		for candidate in repeat_pool:
@@ -706,16 +1280,59 @@ func _check_time_period(periods: Array, current_time: int) -> bool:
 			return true
 	return false
 
-func _on_node_hovered(title: String, desc: String, icon: String, pos: Vector2, chibi_id: String, chibi_path: String) -> void:
+
+func _on_node_hovered(title: String, desc: String, icon: String, pos: Vector2, chibi_id: String, _chibi_path: String) -> void:
 	if has_node("/root/AudioManager"):
 		AudioManager.play_event("map_node_hover")
-	_show_tooltip(title, desc, icon, pos, chibi_id)
+	var meta := _find_node_meta_by_title(title)
+	var prio := str(meta.get("priority", "side"))
+	var nid := str(meta.get("id", ""))
+	var bg_tex := _get_location_preview_bg(nid)
+	var sched := _format_schedule(meta.get("time_period", []))
+	_show_tooltip(title, desc, icon, pos, chibi_id, prio, bg_tex, sched)
+
+
+func _get_location_preview_bg(node_id: String) -> Texture2D:
+	var bg_id := ""
+	match node_id:
+		"academy": bg_id = "academy_range"
+		"hq": bg_id = "intelligence_hq"
+		"factory": bg_id = "factory_inside"
+		"cafe": bg_id = "cafe_interior"
+		"pizzeria": bg_id = "pizzeria_inside"
+		"bar": bg_id = "bar_inside"
+		"casino": bg_id = "factory_inside"
+		"park_walk", "streets": bg_id = "polish_gateway"
+		"jewish_shop", "jewish_shop_menu": bg_id = "polish_shop"
+		"train_station": bg_id = "train_station"
+		"home", "home_finale":
+			bg_id = "oboyan_hotel" if current_location_id == "oboyan_center" else "polish_home"
+		"arrival", "oboyan_casino": bg_id = "oboyan_square"
+		"infiltration": bg_id = "bar_inside"
+		"danger": bg_id = "oboyan_hotel"
+		_:
+			bg_id = "oboyan_square" if current_location_id == "oboyan_center" else "polish_gateway"
+
+	if bg_id != "" and has_node("/root/ResourceDB"):
+		var bg_res = ResourceDB.get_background(bg_id)
+		if bg_res and bg_res.texture:
+			return bg_res.texture
+	return null
+
+
+func _format_schedule(periods: Array) -> String:
+	if periods.is_empty():
+		return "КРУГЛОСУТОЧНО"
+	var names: Array[String] = []
+	for p in periods:
+		var idx := clampi(int(p), 0, 3)
+		names.append(TIME_NAMES[idx])
+	return " / ".join(names)
+
 
 func _check_requirements(reqs: Array) -> bool:
 	for req in reqs:
 		var r_str = str(req).strip_edges()
-		
-		# Support numeric operators
 		if ">=" in r_str:
 			var parts = r_str.split(">=")
 			if float(Variables.get_variable(parts[0].strip_edges(), 0)) < float(parts[1].strip_edges()):
@@ -736,8 +1353,6 @@ func _check_requirements(reqs: Array) -> bool:
 			if float(Variables.get_variable(parts[0].strip_edges(), 0)) >= float(parts[1].strip_edges()):
 				return false
 			continue
-			
-		# Legacy boolean checks
 		if r_str.begins_with("!"):
 			var r = r_str.substr(1).strip_edges()
 			if float(Variables.get_variable(r, 0)) > 0:
@@ -747,236 +1362,61 @@ func _check_requirements(reqs: Array) -> bool:
 				return false
 	return true
 
+
 func _create_map_node(data: Dictionary) -> void:
-	var chibi_id = data.get("chibi", "")
-	var tex_path = _get_chibi_texture(chibi_id)
+	var chibi_id := str(data.get("chibi", ""))
+	var tex_path := _get_chibi_texture(chibi_id)
 	var pos_data = data.get("position", {"x": 0, "y": 0})
-	var icon_size := Vector2(100, 100)
-	var target_pos = Vector2(pos_data.get("x", 0), pos_data.get("y", 0)) - icon_size / 2
-	
-	# Сначала проверяем, создал ли пользователь свою сцену
-	var custom_node_path = "res://UI/WorldMap/MapNode.tscn"
+	var target_pos := Vector2(pos_data.get("x", 0), pos_data.get("y", 0)) - Vector2(40.0, 0.0)
+
+	var custom_node_path := "res://UI/WorldMap/MapNode.tscn"
 	if ResourceLoader.exists(custom_node_path):
 		var custom_packed = load(custom_node_path)
 		if custom_packed:
 			var node = custom_packed.instantiate()
 			node.position = target_pos
 			node.setup(data, tex_path)
-			
 			node.node_clicked.connect(_on_node_clicked)
 			node.node_hovered.connect(_on_node_hovered)
 			node.node_unhovered.connect(_hide_tooltip)
-			
 			nodes_container.add_child(node)
-			return # Пропускаем программную генерацию
-			
-	# Container for icon + label (Fallback)
-	var container = Control.new()
-	container.name = "Node_" + data.get("id", "unknown")
-	
-	var node_name = data.get("name", "???").to_upper()
-	var node_desc = data.get("description", "")
-	var node_icon = data.get("icon", "📍")
-	
-	# --- Background Badge (Stylized Comic Box) ---
-	var shadow_badge = Panel.new()
-	var sb_style = StyleBoxFlat.new()
-	sb_style.bg_color = Color.BLACK
-	shadow_badge.add_theme_stylebox_override("panel", sb_style)
-	shadow_badge.size = Vector2(80, 80)
-	shadow_badge.rotation_degrees = -8
-	shadow_badge.position = Vector2(0, -56)
-	shadow_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	container.add_child(shadow_badge)
 
-	var badge = Panel.new()
-	var b_style = StyleBoxFlat.new()
-	# Different colors for different node types
-	var b_color = Color(0.85, 0.15, 0.25) # Vibrant Red default
-	if data.get("id") == "home" or data.get("id") == "home_finale": b_color = Color(0.1, 0.5, 0.9)
-	elif data.get("id") == "academy": b_color = Color(0.2, 0.8, 0.3)
-	elif data.get("id") == "factory": b_color = Color(0.4, 0.4, 0.4)
-	elif data.get("id") == "casino": b_color = Color(0.7, 0.2, 0.8)
-	
-	b_style.bg_color = b_color
-	b_style.border_width_left = 6
-	b_style.border_width_top = 6
-	b_style.border_width_right = 6
-	b_style.border_width_bottom = 6
-	b_style.border_color = Color.WHITE
-	
-	badge.add_theme_stylebox_override("panel", b_style)
-	badge.size = Vector2(80, 80)
-	badge.rotation_degrees = 4 # Pop overlay offset
-	badge.position = Vector2(0, -60)
-	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	container.add_child(badge)
-	
-	# Portrait / Icon inside Badge
-	var has_tex = ResourceLoader.exists(tex_path)
-	if has_tex:
-		var tex = TextureRect.new()
-		tex.texture = load(tex_path)
-		tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		tex.size = Vector2(70, 70)
-		tex.position = Vector2(5, -15) # Pops out of frame slightly
-		tex.rotation_degrees = -4 # Sub-rotation for neatness
-		tex.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		badge.add_child(tex)
-	else:
-		var emoji = Label.new()
-		emoji.text = node_icon
-		emoji.add_theme_font_size_override("font_size", 40)
-		emoji.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		emoji.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		emoji.size = Vector2(80, 80)
-		emoji.rotation_degrees = -4
-		emoji.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		badge.add_child(emoji)
-	
-	# --- Stylized Name Label ---
-	var lbl_panel = PanelContainer.new()
-	var l_style = StyleBoxFlat.new()
-	l_style.bg_color = Color.WHITE
-	l_style.border_width_left = 4
-	l_style.border_width_top = 4
-	l_style.border_width_right = 4
-	l_style.border_width_bottom = 4
-	l_style.border_color = Color.BLACK
-	l_style.content_margin_left = 12
-	l_style.content_margin_right = 12
-	l_style.content_margin_top = 4
-	l_style.content_margin_bottom = 4
-	if "skew" in l_style: l_style.skew = Vector2(0.15, 0.0)
-	lbl_panel.add_theme_stylebox_override("panel", l_style)
-	lbl_panel.position = Vector2(-30, 25) # Shift down so it doesn't overlap horribly
-	lbl_panel.rotation_degrees = -3
-	lbl_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	
-	var name_lbl = Label.new()
-	name_lbl.text = node_name
-	name_lbl.add_theme_font_size_override("font_size", 18)
-	name_lbl.add_theme_color_override("font_color", Color.BLACK)
-	lbl_panel.add_child(name_lbl)
-	container.add_child(lbl_panel)
-	
-	# --- Clickable button overlay ---
-	var btn = Button.new()
-	btn.flat = true
-	btn.size = Vector2(160, 140)
-	btn.position = Vector2(-30, -70)
-	btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	
-	# Hover effects
-	btn.mouse_entered.connect(func():
-		if has_node("/root/AudioManager"):
-			AudioManager.play_event("map_node_hover")
-		b_style.border_color = Color.WHITE
-		b_style.shadow_color = Color(0.9, 0.1, 0.3)
-		container.scale = Vector2(1.15, 1.15)
-		container.z_index = 50
-		_show_tooltip(node_name, node_desc, node_icon, container.global_position, chibi_id)
-	)
-	btn.mouse_exited.connect(func():
-		b_style.border_color = Color.BLACK
-		b_style.shadow_color = Color(0, 0, 0, 1)
-		container.scale = Vector2(1.0, 1.0)
-		container.z_index = 0
-		_hide_tooltip()
-	)
-	btn.pressed.connect(func():
-		_on_node_clicked(data.get("scene", ""))
-	)
-	container.add_child(btn)
-	
-	# Position
-	container.position = target_pos
-	
-	# Bobbing animation
-	var base_y = container.position.y
-	var tw = create_tween().set_loops()
-	tw.tween_property(container, "position:y", base_y - 8, 1.2).set_trans(Tween.TRANS_SINE)
-	tw.tween_property(container, "position:y", base_y, 1.2).set_trans(Tween.TRANS_SINE)
-	
-	# Свечение нодов ночью для видимости
-	var time_idx_glow = int(Variables.get_variable("current_time", 0))
-	if time_idx_glow == 3:
-		container.modulate = Color(1.3, 1.3, 1.6)  # Яркое голубоватое свечение ночью
-	
-	# Pulse for "quest critical" nodes
-	if data.get("id", "") in ["hq", "home_finale", "streets", "academy"]:
-		var pulse_tw = create_tween().set_loops()
-		pulse_tw.tween_property(container, "modulate:a", 0.7, 0.8).set_trans(Tween.TRANS_SINE)
-		pulse_tw.tween_property(container, "modulate:a", 1.0, 0.8).set_trans(Tween.TRANS_SINE)
-	
-	nodes_container.add_child(container)
 
-func _show_tooltip(title: String, desc: String, icon: String, pos: Vector2, chibi_id: String = "") -> void:
-	var tex_path = _get_chibi_texture(chibi_id)
-	
+func _show_tooltip(title: String, desc: String, _icon: String, pos: Vector2, chibi_id: String = "", priority: String = "side", bg_tex: Texture2D = null, schedule_txt: String = "ВЕСЬ ДЕНЬ") -> void:
+	var tex_path := _get_chibi_texture(chibi_id)
 	if custom_tooltip_loaded and _custom_tooltip_node:
-		_custom_tooltip_node.show_info(title, desc, chibi_id, tex_path)
-		_custom_tooltip_node.global_position = pos - Vector2(120, 180) # смещение над узлом
-		return
-		
-	if not _tooltip_root: return
-	_tooltip_title.text = title
-	_tooltip_desc.text = desc if desc != "" else "Нет задач."
-	
-	if chibi_id != "" and ResourceLoader.exists(tex_path):
-		_tooltip_portrait.texture = load(tex_path)
-		_tooltip_portrait_panel.visible = true
-	else:
-		_tooltip_portrait_panel.visible = false
-	
-	_tooltip_root.position = pos - Vector2(120, 180) # adjust offset to anchor tail
-	_tooltip_root.visible = true
+		_custom_tooltip_node.show_info(title, desc, chibi_id, tex_path, priority, bg_tex, schedule_txt)
+		var vp := get_viewport_rect().size
+		if vp.x < 100.0:
+			vp = Vector2(1920.0, 1080.0)
+		if _custom_tooltip_node.has_method("position_near"):
+			_custom_tooltip_node.position_near(pos, vp)
+		else:
+			_custom_tooltip_node.global_position = pos - Vector2(180, 260)
+
 
 func _hide_tooltip() -> void:
 	if custom_tooltip_loaded and _custom_tooltip_node:
 		_custom_tooltip_node.hide_info()
-		return
-		
-	if _tooltip_root:
-		_tooltip_root.visible = false
 
-func _update_side_panel_locations() -> void:
-	if not location_buttons_container: return
-	for child in location_buttons_container.get_children():
-		child.queue_free()
-	if manifest_data.has("locations"):
-		for loc in manifest_data["locations"]:
-			if _check_requirements(loc.get("requires_location", [])):
-				var btn = Button.new()
-				btn.text = loc.get("name", "Unknown")
-				btn.custom_minimum_size = Vector2(0, 50)
-				btn.add_theme_font_size_override("font_size", 20)
-				if loc["id"] == current_location_id:
-					btn.disabled = true
-					btn.modulate = Color(0.5, 1.0, 0.5)
-				btn.pressed.connect(func():
-					set_location(loc["id"])
-					_update_side_panel_locations()
-				)
-				location_buttons_container.add_child(btn)
-
-func _toggle_side_panel() -> void:
-	if not side_panel: return
-	var target_x = -300 if side_panel.position.x == 0 else 0
-	var tw = create_tween()
-	tw.tween_property(side_panel, "position:x", target_x, 0.3).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 func _get_chibi_texture(chibi_id: String) -> String:
 	match chibi_id:
-		"danila": return "res://Characters/Danila/danila_neutral.png"
+		"danila":
+			if int(Variables.get_variable("academy_done", 0)) == 1:
+				return "res://Characters/Danila/danila_neutral.png"
+			return "res://Characters/Danila/danila_casual_serious.png"
 		"worker": return "res://Characters/Worker/worker_neutral.png"
 		"boss": return "res://Characters/boss_of_factory/boss_of_factory_angry.png"
 		"commander": return "res://danilassets/characters/Polishcompany/PolishGeneral/chief_neutral.png"
 		"mario": return "res://danilassets/characters/Mario/povar_happy.png"
 		"shlomo": return "res://danilassets/characters/Evrey/shlomo_neutral.png"
 		"erika": return "res://danilassets/characters/Erika/erika_neutral.png"
+		"anna": return "res://Characters/Sophia/sophia_neutral.png"
+		"serega", "dima": return "res://Characters/Worker/worker_neutral.png"
+		"volkov": return "res://danilassets/characters/MajorRuslan/formidableMajor.png"
 	return ""
+
 
 func _on_phone_pressed() -> void:
 	if not has_node("PhoneHUD"):
@@ -986,10 +1426,10 @@ func _on_phone_pressed() -> void:
 	else:
 		get_node("PhoneHUD").toggle()
 
+
 func _update_quest_banner() -> void:
-	var quest_label = get_node_or_null("%QuestLabel")
-	var quest_banner = get_node_or_null("%QuestBanner")
-	if not quest_label or not quest_banner: return
+	if not _quest_ribbon or not _quest_text_lbl:
+		return
 
 	var goal_text := ""
 	var is_night := int(Variables.get_variable("current_time", 0)) == 3
@@ -1008,252 +1448,285 @@ func _update_quest_banner() -> void:
 
 		if academy_stage < 5:
 			if is_night or academy_done_today == 1:
-				goal_text = "КВАРТИРА: ВЫСПАТЬСЯ ПЕРЕД НОВЫМ ДНЁМ АКАДЕМИИ (%d/5)" % academy_stage
+				goal_text = "КВАРТИРА — ВЫСПАТЬСЯ ПЕРЕД НОВЫМ ДНЁМ АКАДЕМИИ (%d/5)" % academy_stage
 			else:
-				goal_text = "АКАДЕМИЯ РАЗВЕДКИ — ЭТАП %d/5" % (academy_stage + 1)
+				goal_text = "АКАДЕМИЯ РАЗВЕДКИ — ЭТАП %d ИЗ 5" % (academy_stage + 1)
 		elif hq_briefed == 0:
 			if is_night:
-				goal_text = "КВАРТИРА: ВЫСПАТЬСЯ — УТРОМ В ШТАБ РАЗВЕДКИ"
+				goal_text = "КВАРТИРА — ВЫСПАТЬСЯ, УТРОМ В ШТАБ РАЗВЕДКИ"
 			else:
 				goal_text = "ШТАБ РАЗВЕДКИ — ПОЛУЧИТЬ ЗАДАНИЕ У ГЕНЕРАЛА"
 		elif heist_done == 1 and ticket_bought == 1:
 			goal_text = "ВОКЗАЛ — СРОЧНЫЙ ОТЪЕЗД В ОБОЯНЬ!"
 		elif is_night:
 			if factory_visits >= 1 and int(Variables.get_variable("bar_visited_today", 0)) == 0:
-				goal_text = "НОЧЬ: ЗАГЛЯНУТЬ В БАР ИЛИ ДОМОЙ СПАТЬ (ОСТ. ДН.: %d)" % max(days_left, 0)
+				goal_text = "НОЧЬ — ЗАГЛЯНУТЬ В БАР К ЭРИКЕ ИЛИ ДОМОЙ СПАТЬ"
 			else:
-				goal_text = "НОЧЬ: ВЕРНУТЬСЯ В КВАРТИРУ И ЛЕЧЬ СПАТЬ (ОСТ. ДН.: %d)" % max(days_left, 0)
+				goal_text = "НОЧЬ — ВЕРНУТЬСЯ В КВАРТИРУ И ВЫСПАТЬСЯ (ОСТ. %d ДН.)" % max(days_left, 0)
 		elif heist_done == 0:
 			if worked_today == 0:
-				goal_text = "ЗАВОД ОБЛОМОВА (%d/4) • БИЛЕТ: %s" % [factory_visits, "КУПЛЕН" if ticket_bought == 1 else ("%d/60 zł" % money)]
+				goal_text = "ЗАВОД ОБЛОМОВА (%d/4)   БИЛЕТ У ШЛОМО: %s" % [factory_visits, "КУПЛЕН" if ticket_bought == 1 else ("%d / 60 zł" % money)]
 			else:
 				if ticket_bought == 0 and money >= 60:
-					goal_text = "СМЕНА СДЕЛАНА (%d/4) — МОЖНО КУПИТЬ БИЛЕТ У ШЛОМО!" % factory_visits
+					goal_text = "СМЕНА СДЕЛАНА (%d/4) — МОЖНО КУПИТЬ БИЛЕТ У ШЛОМО" % factory_visits
 				else:
-					goal_text = "СМЕНА СДЕЛАНА (%d/4) — БАР / ПИЦЦЕРИЯ / КАЗИНО / СОН" % factory_visits
+					goal_text = "СМЕНА СДЕЛАНА (%d/4) — СВОБОДНОЕ ВРЕМЯ ДО СНА" % factory_visits
 		else:
 			if money >= 60:
-				goal_text = "КОМПРОМАТ ДОБЫТ! КУПИТЬ БИЛЕТ У ШЛОМО (60 zł)"
+				goal_text = "КОМПРОМАТ ДОБЫТ — КУПИТЬ БИЛЕТ У ШЛОМО (60 zł)"
 			else:
-				goal_text = "КОМПРОМАТ ДОБЫТ! НАКОПИТЬ НА БИЛЕТ ШЛОМО (%d/60 zł)" % money
+				goal_text = "КОМПРОМАТ ДОБЫТ — НАКОПИТЬ НА БИЛЕТ (%d / 60 zł)" % money
 	else:
 		if is_night:
 			goal_text = "НОЧЬ В ОБОЯНИ — ВЕРНУТЬСЯ В ГОСТИНИЦУ И ВЫСПАТЬСЯ"
 		elif int(Variables.get_variable("oboyan_act1_done", 0)) == 0:
 			goal_text = "ПРИБЫТИЕ В ОБОЯНЬ — ЗАРЕГИСТРИРОВАТЬСЯ"
 		elif int(Variables.get_variable("oboyan_act2_done", 0)) == 0:
-			goal_text = "ВХОЖДЕНИЕ В ДОВЕРИЕ — БАР «У МИХАЛЫЧА»"
+			goal_text = "БАР «У МИХАЛЫЧА» — ВОЙТИ В ДОВЕРИЕ"
 		elif int(Variables.get_variable("oboyan_act3_done", 0)) == 0:
-			goal_text = "ОПАСНОСТЬ РАСКРЫТИЯ — ПРОВЕРКА ВОЛКОВА"
+			goal_text = "ПРОВЕРКА ВОЛКОВА — НЕ ВЫДАТЬ ПРИКРЫТИЕ"
 		else:
 			goal_text = "ОПЕРАЦИЯ В ОБОЯНИ ЗАВЕРШЕНА"
 
 	if goal_text == "":
-		quest_banner.visible = false
+		_quest_ribbon.visible = false
 		return
 
-	quest_banner.visible = true
-	quest_label.text = "📋 ЦЕЛЬ: " + goal_text
+	_quest_ribbon.visible = true
+	_quest_text_lbl.text = goal_text
 
-	quest_banner.modulate.a = 0.0
+	# Точно измеряем ширину текста через шрифт, чтобы ни один символ не обрезался!
+	var measure_font: Font = _font_bold if _font_bold else _quest_text_lbl.get_theme_font("font")
+	var txt_w := measure_font.get_string_size(goal_text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, 15).x if measure_font else float(goal_text.length()) * 10.5
+	var total_w := clampf(txt_w + 150.0, 420.0, 1080.0)
+	_quest_ribbon.offset_left = -total_w - 24.0
+	_quest_ribbon.offset_right = -24.0
+	_quest_text_lbl.size = Vector2(total_w - 128.0, 50.0)
+	_quest_ribbon_bg.call_deferred("queue_redraw")
+
+	_quest_ribbon.modulate.a = 0.0
 	var tw = create_tween()
-	tw.tween_property(quest_banner, "modulate:a", 1.0, 0.5).set_ease(Tween.EASE_OUT)
+	tw.tween_property(_quest_ribbon, "modulate:a", 1.0, 0.32).set_ease(Tween.EASE_OUT)
+
 
 func _advance_time_action() -> void:
-	var time_idx = Variables.get_variable("current_time")
-	if time_idx < 0 or time_idx > 3: time_idx = 0
-	
+	var time_idx := int(Variables.get_variable("current_time", 0))
+	if time_idx < 0 or time_idx > 3:
+		time_idx = 0
+
 	time_idx += 1
 	if time_idx > 3:
 		time_idx = 0
-		var day = Variables.get_variable("current_day", 1)
+		var day := int(Variables.get_variable("current_day", 1))
 		Variables.add_variable("current_day", day + 1)
-	
+
 	Variables.add_variable("current_time", time_idx)
-	
-	# Action cost
-	var h = int(Variables.get_variable("hunger", 100)) - 20
-	var e = int(Variables.get_variable("energy", 100)) - 20
+
+	var h := int(Variables.get_variable("hunger", 100)) - 20
+	var e := int(Variables.get_variable("energy", 100)) - 20
 	Variables.add_variable("hunger", clamp(h, 0, 100))
 	Variables.add_variable("energy", clamp(e, 0, 100))
-	
+
 	_update_weather_visuals_instant(time_idx)
 	_update_time_hud()
-	_refresh_map()
+	_refresh_map(false)
 	_update_quest_banner()
-	
-	# Если наступила ночь — показать уведомление «Пора домой»
+
 	if time_idx == 3:
 		_show_night_popup()
-	
+
 	if h <= 0 or e <= 0:
 		_handle_exhaustion()
 
-# === REAL-TIME CLOCK TICK (DISABLED) ===
+
 func _on_time_tick() -> void:
 	pass
 
+
 func _show_night_popup() -> void:
-	var popup = PanelContainer.new()
+	var ui_layer = get_node_or_null("UI")
+	var parent_node: Node = ui_layer if ui_layer else self
+
+	var popup := PanelContainer.new()
 	popup.name = "NightPopup"
-	var style = StyleBoxFlat.new()
-	style.bg_color = Color(0.05, 0.05, 0.15, 0.95)
-	style.border_width_left = 4; style.border_width_top = 4
-	style.border_width_right = 4; style.border_width_bottom = 4
-	style.border_color = Color(0.3, 0.3, 0.8)
-	style.content_margin_left = 30; style.content_margin_right = 30
-	style.content_margin_top = 20; style.content_margin_bottom = 20
-	style.corner_radius_top_left = 12; style.corner_radius_top_right = 12
-	style.corner_radius_bottom_left = 12; style.corner_radius_bottom_right = 12
+	var style := StyleBoxFlat.new()
+	style.bg_color = COL_BLACK
+	style.border_width_left = 3; style.border_width_top = 3
+	style.border_width_right = 3; style.border_width_bottom = 3
+	style.border_color = COL_WHITE
+	style.skew = Vector2(0.08, 0.0)
+	style.content_margin_left = 32; style.content_margin_right = 32
+	style.content_margin_top = 18; style.content_margin_bottom = 18
 	popup.add_theme_stylebox_override("panel", style)
-	
-	var vbox = VBoxContainer.new()
-	vbox.add_theme_constant_override("separation", 10)
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 6)
 	vbox.alignment = BoxContainer.ALIGNMENT_CENTER
-	
-	var icon = Label.new()
-	icon.text = "🌙"
-	icon.add_theme_font_size_override("font_size", 40)
-	icon.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	vbox.add_child(icon)
-	
-	var title = Label.new()
+
+	var title := Label.new()
 	title.text = "НАСТУПИЛА НОЧЬ"
-	title.add_theme_font_size_override("font_size", 22)
-	title.add_theme_color_override("font_color", Color(0.8, 0.8, 1.0))
+	_apply_font(title, 26, COL_WHITE)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	vbox.add_child(title)
-	
-	var desc = Label.new()
+
+	var desc := Label.new()
 	var bar_open := (current_location_id == "warsaw_center" \
 		and int(Variables.get_variable("hq_briefed", 0)) == 1 \
 		and int(Variables.get_variable("factory_visit_count", 0)) >= 1 \
 		and int(Variables.get_variable("bar_visited_today", 0)) == 0)
 	if bar_open:
-		desc.text = "Дневные места закрыты. Можно заглянуть в бар «Три Короны» или вернуться домой выспаться."
+		desc.text = "Дневные точки закрыты. Можно заглянуть в бар «Три Короны» или вернуться домой спать."
 	else:
-		desc.text = "Всё закрыто. Возвращайся домой и ложись спать, чтобы начать новый день."
-	desc.add_theme_font_size_override("font_size", 16)
-	desc.add_theme_color_override("font_color", Color(0.6, 0.6, 0.8))
+		desc.text = "Город спит. Возвращайся домой и ложись спать, чтобы начать новый день."
+	desc.add_theme_font_size_override("font_size", 15)
+	desc.add_theme_color_override("font_color", Color(0.82, 0.85, 0.94, 1.0))
 	desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	vbox.add_child(desc)
-	
+
 	popup.add_child(vbox)
 	popup.set_anchors_preset(Control.PRESET_CENTER)
+	popup.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	popup.grow_vertical = Control.GROW_DIRECTION_BOTH
 	popup.z_index = 60
-	add_child(popup)
-	
-	# Анимация: появление → исчезновение через 3 секунды
+	parent_node.add_child(popup)
+
 	popup.modulate.a = 0.0
 	var tw = create_tween()
-	tw.tween_property(popup, "modulate:a", 1.0, 0.5)
+	tw.tween_property(popup, "modulate:a", 1.0, 0.35)
 	tw.tween_interval(3.0)
-	tw.tween_property(popup, "modulate:a", 0.0, 0.5)
+	tw.tween_property(popup, "modulate:a", 0.0, 0.4)
 	tw.tween_callback(popup.queue_free)
 
+
 func _handle_exhaustion() -> void:
-	print("🚨 ОБМОРОК ОТ ИСТОЩЕНИЯ!")
-	# Восстанавливаемся до следующего утра нового дня со сбросом дневных флагов
 	Variables.add_variable("hunger", 55)
 	Variables.add_variable("energy", 60)
-	
-	# Штраф денег (20%)
-	var penalty = int(GameGlobal.player_money * 0.2)
+
+	var penalty := int(GameGlobal.player_money * 0.2)
 	if penalty > 0:
 		GameGlobal.remove_money(penalty, "Обокрали в обмороке")
-	
+
 	Variables.add_variable("current_time", 0)
 	Variables.add_variable("is_night", 0)
 	Variables.add_variable("current_day", int(Variables.get_variable("current_day", 1)) + 1)
 	for flag in ["factory_worked_today", "pizzeria_worked_today", "bar_visited_today", "cafe_visited_today", "casino_played_today", "walked_today", "academy_done_today", "home_activity_done"]:
 		Variables.add_variable(flag, 0)
-	
+
 	if int(Variables.get_variable("accepted_johny", 0)) == 1 and int(Variables.get_variable("warsaw_prologue_done", 0)) == 0:
 		var dl := int(Variables.get_variable("days_left", 1)) - 1
 		Variables.add_variable("days_left", dl)
 		if dl <= 0:
 			scene_requested.emit("res://Story/00_Warsaw/failed_mission.json")
 			return
-	
+
 	_update_weather_visuals_instant(0)
 	_update_time_hud()
 	_refresh_map()
 	_update_quest_banner()
-	
-	# Визуальное уведомление
-	var panel = PanelContainer.new()
-	var style = StyleBoxFlat.new()
-	style.bg_color = Color(0.9, 0.1, 0.1, 0.9)
-	style.border_width_left = 6; style.border_width_top = 6; style.border_width_right = 6; style.border_width_bottom = 6
-	style.border_color = Color.BLACK
+
+	var ui_layer = get_node_or_null("UI")
+	var parent_node: Node = ui_layer if ui_layer else self
+
+	var panel := PanelContainer.new()
+	var style := StyleBoxFlat.new()
+	style.bg_color = COL_CRIMSON
+	style.border_width_left = 4; style.border_width_top = 4
+	style.border_width_right = 4; style.border_width_bottom = 4
+	style.border_color = COL_BLACK
+	style.skew = Vector2(0.08, 0.0)
+	style.content_margin_left = 30; style.content_margin_right = 30
+	style.content_margin_top = 18; style.content_margin_bottom = 18
 	panel.add_theme_stylebox_override("panel", style)
-	
-	var text = Label.new()
-	text.text = "ВЫ ПОТЕРЯЛИ СОЗНАНИЕ ОТ ИСТОЩЕНИЯ.\nПока вы спали на улице, вас обокрали на %s." % GameGlobal.format_money(penalty)
+
+	var text := Label.new()
+	text.text = "ПОТЕРЯ СОЗНАНИЯ ОТ ИСТОЩЕНИЯ\nПока вы спали на улице, вас обокрали на %s." % GameGlobal.format_money(penalty)
 	text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	text.add_theme_font_size_override("font_size", 24)
-	text.add_theme_color_override("font_color", Color.WHITE)
+	_apply_font(text, 20, COL_WHITE)
 	panel.add_child(text)
-	
+
 	panel.set_anchors_preset(Control.PRESET_CENTER)
-	panel.position -= Vector2(300, 100)
-	add_child(panel)
-	
+	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	panel.grow_vertical = Control.GROW_DIRECTION_BOTH
+	panel.z_index = 65
+	parent_node.add_child(panel)
+
 	var tw = create_tween()
 	tw.tween_interval(4.0)
-	tw.tween_property(panel, "modulate:a", 0.0, 1.0)
+	tw.tween_property(panel, "modulate:a", 0.0, 0.7)
 	tw.tween_callback(panel.queue_free)
 
-# Continuous interpolation every frame — no more abrupt transitions!
-const CLOUD_STATES = [
-	Color(1.0, 1.0, 1.0, 0.4),   # 0 Утро: белые, видимые
-	Color(1.0, 1.0, 1.0, 0.0),   # 1 День: полностью прозрачные
-	Color(1.0, 0.7, 0.5, 0.5),   # 2 Вечер: оранжевые, видимые
-	Color(0.4, 0.4, 0.6, 0.3),   # 3 Ночь: тёмно-серые, еле видны
-]
-const LIGHT_STATES = [
-	Color(0.92, 0.88, 0.98),     # Утро
-	Color(1.0, 1.0, 1.0),        # День
-	Color(0.95, 0.65, 0.45),     # Вечер
-	Color(0.35, 0.35, 0.55),     # Ночь — тёмный, но видимый
-]
 
-func _process(_delta: float) -> void:
-	# Обработка системных команд продвижения времени из JSON-сценариев
+func _process(delta: float) -> void:
+	if _map_mat:
+		_map_mat.set_shader_parameter("time_sec", Time.get_ticks_msec() * 0.001)
+
+	# Мягкий живой ход суток на карте: если игрок просто любуется городом,
+	# свет плавно перетекает вперёд каждые 45 сек (Утро → День → Вечер → Ночь, без сжигания дней и статов!)
+	var in_overlay: bool = (get_tree().get_nodes_in_group("ScenePlayer").size() > 0 or has_node("TutorialCanvas") or (has_node("PhoneHUD") and bool(get_node("PhoneHUD").visible)))
+	var cur_t := clampi(int(Variables.get_variable("current_time", 0)), 0, 3)
+	if not in_overlay and cur_t < 3:
+		_cycle_timer += delta
+		# Непрерывное микро-течение света внутри текущей фазы
+		if not (_map_grade_tween and _map_grade_tween.is_valid()):
+			var drift := clampf(_cycle_timer / 48.0, 0.0, 0.85) * 0.25
+			var live_f := clampf(float(cur_t) + drift, 0.0, 3.0)
+			if _map_mat:
+				_map_mat.set_shader_parameter("time_idx_f", live_f)
+			if _night_lanterns:
+				_night_lanterns.set_state(current_location_id, live_f)
+			if _traffic_3d and _traffic_3d.has_method("set_time_of_day"):
+				_traffic_3d.set_time_of_day(live_f)
+		if _cycle_timer >= 48.0:
+			_cycle_timer = 0.0
+			var next_t := cur_t + 1
+			Variables.add_variable("current_time", next_t)
+			Variables.add_variable("is_night", 1 if next_t == 3 else 0)
+			_update_weather_visuals_instant(next_t)
+			_update_time_hud()
+			_refresh_map(false)
+			_update_quest_banner()
+			if next_t == 3:
+				_show_night_popup()
+
 	var passed = Variables.get_variable("system_pass_time", 0)
 	if passed > 0:
 		Variables.add_variable("system_pass_time", 0)
 		for i in range(passed):
 			_advance_time_action()
 
-# Мгновенное обновление визуала погоды (без плавной интерполяции)
-func _update_weather_visuals_instant(time_idx: int) -> void:
-	if time_idx < 0 or time_idx > 3: time_idx = 0
-	
-	var cloud_layer = map_background.get_node_or_null("CloudLayer")
-	if cloud_layer:
-		cloud_layer.modulate = CLOUD_STATES[time_idx]
-	
-	var time_modulate = get_node_or_null("DayNightModulate")
-	if time_modulate:
-		# Плавный переход через tween вместо мгновенного
-		var tw = create_tween()
-		tw.tween_property(time_modulate, "color", LIGHT_STATES[time_idx], 1.5).set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_SINE)
 
-# === BACKGROUND MUSIC (via AudioManager) ===
+func _update_weather_visuals_instant(time_idx: int) -> void:
+	time_idx = clampi(time_idx, 0, 3)
+	_cycle_timer = 0.0
+	if _map_grade_tween and _map_grade_tween.is_valid():
+		_map_grade_tween.kill()
+	var start_f := _map_time_f
+	var end_f := float(time_idx)
+	_map_grade_tween = create_tween()
+	_map_grade_tween.tween_method(func(v: float):
+		_map_time_f = v
+		if _map_mat:
+			_map_mat.set_shader_parameter("time_idx_f", v)
+		if _night_lanterns:
+			_night_lanterns.set_state(current_location_id, v)
+		if _traffic_3d and _traffic_3d.has_method("set_time_of_day"):
+			_traffic_3d.set_time_of_day(v)
+	, start_f, end_f, 2.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+
+# === BACKGROUND MUSIC ===
 const LOCATION_MUSIC = {
 	"warsaw_center": "res://Assets/Audio/Music/WorldMap",
 	"oboyan_center": "res://Assets/Audio/Music/WorldMap",
 }
 
+
 func _start_map_music() -> void:
 	var music_folder = LOCATION_MUSIC.get(current_location_id, "res://Assets/Audio/Music/WorldMap")
-	
-	# Scan folder for first available track
 	var d = DirAccess.open(music_folder)
 	if not d:
 		return
-	
+
 	var tracks: Array[String] = []
 	d.list_dir_begin()
 	var file = d.get_next()
@@ -1265,16 +1738,18 @@ func _start_map_music() -> void:
 				if not tracks.has(full_path):
 					tracks.append(full_path)
 		file = d.get_next()
-	
+
 	if tracks.is_empty():
 		return
-	
+
 	tracks.shuffle()
 	AudioManager.play_bgm(tracks[0], 1.8, -14.5)
 	AudioManager.stop_ambience(1.2)
 
-# === AMBIENT BARKS ===
+
+# === AMBIENT BARKS (PERSONA 5 CUT-OUT BUBBLE) ===
 var _ambient_bark_timer: Timer
+
 
 func _setup_ambient_barks() -> void:
 	_ambient_bark_timer = Timer.new()
@@ -1284,24 +1759,23 @@ func _setup_ambient_barks() -> void:
 	add_child(_ambient_bark_timer)
 	_ambient_bark_timer.start()
 
+
 func _on_ambient_bark_timer_timeout() -> void:
-	# Restart timer with random interval
 	_ambient_bark_timer.wait_time = randf_range(15.0, 30.0)
 	_ambient_bark_timer.start()
-	
-	# Only show bark if not in another scene or tutorial
+
 	if get_tree().get_nodes_in_group("ScenePlayer").size() > 0 or has_node("TutorialCanvas"):
 		return
-		
-	var h = int(Variables.get_variable("hunger", 100))
-	var e = int(Variables.get_variable("energy", 100))
-	var is_night = int(Variables.get_variable("current_time", 0)) == 3
-	var in_oboyan = current_location_id == "oboyan_center"
-	
-	var bark_text = ""
-	var bark_expr = "neutral"
-	
-	var r = randf()
+
+	var h := int(Variables.get_variable("hunger", 100))
+	var e := int(Variables.get_variable("energy", 100))
+	var is_night := int(Variables.get_variable("current_time", 0)) == 3
+	var in_oboyan := current_location_id == "oboyan_center"
+
+	var bark_text := ""
+	var bark_expr := "neutral"
+
+	var r := randf()
 	if h < 30 and r < 0.6:
 		bark_text = "Живот крутит... Надо бы перекусить." if in_oboyan else "Живот крутит... Надо бы перекусить в пиццерии."
 		bark_expr = "sad"
@@ -1348,72 +1822,104 @@ func _on_ambient_bark_timer_timeout() -> void:
 		var choice = generic[randi() % generic.size()]
 		bark_text = choice.t
 		bark_expr = choice.e
-	
+
 	_show_map_bark(bark_text, bark_expr)
 
+
 func _show_map_bark(text: String, expr: String) -> void:
-	# Avoid overlapping barks
 	if has_node("AmbientBark"):
 		get_node("AmbientBark").queue_free()
-		
-	var canvas = CanvasLayer.new()
+
+	var canvas := CanvasLayer.new()
 	canvas.name = "AmbientBark"
 	canvas.layer = 90
 	add_child(canvas)
-	
-	var hbox = HBoxContainer.new()
-	hbox.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	hbox.position = Vector2(-550, -250) # Bottom right corner slightly offset
-	canvas.add_child(hbox)
-	
-	# Bubble
-	var bubble = PanelContainer.new()
-	var style = StyleBoxFlat.new()
-	style.bg_color = Color(0.95, 0.95, 0.95, 0.95)
-	style.border_width_left = 3; style.border_width_top = 3; style.border_width_right = 3; style.border_width_bottom = 3
-	style.border_color = Color(0.1, 0.1, 0.1, 1)
-	style.corner_radius_top_left = 12; style.corner_radius_top_right = 12; style.corner_radius_bottom_left = 12; style.corner_radius_bottom_right = 12
-	style.content_margin_left = 15; style.content_margin_right = 15; style.content_margin_top = 10; style.content_margin_bottom = 10
-	bubble.add_theme_stylebox_override("panel", style)
-	bubble.size_flags_vertical = Control.SIZE_SHRINK_END
-	
-	var lbl = Label.new()
-	lbl.text = text
-	lbl.add_theme_color_override("font_color", Color(0.1, 0.1, 0.1, 1))
-	lbl.add_theme_font_size_override("font_size", 16)
-	lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	lbl.custom_minimum_size = Vector2(200, 0)
-	bubble.add_child(lbl)
-	hbox.add_child(bubble)
-	
-	# Portrait
-	var portrait = TextureRect.new()
+
+	var wrap := Control.new()
+	wrap.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	wrap.offset_left = -492.0
+	wrap.offset_top = -188.0
+	wrap.offset_right = -24.0
+	wrap.offset_bottom = -92.0
+	wrap.rotation_degrees = -1.2
+	wrap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	canvas.add_child(wrap)
+
+	var bg := P5SlantButtonBg.new()
+	bg.size = Vector2(468.0, 92.0)
+	bg.base_col = COL_BLACK
+	bg.trim_col = COL_CRIMSON
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	wrap.add_child(bg)
+
+	# Вырезанный портрет Данилы слева (выпрыгивает вверх из пузыря!)
+	var portrait := TextureRect.new()
+	portrait.position = Vector2(-12.0, -34.0)
+	portrait.size = Vector2(114.0, 122.0)
 	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	portrait.custom_minimum_size = Vector2(160, 160)
-	
+	portrait.stretch_mode = TextureRect.STRETCH_SCALE
+	portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	var sh := Shader.new()
+	sh.code = """
+shader_type canvas_item;
+uniform vec4 outline_col : source_color = vec4(0.97, 0.95, 0.90, 1.0);
+float sa(sampler2D t, vec2 u) {
+	if (u.x < 0.0 || u.x > 1.0 || u.y < 0.0 || u.y > 1.0) return 0.0;
+	return texture(t, u).a;
+}
+void fragment() {
+	if (UV.y > 0.96) discard;
+	vec2 tu = vec2(0.5 + (UV.x - 0.5) * 0.72, UV.y * 0.48);
+	vec4 b = (tu.x >= 0.0 && tu.x <= 1.0 && tu.y >= 0.0 && tu.y <= 1.0) ? texture(TEXTURE, tu) : vec4(0.0);
+	vec2 px = TEXTURE_PIXEL_SIZE * 5.0;
+	float m = max(b.a, max(max(sa(TEXTURE, tu + vec2(px.x, 0.0)), sa(TEXTURE, tu - vec2(px.x, 0.0))),
+		max(sa(TEXTURE, tu + vec2(0.0, px.y)), sa(TEXTURE, tu - vec2(0.0, px.y)))));
+	COLOR = vec4(mix(outline_col.rgb, b.rgb, smoothstep(0.35, 0.65, b.a)), smoothstep(0.25, 0.55, m));
+}
+"""
+	var pmat := ShaderMaterial.new()
+	pmat.shader = sh
+	portrait.material = pmat
+
+	var is_off := int(Variables.get_variable("academy_done", 0)) == 1
 	var expr_paths = {
-		"neutral": "res://Characters/Danila/danila_neutral.png",
-		"sad": "res://Characters/Danila/danila_sad.png",
-		"tired": "res://Characters/Danila/danila_tired_but_happy_factory.png",
-		"thinking": "res://Characters/Danila/danila_thinking.png",
-		"serious": "res://Characters/Danila/danila_serious.png",
-		"worried": "res://Characters/Danila/danila_worried.png",
+		"neutral": "res://Characters/Danila/danila_neutral.png" if is_off else "res://Characters/Danila/danila_casual_neutral.png",
+		"sad": "res://Characters/Danila/danila_casual_sad.png",
+		"tired": "res://Characters/Danila/danila_casual_tired.png",
+		"thinking": "res://Characters/Danila/danila_thinking.png" if is_off else "res://Characters/Danila/danila_casual_thinking.png",
+		"serious": "res://Characters/Danila/danila_serious.png" if is_off else "res://Characters/Danila/danila_casual_serious.png",
+		"worried": "res://Characters/Danila/danila_worried.png" if is_off else "res://Characters/Danila/danila_casual_worried.png",
 		"danila_determined_fabric": "res://Characters/Danila/danila_determined_fabric.png"
 	}
-	var tex_path = expr_paths.get(expr, expr_paths["neutral"])
+	var tex_path: String = expr_paths.get(expr, expr_paths["neutral"])
 	if ResourceLoader.exists(tex_path):
 		portrait.texture = load(tex_path)
-	hbox.add_child(portrait)
-	
-	# Animate bounce/fade
-	hbox.modulate.a = 0.0
-	hbox.position.y += 20
+	wrap.add_child(portrait)
+
+	var who := Label.new()
+	who.text = "ДАНИЛА"
+	who.position = Vector2(106.0, 9.0)
+	who.size = Vector2(180.0, 18.0)
+	_apply_font(who, 12, COL_GOLD)
+	wrap.add_child(who)
+
+	var lbl := Label.new()
+	lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	lbl.position = Vector2(106.0, 28.0)
+	lbl.size = Vector2(336.0, 56.0)
+	lbl.custom_minimum_size = Vector2(336.0, 56.0)
+	lbl.add_theme_color_override("font_color", COL_WHITE)
+	lbl.add_theme_font_size_override("font_size", 14)
+	lbl.text = text
+	wrap.add_child(lbl)
+
+	wrap.modulate.a = 0.0
+	var base_x := wrap.offset_left
+	wrap.offset_left = base_x + 36.0
 	var tw = create_tween()
-	tw.tween_property(hbox, "modulate:a", 1.0, 0.4)
-	tw.parallel().tween_property(hbox, "position:y", hbox.position.y - 20, 0.4).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
-	
-	tw.tween_interval(4.0)
-	
-	tw.tween_property(hbox, "modulate:a", 0.0, 0.3)
+	tw.tween_property(wrap, "modulate:a", 1.0, 0.28)
+	tw.parallel().tween_property(wrap, "offset_left", base_x, 0.30).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
+	tw.tween_interval(4.2)
+	tw.tween_property(wrap, "modulate:a", 0.0, 0.28)
 	tw.tween_callback(canvas.queue_free)
