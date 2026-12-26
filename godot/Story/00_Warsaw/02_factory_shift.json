@@ -63,11 +63,27 @@
 				}
 			},
 			{
+				"name": "camera",
+				"args": [
+					"closeup_left",
+					0.4
+				],
+				"type": "command"
+			},
+			{
 				"character": "danila",
 				"expression": "casual_angry",
 				"text": "Генерал, мне нужна экстренная эвакуация! Обояньская мафия начала тотальную зачистку. Скиньте координаты точки сброса, мне нужен вертолёт или хотя бы перевод средств на поддельные паспорта и поезд до Обояни!",
 				"type": "dialogue",
 				"side": "left"
+			},
+			{
+				"name": "camera",
+				"args": [
+					"closeup_right",
+					0.45
+				],
+				"type": "command"
 			},
 			{
 				"character": "chief",
@@ -97,6 +113,14 @@
 				"side": "right"
 			},
 			{
+				"name": "camera",
+				"args": [
+					"closeup_left",
+					0.45
+				],
+				"type": "command"
+			},
+			{
 				"character": "danila",
 				"expression": "casual_skeptic",
 				"text": "Вы это сейчас серьёзно?! Разведка целой европейской страны предлагает мне спасаться от всемогущей мафии путём переезда прямо в её штаб-квартиру за свой же счёт?! Вы не можете перевести мне гроши на билет?!",
@@ -104,11 +128,27 @@
 				"side": "left"
 			},
 			{
+				"name": "camera",
+				"args": [
+					"closeup_right",
+					0.44
+				],
+				"type": "command"
+			},
+			{
 				"character": "chief",
 				"expression": "chief_smoking",
 				"text": "(По рации) Наш Департамент Финансов уже закрыл налоговый квартал. Настоящие профессионалы выживают абсолютно автономно! Добывай средства сам, меняй внешность и покажи им польскую мету! Конец связи!",
 				"type": "dialogue",
 				"side": "right"
+			},
+			{
+				"name": "camera",
+				"args": [
+					"wide",
+					0.5
+				],
+				"type": "command"
 			},
 			{
 				"character": "danila",
@@ -232,11 +272,27 @@
 				"animation": "enter"
 			},
 			{
+				"name": "camera",
+				"args": [
+					"closeup_right",
+					0.42
+				],
+				"type": "command"
+			},
+			{
 				"character": "boss_of_factory",
 				"expression": "angry",
 				"text": "А ты опоздал на четырнадцать секунд, новичок. За это время три готовые партии могли бы сойти с этого грёбаного конвейера!",
 				"type": "dialogue",
 				"side": "right"
+			},
+			{
+				"name": "camera",
+				"args": [
+					"closeup_left",
+					0.45
+				],
+				"type": "command"
 			},
 			{
 				"character": "danila",
@@ -251,6 +307,14 @@
 				"text": "Считайте, что я позволил турбинам немного остыть. Я Данила. Ваш новый раб... то есть, фасовщик.",
 				"type": "dialogue",
 				"side": "left"
+			},
+			{
+				"name": "camera",
+				"args": [
+					"wide",
+					0.48
+				],
+				"type": "command"
 			},
 			{
 				"character": "",
@@ -344,6 +408,14 @@
 				"text": "О нет! Мы все сгорим в кислотном аду!",
 				"type": "dialogue",
 				"side": "left"
+			},
+			{
+				"name": "camera",
+				"args": [
+					"impact_zoom",
+					0.2
+				],
+				"type": "command"
 			},
 			{
 				"character": "boss_of_factory",
@@ -843,6 +915,14 @@
 						}
 					},
 					{
+						"name": "camera",
+						"args": [
+							"tension",
+							0.55
+						],
+						"type": "command"
+					},
+					{
 						"character": "boss_of_factory",
 						"expression": "angry",
 						"text": "Если ты заберёшь оригинал этого гроссбуха, ваша контора накроет логистику Обломова. Карл поймёт, что на заводе утечка. А знаешь, что он сделает? Он просто закатает в бетон все 50 семей моих рабочих! Весь завод накроется медным тазом!",
@@ -863,6 +943,14 @@
 								"text": "Моральный выбор: Оставить оригинал (Пощада по-быдловски)",
 								"children": [
 									{
+										"name": "camera",
+										"args": [
+											"closeup_left",
+											0.42
+										],
+										"type": "command"
+									},
+									{
 										"character": "danila",
 										"expression": "casual_serious",
 										"text": "(Мысли) Академия учила меня быть идеальной машиной-убийцей. Но генерал Джонни бросается гантелями, а этот суровый мужик реально спасает людей. Какого чёрта, побуду человеком.",
@@ -877,11 +965,27 @@
 										"side": "left"
 									},
 									{
+										"name": "camera",
+										"args": [
+											"closeup_right",
+											0.46
+										],
+										"type": "command"
+									},
+									{
 										"character": "boss_of_factory",
 										"expression": "happy",
 										"text": "Ты гораздо умнее своих кабинетных покровителей. Держи.",
 										"type": "dialogue",
 										"side": "right"
+									},
+									{
+										"name": "camera",
+										"args": [
+											"wide",
+											0.48
+										],
+										"type": "command"
 									},
 									{
 										"character": "",
@@ -914,6 +1018,14 @@
 								"text": "Моральный выбор: Забрать оригинал (Шпионская твердолобость)",
 								"children": [
 									{
+										"name": "camera",
+										"args": [
+											"closeup_left",
+											0.38
+										],
+										"type": "command"
+									},
+									{
 										"character": "danila",
 										"expression": "casual_angry",
 										"text": "Приказы Ордена не обсуждаются! Карл Обломов должен быть уничтожен! Вы и ваши рабочие — лишь сопутствующий урон в сухой шпионской статистике!",
@@ -921,11 +1033,27 @@
 										"side": "left"
 									},
 									{
+										"name": "camera",
+										"args": [
+											"closeup_right",
+											0.45
+										],
+										"type": "command"
+									},
+									{
 										"character": "boss_of_factory",
 										"expression": "sad",
 										"text": "Ты... такой же слепой фанатик, как и весь ваш штаб. Прости, парень, но ты не выйдешь из этого кабинета живым.",
 										"type": "dialogue",
 										"side": "right"
+									},
+									{
+										"name": "camera",
+										"args": [
+											"wide",
+											0.42
+										],
+										"type": "command"
 									},
 									{
 										"character": "",

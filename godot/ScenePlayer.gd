@@ -28,14 +28,270 @@ var _scene_data := {}
 var _cutscene_player: Control = null
 var _minigame_instance: Control = null
 var _cinematic_layer: Control = null
+var _shake_rig: Control = null
+var _stage_rig: Control = null
+var _choice_vignette: ColorRect = null
+var _camera_tween: Tween = null
+var _choice_focus_tween: Tween = null
+var _cam_target_scale: float = 1.0
+var _cam_target_offset: Vector2 = Vector2.ZERO
+var _cam_target_rot: float = 0.0
+var _cam_solo_side: String = ""
 var _current_node_index := 0  # Track current position for save/load
 var _current_background_id := ""  # Track current background for save/load
 var _dialogue_history: Array[Dictionary] = []
+
+const CHOICE_VIGNETTE_SHADER := """
+shader_type canvas_item;
+uniform float strength : hint_range(0.0, 1.0) = 0.0;
+void fragment() {
+	vec2 d = (UV - vec2(0.5)) * vec2(1.08, 1.06);
+	float vig = smoothstep(0.42, 1.02, length(d) * 1.18) * 0.48 * strength;
+	COLOR = vec4(0.02, 0.022, 0.036, vig);
+}
+"""
 
 
 func _ready() -> void:
 	clip_contents = true
 	add_to_group("ScenePlayer")
+	_setup_cinema_stage()
+	resized.connect(_update_stage_pivots)
+
+
+func _setup_cinema_stage() -> void:
+	"""Wraps Background + CharacterDisplayer in a clean stage rig (1.0x stable cozy 2D VN default; subtle safe accents only when scripted)."""
+	var vp := size
+	if vp.x < 100.0 or vp.y < 100.0:
+		vp = Vector2(1920.0, 1080.0)
+
+	_shake_rig = Control.new()
+	_shake_rig.name = "ShakeRig"
+	_shake_rig.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_shake_rig.pivot_offset = vp * 0.5
+	_shake_rig.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_shake_rig)
+	move_child(_shake_rig, 0)
+
+	_stage_rig = Control.new()
+	_stage_rig.name = "StageCameraRig"
+	_stage_rig.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_stage_rig.pivot_offset = vp * 0.5
+	_stage_rig.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_shake_rig.add_child(_stage_rig)
+
+	if _background:
+		_background.reparent(_stage_rig, false)
+		_background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		_background.offset_left = 0.0
+		_background.offset_top = 0.0
+		_background.offset_right = 0.0
+		_background.offset_bottom = 0.0
+		_background.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		_background.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	if _character_displayer:
+		_character_displayer.reparent(_stage_rig, false)
+
+	# Ultra-subtle soft edge vignette used gently during choices (NO intrusive bars!)
+	_choice_vignette = ColorRect.new()
+	_choice_vignette.name = "ChoiceSoftVignette"
+	_choice_vignette.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_choice_vignette.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var vsh := Shader.new()
+	vsh.code = CHOICE_VIGNETTE_SHADER
+	var vmat := ShaderMaterial.new()
+	vmat.shader = vsh
+	vmat.set_shader_parameter("strength", 0.0)
+	_choice_vignette.material = vmat
+	add_child(_choice_vignette)
+	if _text_box:
+		move_child(_choice_vignette, _text_box.get_index())
+
+
+func _update_stage_pivots() -> void:
+	var vp := size
+	if vp.x < 100.0 or vp.y < 100.0:
+		return
+	if _shake_rig:
+		_shake_rig.pivot_offset = vp * 0.5
+	if _stage_rig:
+		_stage_rig.pivot_offset = vp * 0.5
+
+
+func _clamp_camera_offset(zoom: float, raw_offset: Vector2, rot_deg: float) -> Vector2:
+	"""Mathematically guarantees the scaled stage NEVER exposes black edges at any viewport size."""
+	var vp := size
+	if vp.x < 100.0 or vp.y < 100.0:
+		vp = Vector2(1920.0, 1080.0)
+	var half_w := vp.x * 0.5
+	var half_h := vp.y * 0.5
+	var r := absf(deg_to_rad(rot_deg))
+	var rot_margin_x := half_h * sin(r) * zoom + 4.0
+	var rot_margin_y := half_w * sin(r) * zoom + 4.0
+	var max_dx := maxf(0.0, half_w * (zoom - 1.0) - rot_margin_x)
+	var max_dy := maxf(0.0, half_h * (zoom - 1.0) - rot_margin_y)
+	return Vector2(clampf(raw_offset.x, -max_dx, max_dx), clampf(raw_offset.y, -max_dy, max_dy))
+
+
+func _tween_stage_camera(zoom: float, offset: Vector2, rot_deg: float, duration: float, trans: Tween.TransitionType = Tween.TRANS_CUBIC, ease_t: Tween.EaseType = Tween.EASE_OUT) -> void:
+	if not _stage_rig:
+		return
+	_update_stage_pivots()
+	var safe_off := _clamp_camera_offset(zoom, offset, rot_deg)
+	_cam_target_scale = zoom
+	_cam_target_offset = safe_off
+	_cam_target_rot = rot_deg
+	if _camera_tween and _camera_tween.is_valid():
+		_camera_tween.kill()
+	if duration <= 0.01:
+		_stage_rig.scale = Vector2(zoom, zoom)
+		_stage_rig.position = safe_off
+		_stage_rig.rotation_degrees = rot_deg
+		return
+	_camera_tween = create_tween().set_parallel(true)
+	_camera_tween.tween_property(_stage_rig, "scale", Vector2(zoom, zoom), duration).set_trans(trans).set_ease(ease_t)
+	_camera_tween.tween_property(_stage_rig, "position", safe_off, duration).set_trans(trans).set_ease(ease_t)
+	_camera_tween.tween_property(_stage_rig, "rotation_degrees", rot_deg, duration).set_trans(trans).set_ease(ease_t)
+
+
+func _apply_camera_preset(preset: String, duration: float = 0.55) -> void:
+	"""Balanced 2D VN camera direction: silky glance-exchange cross-pans, clean uncropped two-shots, and solo close-ups."""
+	var p := preset.to_lower().strip_edges()
+	var prev_solo := _cam_solo_side
+	match p:
+		"wide", "reset", "normal":
+			_cam_solo_side = ""
+			if _character_displayer and _character_displayer.has_method("set_camera_solo_side"):
+				_character_displayer.set_camera_solo_side("", maxf(duration * 0.65, 0.24), false)
+			_tween_stage_camera(1.0, Vector2.ZERO, 0.0, maxf(duration, 0.0), Tween.TRANS_SINE, Tween.EASE_OUT)
+		"medium", "two_shot":
+			_cam_solo_side = ""
+			if _character_displayer and _character_displayer.has_method("set_camera_solo_side"):
+				_character_displayer.set_camera_solo_side("", maxf(duration * 0.65, 0.24), false)
+			_tween_stage_camera(1.07, Vector2(0.0, 18.0), 0.0, maxf(duration, 0.35), Tween.TRANS_SINE, Tween.EASE_OUT)
+		"lean_left":
+			_cam_solo_side = ""
+			if _character_displayer and _character_displayer.has_method("set_camera_solo_side"):
+				_character_displayer.set_camera_solo_side("", maxf(duration * 0.65, 0.24), false)
+			_tween_stage_camera(1.055, Vector2(26.0, 12.0), -0.18, maxf(duration, 0.38), Tween.TRANS_SINE, Tween.EASE_IN_OUT)
+		"lean_right":
+			_cam_solo_side = ""
+			if _character_displayer and _character_displayer.has_method("set_camera_solo_side"):
+				_character_displayer.set_camera_solo_side("", maxf(duration * 0.65, 0.24), false)
+			_tween_stage_camera(1.055, Vector2(-26.0, 12.0), 0.18, maxf(duration, 0.38), Tween.TRANS_SINE, Tween.EASE_IN_OUT)
+		"tension", "dutch":
+			_cam_solo_side = ""
+			if _character_displayer and _character_displayer.has_method("set_camera_solo_side"):
+				_character_displayer.set_camera_solo_side("", maxf(duration * 0.65, 0.24), false)
+			_tween_stage_camera(1.10, Vector2(0.0, 20.0), -0.55, maxf(duration, 0.45), Tween.TRANS_SINE, Tween.EASE_IN_OUT)
+		"closeup_left", "close_left", "glance_left":
+			var is_cross_pan := (prev_solo == "right")
+			_cam_solo_side = "left"
+			var pan_dur := maxf(duration, 0.44 if is_cross_pan else 0.36)
+			if _character_displayer and _character_displayer.has_method("set_camera_solo_side"):
+				_character_displayer.set_camera_solo_side("left", minf(maxf(pan_dur * 0.62, 0.22), 0.34), is_cross_pan)
+			_tween_stage_camera(
+				1.24, Vector2(210.0, 48.0), -0.4, pan_dur,
+				Tween.TRANS_CUBIC, Tween.EASE_IN_OUT if is_cross_pan else Tween.EASE_OUT
+			)
+		"closeup_right", "close_right", "glance_right":
+			var is_cross_pan := (prev_solo == "left")
+			_cam_solo_side = "right"
+			var pan_dur := maxf(duration, 0.44 if is_cross_pan else 0.36)
+			if _character_displayer and _character_displayer.has_method("set_camera_solo_side"):
+				_character_displayer.set_camera_solo_side("right", minf(maxf(pan_dur * 0.62, 0.22), 0.34), is_cross_pan)
+			_tween_stage_camera(
+				1.24, Vector2(-210.0, 48.0), 0.4, pan_dur,
+				Tween.TRANS_CUBIC, Tween.EASE_IN_OUT if is_cross_pan else Tween.EASE_OUT
+			)
+		"snap_left", "punch_left":
+			# Energetic comedic/dramatic whip-pan onto left speaker with gentle overshoot settle (no teleport or stuck rotation!)
+			var is_cross_l := (prev_solo == "right")
+			_cam_solo_side = "left"
+			if _character_displayer and _character_displayer.has_method("set_camera_solo_side"):
+				_character_displayer.set_camera_solo_side("left", 0.22, is_cross_l)
+			if not _stage_rig:
+				return
+			_update_stage_pivots()
+			var peak_off_l := _clamp_camera_offset(1.28, Vector2(218.0, 54.0), -0.45)
+			var settle_off_l := _clamp_camera_offset(1.24, Vector2(210.0, 48.0), -0.4)
+			_cam_target_scale = 1.24
+			_cam_target_offset = settle_off_l
+			_cam_target_rot = -0.4
+			if _camera_tween and _camera_tween.is_valid():
+				_camera_tween.kill()
+			var whip_dur_l := 0.26 if is_cross_l else 0.18
+			_camera_tween = create_tween()
+			_camera_tween.tween_property(_stage_rig, "scale", Vector2(1.28, 1.28), whip_dur_l).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+			_camera_tween.parallel().tween_property(_stage_rig, "position", peak_off_l, whip_dur_l).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+			_camera_tween.parallel().tween_property(_stage_rig, "rotation_degrees", -0.45, whip_dur_l).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+			_camera_tween.tween_property(_stage_rig, "scale", Vector2(1.24, 1.24), 0.24).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+			_camera_tween.parallel().tween_property(_stage_rig, "position", settle_off_l, 0.24).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+			_camera_tween.parallel().tween_property(_stage_rig, "rotation_degrees", -0.4, 0.24).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+			_trigger_screen_shake(0.24)
+		"snap_right", "punch_right":
+			# Energetic comedic/dramatic whip-pan onto right speaker with gentle overshoot settle (no teleport or stuck rotation!)
+			var is_cross_r := (prev_solo == "left")
+			_cam_solo_side = "right"
+			if _character_displayer and _character_displayer.has_method("set_camera_solo_side"):
+				_character_displayer.set_camera_solo_side("right", 0.22, is_cross_r)
+			if not _stage_rig:
+				return
+			_update_stage_pivots()
+			var peak_off_r := _clamp_camera_offset(1.28, Vector2(-218.0, 54.0), 0.45)
+			var settle_off_r := _clamp_camera_offset(1.24, Vector2(-210.0, 48.0), 0.4)
+			_cam_target_scale = 1.24
+			_cam_target_offset = settle_off_r
+			_cam_target_rot = 0.4
+			if _camera_tween and _camera_tween.is_valid():
+				_camera_tween.kill()
+			var whip_dur_r := 0.26 if is_cross_r else 0.18
+			_camera_tween = create_tween()
+			_camera_tween.tween_property(_stage_rig, "scale", Vector2(1.28, 1.28), whip_dur_r).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+			_camera_tween.parallel().tween_property(_stage_rig, "position", peak_off_r, whip_dur_r).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+			_camera_tween.parallel().tween_property(_stage_rig, "rotation_degrees", 0.45, whip_dur_r).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+			_camera_tween.tween_property(_stage_rig, "scale", Vector2(1.24, 1.24), 0.24).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+			_camera_tween.parallel().tween_property(_stage_rig, "position", settle_off_r, 0.24).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+			_camera_tween.parallel().tween_property(_stage_rig, "rotation_degrees", 0.4, 0.24).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+			_trigger_screen_shake(0.24)
+		"impact_zoom", "punch":
+			# Crisp comedic/dramatic punch that settles smoothly back to current framing!
+			if not _stage_rig:
+				return
+			_update_stage_pivots()
+			var base_s := _cam_target_scale
+			var base_off := _cam_target_offset
+			var base_rot := _cam_target_rot
+			var peak_s := minf(base_s + 0.075, 1.34)
+			var peak_off := _clamp_camera_offset(peak_s, base_off + Vector2(0.0, 12.0), base_rot)
+			if _camera_tween and _camera_tween.is_valid():
+				_camera_tween.kill()
+			_camera_tween = create_tween()
+			_camera_tween.tween_property(_stage_rig, "scale", Vector2(peak_s, peak_s), 0.10).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+			_camera_tween.parallel().tween_property(_stage_rig, "position", peak_off, 0.10).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+			_camera_tween.parallel().tween_property(_stage_rig, "rotation_degrees", base_rot, 0.10).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+			_camera_tween.tween_property(_stage_rig, "scale", Vector2(base_s, base_s), 0.32).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+			_camera_tween.parallel().tween_property(_stage_rig, "position", base_off, 0.32).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+			_trigger_screen_shake(0.30)
+		_:
+			_cam_solo_side = ""
+			if _character_displayer and _character_displayer.has_method("set_camera_solo_side"):
+				_character_displayer.set_camera_solo_side("", 0.24, false)
+			_tween_stage_camera(1.0, Vector2.ZERO, 0.0, maxf(duration, 0.30))
+
+
+func _set_choice_soft_focus(active: bool) -> void:
+	"""Ultra-subtle soft edge focus during choices — preserves 100% cozy 2D VN warmth without bars or cropping."""
+	if _choice_focus_tween and _choice_focus_tween.is_valid():
+		_choice_focus_tween.kill()
+	_choice_focus_tween = create_tween().set_parallel(true)
+	if _choice_vignette and _choice_vignette.material is ShaderMaterial:
+		var mat := _choice_vignette.material as ShaderMaterial
+		_choice_focus_tween.tween_method(func(v: float): mat.set_shader_parameter("strength", v),
+			float(mat.get_shader_parameter("strength")), 0.55 if active else 0.0, 0.34).set_trans(Tween.TRANS_SINE)
+	if _stage_rig and not (_cinematic_layer and _cinematic_layer.visible) and _cam_target_scale <= 1.02:
+		var target_z := 1.022 if active else 1.0
+		_choice_focus_tween.tween_property(_stage_rig, "scale", Vector2(target_z, target_z), 0.42).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 
 
 func get_current_position() -> int:
@@ -167,6 +423,10 @@ func run_scene(start_key: int = 0, restored_background: String = "") -> void:
 
 		if node is SceneTranspiler.BackgroundCommandNode:
 			_apply_background(node.background)
+			_cam_solo_side = ""
+			if _character_displayer and _character_displayer.has_method("set_camera_solo_side"):
+				_character_displayer.set_camera_solo_side("", 0.0, false)
+			_tween_stage_camera(1.0, Vector2.ZERO, 0.0, 0.0)
 
 			# Hide cinematic layer BEFORE running fade_in so old CG never flashes during background fade-in!
 			var screen_black: bool = ($ColorRect and $ColorRect.modulate.a > 0.9)
@@ -196,6 +456,9 @@ func run_scene(start_key: int = 0, restored_background: String = "") -> void:
 				side = node.side
 			var animation: String = node.animation if "animation" in node else ""
 			var expression: String = node.expression if "expression" in node else ""
+			# Safety guard: if the off-focus character starts speaking while camera is still in a solo close-up, smoothly widen back to 2-shot!
+			if _cam_solo_side != "" and side != _cam_solo_side:
+				_apply_camera_preset("wide", 0.40)
 			
 			_character_displayer.display(character, side, expression, animation)
 			if not "line" in node:
@@ -344,16 +607,23 @@ func run_scene(start_key: int = 0, restored_background: String = "") -> void:
 				return
 			key = node.next
 
+		# Dynamic Camera Framing Plan
+		elif node is SceneTranspiler.CameraCommandNode:
+			_apply_camera_preset(node.preset, node.duration)
+			key = node.next
+
 		# Choices.
 		elif node is SceneTranspiler.ChoiceTreeNode:
 			await _ensure_visible()
 			if not is_inside_tree():
 				return
 
+			_set_choice_soft_focus(true)
 			AudioManager.play_event("choice_appear")
 			_text_box.display_choice(node.choices)
 
 			key = await _text_box.choice_made
+			_set_choice_soft_focus(false)
 			if not is_inside_tree():
 				return
 			AudioManager.play_event("choice_select")
@@ -422,7 +692,7 @@ func _trigger_screen_shake(intensity: float = 1.0) -> void:
 	if _cinematic_layer and _cinematic_layer.visible:
 		_cinematic_layer.trigger_impact(intensity)
 		return
-	var target: Control = _background if _background else self
+	var target: Control = _shake_rig if _shake_rig else (_background if _background else self)
 	target.pivot_offset = target.size * 0.5
 	var base_pos := Vector2.ZERO
 	var mag := clampf(14.0 * intensity, 4.0, 32.0)
@@ -615,12 +885,25 @@ func _play_factory_jam_game() -> void:
 
 
 func _play_cinematic(node: SceneTranspiler.CinematicCommandNode) -> void:
-	"""Plays a cinematic CG reveal and camera motion on the Cinematic Layer."""
-	# 1. Instantiate layer if needed (placed above CharacterDisplayer, below TextBox & Fade ColorRect)
+	"""Plays a cinematic CG reveal and camera motion on the Cinematic Layer (or smoothly dissolves it away with 'hide')."""
+	if node.image_path in ["hide", "clear", "none"]:
+		if _cinematic_layer and _cinematic_layer.visible:
+			# Silently restore clean 1.0x wide framing behind the opaque CG before dissolving it out
+			_cam_solo_side = ""
+			if _character_displayer and _character_displayer.has_method("set_camera_solo_side"):
+				_character_displayer.set_camera_solo_side("", 0.0, false)
+			_tween_stage_camera(1.0, Vector2.ZERO, 0.0, 0.0)
+			var out_dur := float(node.effect) if node.effect.is_valid_float() else (node.duration if node.duration > 0.0 else 0.40)
+			await _cinematic_layer.fade_out_and_hide(maxf(out_dur, 0.12))
+		return
+
+	# 1. Instantiate layer if needed (placed above StageRig, below SoftVignette & TextBox)
 	if not _cinematic_layer:
 		_cinematic_layer = CINEMATIC_LAYER_SCENE.instantiate()
 		add_child(_cinematic_layer)
-		if _text_box:
+		if _choice_vignette:
+			move_child(_cinematic_layer, _choice_vignette.get_index())
+		elif _text_box:
 			move_child(_cinematic_layer, _text_box.get_index())
 
 	var is_screen_black: bool = ($ColorRect and $ColorRect.modulate.a > 0.9)
@@ -633,6 +916,8 @@ func _play_cinematic(node: SceneTranspiler.CinematicCommandNode) -> void:
 			if not is_inside_tree():
 				return
 			_text_box.hide()
+		if _text_box.has_method("clear_display"):
+			_text_box.clear_display()
 
 	if not _cinematic_layer.visible:
 		_cinematic_layer.show()
@@ -649,7 +934,14 @@ func _play_cinematic(node: SceneTranspiler.CinematicCommandNode) -> void:
 			var cg_photo_map := {
 				"cg_chief_workout": "photo_chief_workout",
 				"cg_chief_kebab_throw": "photo_chief_kebab",
-				"cg_chief_smoke_portraits": "photo_chief_smoke"
+				"cg_chief_smoke_portraits": "photo_chief_smoke",
+				"cg_academy_dummy_chair": "photo_academy_dummy_chair",
+				"cg_academy_passports_inspect": "photo_academy_passports",
+				"cg_academy_passport_sniff": "photo_academy_sniff",
+				"cg_academy_disguise_yell": "photo_academy_disguise_yell",
+				"cg_academy_disguise_polite": "photo_academy_disguise_polite",
+				"cg_pizzeria_rat_kick": "photo_pizzeria_rat_kick",
+				"cg_hobo_alley_smoke": "photo_hobo_alley_smoke",
 			}
 			for cg_key in cg_photo_map:
 				if cg_key in node.image_path:

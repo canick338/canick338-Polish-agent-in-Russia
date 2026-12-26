@@ -47,6 +47,14 @@
                         "side": "left"
                     },
                     {
+                        "type": "command",
+                        "name": "camera",
+                        "args": [
+                            "closeup_right",
+                            0.4
+                        ]
+                    },
+                    {
                         "type": "dialogue",
                         "character": "erika",
                         "text": "З-замолчи! Кто-нибудь услышит! И вообще, то, что было ночью... это была просто слабость! Стресс! Да, точно, стресс!",
@@ -54,11 +62,27 @@
                         "side": "right"
                     },
                     {
+                        "type": "command",
+                        "name": "camera",
+                        "args": [
+                            "closeup_left",
+                            0.45
+                        ]
+                    },
+                    {
                         "type": "dialogue",
                         "character": "danila",
                         "text": "Как скажешь. Слабость так слабость. Налей мне чего-нибудь, стресс.",
                         "expression": "casual_smirk",
                         "side": "left"
+                    },
+                    {
+                        "type": "command",
+                        "name": "camera",
+                        "args": [
+                            "snap_right",
+                            0.28
+                        ]
                     },
                     {
                         "type": "dialogue",
@@ -72,6 +96,14 @@
                                 0.5
                             ]
                         }
+                    },
+                    {
+                        "type": "command",
+                        "name": "camera",
+                        "args": [
+                            "wide",
+                            0.5
+                        ]
                     },
                     {
                         "type": "dialogue",
@@ -690,6 +722,14 @@
                         "text": "Эрика вдруг протягивает руку. Данила напрягается по привычке, но её пальцы мягко касаются воротника его плаща."
                     },
                     {
+                        "type": "command",
+                        "name": "camera",
+                        "args": [
+                            "lean_right",
+                            0.6
+                        ]
+                    },
+                    {
                         "type": "dialogue",
                         "character": "erika",
                         "text": "У тебя тут... пылинка. Да. Пылинка.",
@@ -732,6 +772,14 @@
                                                 "args": [
                                                     "achievement_first_kiss",
                                                     1
+                                                ]
+                                            },
+                                            {
+                                                "type": "command",
+                                                "name": "camera",
+                                                "args": [
+                                                    "wide",
+                                                    0.6
                                                 ]
                                             },
                                             {
@@ -796,6 +844,14 @@
                                         "text": "Сделать шаг назад",
                                         "children": [
                                             {
+                                                "type": "command",
+                                                "name": "camera",
+                                                "args": [
+                                                    "wide",
+                                                    0.5
+                                                ]
+                                            },
+                                            {
                                                 "type": "dialogue",
                                                 "character": "danila",
                                                 "text": "Спасибо. Я сам справлюсь.",
@@ -835,6 +891,14 @@
                             }
                         ],
                         "else": [
+                            {
+                                "type": "command",
+                                "name": "camera",
+                                "args": [
+                                    "wide",
+                                    0.5
+                                ]
+                            },
                             {
                                 "type": "dialogue",
                                 "character": "danila",
@@ -927,6 +991,14 @@
                                 "text": "Данила, не вставая со стула, молниеносно перехватывает руку рабочего и сдавливает его запястье с нечеловеческой силой. Хруст костей слышен на весь бар."
                             },
                             {
+                                "type": "command",
+                                "name": "camera",
+                                "args": [
+                                    "closeup_left",
+                                    0.36
+                                ]
+                            },
+                            {
                                 "type": "dialogue",
                                 "character": "danila",
                                 "text": "Ты оглох, мусор? Дама сказала, что ты больше не пьёшь.",
@@ -934,11 +1006,27 @@
                                 "side": "left"
                             },
                             {
+                                "type": "command",
+                                "name": "camera",
+                                "args": [
+                                    "closeup_right",
+                                    0.4
+                                ]
+                            },
+                            {
                                 "type": "dialogue",
                                 "character": "worker_1",
                                 "text": "ААА! Пусти! Моя рука! Ты сумасшедший!",
                                 "expression": "fear",
                                 "side": "right"
+                            },
+                            {
+                                "type": "command",
+                                "name": "camera",
+                                "args": [
+                                    "wide",
+                                    0.45
+                                ]
                             },
                             {
                                 "type": "dialogue",
@@ -1353,6 +1441,14 @@
                                                         "side": "right"
                                                     },
                                                     {
+                                                        "type": "command",
+                                                        "name": "camera",
+                                                        "args": [
+                                                            "lean_right",
+                                                            0.5
+                                                        ]
+                                                    },
+                                                    {
                                                         "type": "dialogue",
                                                         "character": "erika",
                                                         "text": "(Наклоняется очень близко, переходя на шёпот) А кто пакует? Правительство! Отвозят их в какую-то 'Академию Разведки', откармливают кебабами и заставляют избивать манекены.",
@@ -1360,11 +1456,27 @@
                                                         "side": "right"
                                                     },
                                                     {
+                                                        "type": "command",
+                                                        "name": "camera",
+                                                        "args": [
+                                                            "closeup_left",
+                                                            0.42
+                                                        ]
+                                                    },
+                                                    {
                                                         "type": "dialogue",
                                                         "character": "danila",
                                                         "text": "Ты слишком близко. Я чувствую запах твоего шампуня.",
                                                         "expression": "casual_surprised",
                                                         "side": "left"
+                                                    },
+                                                    {
+                                                        "type": "command",
+                                                        "name": "camera",
+                                                        "args": [
+                                                            "snap_right",
+                                                            0.28
+                                                        ]
                                                     },
                                                     {
                                                         "type": "dialogue",
@@ -1378,6 +1490,14 @@
                                                                 1.0
                                                             ]
                                                         }
+                                                    },
+                                                    {
+                                                        "type": "command",
+                                                        "name": "camera",
+                                                        "args": [
+                                                            "wide",
+                                                            0.48
+                                                        ]
                                                     },
                                                     {
                                                         "type": "dialogue",

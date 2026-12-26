@@ -149,17 +149,19 @@
                 "type": "dialogue"
             },
             {
+                "args": [
+                    "impact_zoom",
+                    0.2
+                ],
+                "name": "camera",
+                "type": "command"
+            },
+            {
                 "character": "mario",
                 "side": "right",
                 "expression": "fear",
                 "text": "ААА! DIO MIO! Опять этот мутант! МОЙ ПАРМЕЗААААН!",
-                "type": "dialogue",
-                "event": {
-                    "name": "shake_camera",
-                    "args": [
-                        0.55
-                    ]
-                }
+                "type": "dialogue"
             },
             {
                 "options": [
@@ -174,6 +176,21 @@
                                 "type": "dialogue"
                             },
                             {
+                                "args": [
+                                    "res://danilassets/location/PolishSecretOffice/cg_pizzeria_rat_kick.jpg",
+                                    "impact",
+                                    0.55
+                                ],
+                                "name": "cinematic",
+                                "type": "command",
+                                "event": {
+                                    "name": "play_event",
+                                    "args": [
+                                        "chair_smash"
+                                    ]
+                                }
+                            },
+                            {
                                 "character": "",
                                 "text": "Многодневные тренировки до потери пульса в Академии Разведки сработали сами собой. Рефлексы взяли верх над разумом.",
                                 "type": "dialogue"
@@ -181,14 +198,7 @@
                             {
                                 "character": "",
                                 "text": "Данила совершает невероятное сальто с места, в полёте отталкивается от стены и пробивает крысе сокрушительный 'Райдер-Кик' двумя ногами.",
-                                "type": "dialogue",
-                                "event": {
-                                    "name": "shake_and_play_event",
-                                    "args": [
-                                        0.7,
-                                        "chair_smash"
-                                    ]
-                                }
+                                "type": "dialogue"
                             },
                             {
                                 "character": "",
@@ -206,6 +216,14 @@
                 "expression": "surprised",
                 "text": "Мамма миа... Я никогда не видел ничего подобного со времён финального матча Чемпионата Мира 2006 года! Какая грация! Какая беспощадность!",
                 "type": "dialogue"
+            },
+            {
+                "args": [
+                    "hide",
+                    0.45
+                ],
+                "name": "cinematic",
+                "type": "command"
             },
             {
                 "character": "mario",
@@ -233,6 +251,14 @@
                 "type": "dialogue"
             },
             {
+                "args": [
+                    "closeup_right",
+                    0.5
+                ],
+                "name": "camera",
+                "type": "command"
+            },
+            {
                 "character": "mario",
                 "side": "right",
                 "expression": "serious",
@@ -240,10 +266,26 @@
                 "type": "dialogue"
             },
             {
+                "args": [
+                    "closeup_left",
+                    0.35
+                ],
+                "name": "camera",
+                "type": "command"
+            },
+            {
                 "character": "danila",
                 "expression": "casual_surprised",
                 "text": "(Мысли) 'Крыса'. Шпион. Перебежчик. Доносчик.",
                 "type": "dialogue"
+            },
+            {
+                "args": [
+                    "wide",
+                    0.5
+                ],
+                "name": "camera",
+                "type": "command"
             },
             {
                 "character": "danila",
@@ -374,10 +416,27 @@
                 }
             },
             {
+                "args": [
+                    "closeup_left",
+                    0.38
+                ],
+                "name": "camera",
+                "type": "command"
+            },
+            {
                 "character": "danila",
+                "side": "left",
                 "expression": "casual_surprised",
                 "text": "Шеф Марио! Я поймал вашу 'крысу'! Я прижал его к стене, ещё пара минут физического давления, и он сдаст весь свой синдикат!",
                 "type": "dialogue"
+            },
+            {
+                "args": [
+                    "snap_right",
+                    0.28
+                ],
+                "name": "camera",
+                "type": "command"
             },
             {
                 "character": "mario",
@@ -400,15 +459,40 @@
                 "type": "dialogue"
             },
             {
+                "args": [
+                    "wide",
+                    0.48
+                ],
+                "name": "camera",
+                "type": "command"
+            },
+            {
                 "character": "",
                 "text": "Данила медленно опускает взгляд. Прямо у его кроссовок, совершенно не обращая внимания на крики, сидит толстая серая крыса и нагло жуёт горсть муки из прокусанного мешка.",
                 "type": "dialogue"
             },
             {
+                "args": [
+                    "closeup_left",
+                    0.36
+                ],
+                "name": "camera",
+                "type": "command"
+            },
+            {
                 "character": "danila",
+                "side": "left",
                 "expression": "casual_awkward",
                 "text": "...Оу.",
                 "type": "dialogue"
+            },
+            {
+                "args": [
+                    "wide",
+                    0.45
+                ],
+                "name": "camera",
+                "type": "command"
             },
             {
                 "character": "danila",

@@ -220,6 +220,19 @@ class CinematicCommandNode:
 		self.duration = 0.0
 
 
+## Node type for dynamic VN stage camera framing plans (wide, medium, closeup_left/right, tension, impact_zoom, establishing)
+class CameraCommandNode:
+	extends BaseNode
+
+	var preset: String
+	var duration: float
+
+	func _init(_next: int, _preset: String = "wide", _duration: float = 0.55) -> void:
+		super(_next)
+		self.preset = _preset
+		self.duration = _duration
+
+
 ## Node type for screen/camera shake command
 class ShakeCommandNode:
 	extends BaseNode

@@ -325,6 +325,22 @@ func advance_dialogue() -> void:
 		_tween.custom_step(1000.0)
 
 
+func clear_display() -> void:
+	"""Clears stale speaker name and dialogue text before fading the box back in after a CG reveal."""
+	_auto_timer.stop()
+	if _tween and _tween.is_valid():
+		_tween.kill()
+	if _name_label:
+		_name_label.text = ""
+	if _name_background:
+		_name_background.hide()
+	if _rich_text_label:
+		_rich_text_label.text = ""
+		_rich_text_label.visible_characters = 0
+	if _blinking_arrow:
+		_blinking_arrow.hide()
+
+
 func display(_text: String, character_name := "", speed := -1.0, character_id := "") -> String:
 	_is_showing_choice = false
 	_auto_timer.stop()

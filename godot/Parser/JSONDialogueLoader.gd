@@ -282,7 +282,7 @@ func _create_command_node(next_idx: int, data: Dictionary) -> SceneTranspiler.Ba
 				return null
 
 			var image_path = str(_clean_value(args[0]))
-			if not image_path.begins_with("res://"):
+			if image_path not in ["hide", "clear", "none"] and not image_path.begins_with("res://"):
 				if not "/" in image_path:
 					image_path = "res://Story/CG/" + image_path
 
@@ -292,6 +292,11 @@ func _create_command_node(next_idx: int, data: Dictionary) -> SceneTranspiler.Ba
 			if args.size() > 2:
 				node.duration = float(args[2])
 			return node
+
+		"camera":
+			var preset = str(_clean_value(args[0])) if args.size() > 0 else "wide"
+			var cam_dur = float(args[1]) if args.size() > 1 else 0.55
+			return SceneTranspiler.CameraCommandNode.new(next_idx, preset, cam_dur)
 
 		_:
 			push_warning("Unknown command: " + cmd_name)

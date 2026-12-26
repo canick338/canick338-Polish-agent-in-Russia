@@ -133,6 +133,14 @@
         ]
     },
     {
+        "args": [
+            "medium",
+            0.55
+        ],
+        "name": "camera",
+        "type": "command"
+    },
+    {
         "character": "chief",
         "side": "right",
         "expression": "chief_serious_dark",
@@ -265,6 +273,14 @@
         "type": "choice"
     },
     {
+        "args": [
+            "closeup_right",
+            0.38
+        ],
+        "name": "camera",
+        "type": "command"
+    },
+    {
         "character": "chief",
         "side": "right",
         "expression": "chief_furious",
@@ -278,16 +294,34 @@
         }
     },
     {
+        "args": [
+            "closeup_left",
+            0.45
+        ],
+        "name": "camera",
+        "type": "command"
+    },
+    {
         "character": "danila",
+        "side": "left",
         "expression": "surprised",
         "text": "(Мысли) Это он сейчас серьёзно? Он реально злится на то, какой напиток предпочитает криминальный авторитет?",
         "type": "dialogue"
     },
     {
         "character": "danila",
+        "side": "left",
         "expression": "neutral",
         "text": "Чай? Вопиющее преступление против государства, сэр. В чём заключается моя миссия?",
         "type": "dialogue"
+    },
+    {
+        "args": [
+            "wide",
+            0.48
+        ],
+        "name": "camera",
+        "type": "command"
     },
     {
         "character": "chief",
@@ -322,6 +356,14 @@
         }
     },
     {
+        "args": [
+            "closeup_right",
+            0.42
+        ],
+        "name": "camera",
+        "type": "command"
+    },
+    {
         "character": "chief",
         "side": "right",
         "expression": "chief_flag_phone",
@@ -329,10 +371,27 @@
         "type": "dialogue"
     },
     {
+        "args": [
+            "closeup_left",
+            0.45
+        ],
+        "name": "camera",
+        "type": "command"
+    },
+    {
         "character": "danila",
+        "side": "left",
         "expression": "surprised",
         "text": "Подождите... Я же вижу логотип Huawei на задней крышке. И... это что, наклейка 'Скидка на Пиво 50% в Бедронке'?",
         "type": "dialogue"
+    },
+    {
+        "args": [
+            "snap_right",
+            0.28
+        ],
+        "name": "camera",
+        "type": "command"
     },
     {
         "character": "chief",
@@ -342,7 +401,16 @@
         "type": "dialogue"
     },
     {
+        "args": [
+            "wide",
+            0.48
+        ],
+        "name": "camera",
+        "type": "command"
+    },
+    {
         "character": "danila",
+        "side": "left",
         "expression": "tired",
         "text": "(Мысли) Спорить бесполезно. Видимо, у них просто нет денег на нормальные гаджеты, как в фильмах про Джеймса Бонда.",
         "type": "dialogue"
@@ -373,10 +441,27 @@
                 "text": "Спросить о финансировании миссии (Попросить денег)",
                 "children": [
                     {
+                        "args": [
+                            "closeup_left",
+                            0.38
+                        ],
+                        "name": "camera",
+                        "type": "command"
+                    },
+                    {
                         "character": "danila",
+                        "side": "left",
                         "expression": "neutral",
                         "text": "Понял вас, Генерал. Так... где мои 60 злотых на командировочные расходы?",
                         "type": "dialogue"
+                    },
+                    {
+                        "args": [
+                            "snap_right",
+                            0.28
+                        ],
+                        "name": "camera",
+                        "type": "command"
                     },
                     {
                         "character": "chief",
@@ -391,6 +476,14 @@
                         "expression": "chief_furious",
                         "text": "У нас жесточайше урезали бюджет! Все деньги ушли на этот массажный кабинет в подвале штаба и на закупку тренировочных кебабов для курсантов!",
                         "type": "dialogue"
+                    },
+                    {
+                        "args": [
+                            "wide",
+                            0.48
+                        ],
+                        "name": "camera",
+                        "type": "command"
                     }
                 ]
             },
@@ -437,10 +530,27 @@
         "type": "dialogue"
     },
     {
+        "args": [
+            "closeup_left",
+            0.4
+        ],
+        "name": "camera",
+        "type": "command"
+    },
+    {
         "character": "danila",
+        "side": "left",
         "expression": "sad",
         "text": "То есть... Моя супер-секретная шпионская миссия, ради которой я рисковал жизнью на тренировках, — это буквально пойти работать фасовщиком варенья за копейки?",
         "type": "dialogue"
+    },
+    {
+        "args": [
+            "closeup_right",
+            0.45
+        ],
+        "name": "camera",
+        "type": "command"
     },
     {
         "character": "chief",
@@ -448,6 +558,14 @@
         "expression": "chief_pointing_smile",
         "text": "Именно! Гениально, правда? Я же говорю, мы лучшие стратеги в Европе! А если не хватит денег с завода — найди подработку. Пиццу разноси, бутылки сдавай. Мне плевать.",
         "type": "dialogue"
+    },
+    {
+        "args": [
+            "tension",
+            0.5
+        ],
+        "name": "camera",
+        "type": "command"
     },
     {
         "character": "chief",
@@ -464,6 +582,14 @@
                 "intro_bass_drop"
             ]
         }
+    },
+    {
+        "args": [
+            "wide",
+            0.5
+        ],
+        "name": "camera",
+        "type": "command"
     },
     {
         "character": "chief",

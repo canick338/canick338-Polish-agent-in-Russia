@@ -236,6 +236,48 @@ const GALLERY_DATABASE = {
 		"texture_path": "res://danilassets/location/PolishSecretOffice/cg_chief_smoke_portraits.jpg",
 		"category": "Персонажи"
 	},
+	"photo_academy_dummy_chair": {
+		"title": "Шпионский Узник 3000",
+		"description": "Радикальный метод допроса манекена железным стулом. Генерал Джонни в восторге.",
+		"texture_path": "res://danilassets/location/PolishSecretOffice/cg_academy_dummy_chair.jpg",
+		"category": "Задание"
+	},
+	"photo_academy_passports": {
+		"title": "Глаз-алмаз",
+		"description": "Шесть паспортов, одна подделка и тридцать секунд под лампой тира.",
+		"texture_path": "res://danilassets/location/PolishSecretOffice/cg_academy_passports_inspect.jpg",
+		"category": "Задание"
+	},
+	"photo_academy_sniff": {
+		"title": "Метод нюхача",
+		"description": "Нестандартная экспертиза типографской краски. Генерал не был к этому готов.",
+		"texture_path": "res://danilassets/location/PolishSecretOffice/cg_academy_passport_sniff.jpg",
+		"category": "Персонажи"
+	},
+	"photo_academy_disguise_yell": {
+		"title": "Пожарная инспекция!",
+		"description": "Социальная инженерия на максимальной громкости: паника растворяет критическое мышление.",
+		"texture_path": "res://danilassets/location/PolishSecretOffice/cg_academy_disguise_yell.jpg",
+		"category": "Задание"
+	},
+	"photo_academy_disguise_polite": {
+		"title": "Павел Новицкий, проверка",
+		"description": "Вежливый тон, планшет в руках и спокойный взгляд — классика тихого проникновения.",
+		"texture_path": "res://danilassets/location/PolishSecretOffice/cg_academy_disguise_polite.jpg",
+		"category": "Задание"
+	},
+	"photo_pizzeria_rat_kick": {
+		"title": "За пармезан и двор!",
+		"description": "Сокрушительный Райдер-Кик варшавской крысе-мутанту на глазах потрясённого шефа Марио.",
+		"texture_path": "res://danilassets/location/PolishSecretOffice/cg_pizzeria_rat_kick.jpg",
+		"category": "Персонажи"
+	},
+	"photo_hobo_alley_smoke": {
+		"title": "Огонёк под аркой",
+		"description": "Последняя сигарета под варшавским дождём — и первый взгляд в глаза человека, знающего слишком много.",
+		"texture_path": "res://danilassets/location/PolishSecretOffice/cg_hobo_alley_smoke.jpg",
+		"category": "Варшава"
+	},
 	"test_warsaw_1": {
 		"title": "Данила обедает",
 		"description": "Обед во время тяжёлой смены. Кебаб — лучшее изобретение человечества.",

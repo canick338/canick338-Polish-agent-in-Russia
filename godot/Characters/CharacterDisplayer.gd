@@ -44,6 +44,8 @@ var _left_current_scale: Vector2
 var _right_current_scale: Vector2
 var _left_focus_scale_mult: float = 1.0
 var _right_focus_scale_mult: float = 1.0
+var _camera_solo_side: String = ""
+var _solo_fade_tween: Tween = null
 
 ## Tween'ы для эффектов (массив для хранения всех tween'ов)
 var _left_idle_tweens: Array[Tween] = []
@@ -111,6 +113,13 @@ func clear_characters() -> void:
 	_last_speaking_side = ""
 	_left_focus_scale_mult = 1.0
 	_right_focus_scale_mult = 1.0
+	_camera_solo_side = ""
+	if _solo_fade_tween and _solo_fade_tween.is_valid():
+		_solo_fade_tween.kill()
+	if _left_sprite:
+		_left_sprite.modulate.a = 1.0
+	if _right_sprite:
+		_right_sprite.modulate.a = 1.0
 	_stop_idle_effects(SIDE_LEFT)
 	_stop_idle_effects(SIDE_RIGHT)
 
@@ -192,6 +201,9 @@ func display(character: Character, side: String = SIDE_LEFT, expression := "", a
 
 			sprite.texture = texture
 			sprite.show()
+			# Safety guard: if a character speaks while hidden by a solo close-up on the opposite side, restore visibility!
+			if _camera_solo_side != "" and _camera_solo_side != side:
+				set_camera_solo_side("", 0.22)
 			# ВАЖНО: Не скрываем другой спрайт - он должен оставаться видимым!
 
 			var speaker_changed := (_last_speaking_side != side)
@@ -291,8 +303,44 @@ func _highlight_speaking_side(active_side: String, tween_active_scale: bool = tr
 		_focus_tween.tween_property(other_sprite, "scale", _get_settled_scale(other_side), 0.32).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_SINE)
 
 
+func set_camera_solo_side(solo_side: String, duration: float = 0.26, cross_pan: bool = false) -> void:
+	"""Smoothly hides the opposite character during a tight solo close-up so no half-sliced face sits on the screen border.
+	When cross_pan is true (shot-reverse-shot glance exchange), fades the outgoing speaker slightly faster and brings the incoming speaker in cleanly mid-sweep."""
+	_camera_solo_side = solo_side
+	if _solo_fade_tween and _solo_fade_tween.is_valid():
+		_solo_fade_tween.kill()
+	var left_a := 0.0 if solo_side == SIDE_RIGHT else 1.0
+	var right_a := 0.0 if solo_side == SIDE_LEFT else 1.0
+	if duration <= 0.01:
+		if _left_sprite and _left_sprite.visible:
+			_left_sprite.modulate.a = left_a
+		if _right_sprite and _right_sprite.visible:
+			_right_sprite.modulate.a = right_a
+		return
+	_solo_fade_tween = create_tween().set_parallel(true)
+	if cross_pan and solo_side != "":
+		var out_dur := maxf(duration * 0.48, 0.11)
+		var in_dur := maxf(duration * 0.68, 0.16)
+		var in_delay := 0.05
+		if _left_sprite and _left_sprite.visible:
+			if left_a < 0.5:
+				_solo_fade_tween.tween_property(_left_sprite, "modulate:a", 0.0, out_dur).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+			else:
+				_solo_fade_tween.tween_property(_left_sprite, "modulate:a", 1.0, in_dur).set_delay(in_delay).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		if _right_sprite and _right_sprite.visible:
+			if right_a < 0.5:
+				_solo_fade_tween.tween_property(_right_sprite, "modulate:a", 0.0, out_dur).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+			else:
+				_solo_fade_tween.tween_property(_right_sprite, "modulate:a", 1.0, in_dur).set_delay(in_delay).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	else:
+		if _left_sprite and _left_sprite.visible:
+			_solo_fade_tween.tween_property(_left_sprite, "modulate:a", left_a, duration).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		if _right_sprite and _right_sprite.visible:
+			_solo_fade_tween.tween_property(_right_sprite, "modulate:a", right_a, duration).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+
+
 func set_narrator_focus() -> void:
-	"""Выравнивает обоих видимых персонажей, когда говорит рассказчик, чтобы никто не зависал затемнённым."""
+	"""Выравнивает обоих видимых персонажей, когда говорит рассказчик, чтобы никто не зависал затемнённым (не ломая активный solo close-up)."""
 	_last_speaking_side = ""
 	_left_focus_scale_mult = 1.0
 	_right_focus_scale_mult = 1.0
@@ -766,3 +814,10 @@ func hide_all() -> void:
 	_last_speaking_side = ""
 	_left_focus_scale_mult = 1.0
 	_right_focus_scale_mult = 1.0
+	_camera_solo_side = ""
+	if _solo_fade_tween and _solo_fade_tween.is_valid():
+		_solo_fade_tween.kill()
+	if _left_sprite:
+		_left_sprite.modulate.a = 1.0
+	if _right_sprite:
+		_right_sprite.modulate.a = 1.0

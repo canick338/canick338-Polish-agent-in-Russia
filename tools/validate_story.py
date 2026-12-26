@@ -48,6 +48,7 @@ VALID_COMMANDS = {
     "shake",
     "wait",
     "cinematic",
+    "camera",
 }
 
 VALID_MINIGAMES = {
@@ -342,7 +343,7 @@ def main() -> int:
                                 errors.append(f"{rel}: missing cutscene '{vp}'")
                     elif name == "cinematic":
                         ip = str(args[0]) if args else ""
-                        if ip:
+                        if ip and ip not in ("hide", "clear", "none"):
                             if not ip.startswith("res://") and "/" not in ip:
                                 ip = "res://Story/CG/" + ip
                             if not res_exists(ip):

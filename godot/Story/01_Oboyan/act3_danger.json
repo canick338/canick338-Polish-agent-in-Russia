@@ -38,13 +38,23 @@
 		"type": "dialogue"
 	},
 	{
+		"args": [
+			"impact_zoom",
+			0.25
+		],
+		"name": "camera",
+		"type": "command"
+	},
+	{
 		"character": "volkov",
+		"side": "right",
 		"text": "Майор Волков, ФСБ. Откройте, пожалуйста.",
 		"translation_key": "ACT3_DANGER_9555c0cd",
 		"type": "dialogue"
 	},
 	{
 		"character": "marek",
+		"side": "left",
 		"text": "(Чёрт! ФСБ!)",
 		"translation_key": "ACT3_DANGER_b65f82a3",
 		"type": "dialogue"
@@ -107,18 +117,21 @@
 	},
 	{
 		"character": "volkov",
+		"side": "right",
 		"text": "Добрый день, господин Ковальски.",
 		"translation_key": "ACT3_DANGER_e1607cd1",
 		"type": "dialogue"
 	},
 	{
 		"character": "volkov",
+		"side": "right",
 		"text": "Проверка документов у иностранных граждан. Обычная процедура.",
 		"translation_key": "ACT3_DANGER_dc5ddc00",
 		"type": "dialogue"
 	},
 	{
 		"character": "marek",
+		"side": "left",
 		"text": "Конечно, вот мой паспорт.",
 		"translation_key": "ACT3_DANGER_07f3b67c",
 		"type": "dialogue"
@@ -130,13 +143,23 @@
 		"type": "dialogue"
 	},
 	{
+		"args": [
+			"tension",
+			0.55
+		],
+		"name": "camera",
+		"type": "command"
+	},
+	{
 		"character": "volkov",
+		"side": "right",
 		"text": "Польский бизнесмен... Интересно.",
 		"translation_key": "ACT3_DANGER_fb275640",
 		"type": "dialogue"
 	},
 	{
 		"character": "volkov",
+		"side": "right",
 		"text": "И что вас привело в наш маленький город?",
 		"translation_key": "ACT3_DANGER_c54918ff",
 		"type": "dialogue"
@@ -147,18 +170,21 @@
 				"children": [
 					{
 						"character": "marek",
+						"side": "left",
 						"mood": "neutral",
 						"text": "Я изучаю возможности для инвестиций в российские регионы.",
 						"type": "dialogue"
 					},
 					{
 						"character": "marek",
+						"side": "left",
 						"mood": "happy",
 						"text": "Обоянь показалась перспективной из-за местного производства.",
 						"type": "dialogue"
 					},
 					{
 						"character": "volkov",
+						"side": "right",
 						"mood": "suspicious",
 						"text": "Перспективной? Обоянь?",
 						"type": "dialogue"
@@ -178,12 +204,14 @@
 				"children": [
 					{
 						"character": "marek",
+						"side": "left",
 						"mood": "neutral",
 						"text": "Деловая поездка. Изучаю регион.",
 						"type": "dialogue"
 					},
 					{
 						"character": "volkov",
+						"side": "right",
 						"mood": "neutral",
 						"text": "Понятно.",
 						"type": "dialogue"
@@ -203,12 +231,14 @@
 				"children": [
 					{
 						"character": "marek",
+						"side": "left",
 						"mood": "happy",
 						"text": "Устал от больших городов. Решил посмотреть провинцию.",
 						"type": "dialogue"
 					},
 					{
 						"character": "volkov",
+						"side": "right",
 						"mood": "suspicious",
 						"text": "Странный выбор для бизнесмена...",
 						"type": "dialogue"
@@ -229,6 +259,7 @@
 	},
 	{
 		"character": "volkov",
+		"side": "right",
 		"text": "С кем вы здесь уже познакомились?",
 		"translation_key": "ACT3_DANGER_4cd757df",
 		"type": "dialogue"
@@ -239,12 +270,14 @@
 				"children": [
 					{
 						"character": "marek",
+						"side": "left",
 						"mood": "neutral",
 						"text": "С Анной из администрации, с Димой в баре...",
 						"type": "dialogue"
 					},
 					{
 						"character": "volkov",
+						"side": "right",
 						"mood": "neutral",
 						"text": "Понятно. Быстро осваиваетесь.",
 						"type": "dialogue"
@@ -264,12 +297,14 @@
 				"children": [
 					{
 						"character": "marek",
+						"side": "left",
 						"mood": "neutral",
 						"text": "Пока ни с кем особо. Только приехал.",
 						"type": "dialogue"
 					},
 					{
 						"character": "volkov",
+						"side": "right",
 						"mood": "suspicious",
 						"text": "Странно... Мне сказали что вас видели в баре...",
 						"type": "dialogue"
@@ -289,12 +324,14 @@
 				"children": [
 					{
 						"character": "marek",
+						"side": "left",
 						"mood": "neutral",
 						"text": "Только в администрации регистрировался.",
 						"type": "dialogue"
 					},
 					{
 						"character": "volkov",
+						"side": "right",
 						"mood": "neutral",
 						"text": "Хорошо.",
 						"type": "dialogue"
@@ -306,13 +343,23 @@
 		"type": "choice"
 	},
 	{
+		"args": [
+			"closeup_right",
+			0.44
+		],
+		"name": "camera",
+		"type": "command"
+	},
+	{
 		"character": "volkov",
+		"side": "right",
 		"text": "Господин Ковальски, у меня к вам личный вопрос...",
 		"translation_key": "ACT3_DANGER_3336d932",
 		"type": "dialogue"
 	},
 	{
 		"character": "volkov",
+		"side": "right",
 		"text": "Вы не задавали много вопросов о заводе?",
 		"translation_key": "ACT3_DANGER_8b8a0756",
 		"type": "dialogue"
@@ -322,13 +369,31 @@
 			{
 				"children": [
 					{
+						"args": [
+							"closeup_left",
+							0.44
+						],
+						"name": "camera",
+						"type": "command"
+					},
+					{
 						"character": "marek",
+						"side": "left",
 						"mood": "neutral",
 						"text": "Нет, почему вы спрашиваете?",
 						"type": "dialogue"
 					},
 					{
+						"args": [
+							"closeup_right",
+							0.44
+						],
+						"name": "camera",
+						"type": "command"
+					},
+					{
 						"character": "volkov",
+						"side": "right",
 						"mood": "suspicious",
 						"text": "Просто проверяю. Это стратегический объект.",
 						"type": "dialogue"
@@ -347,13 +412,31 @@
 			{
 				"children": [
 					{
+						"args": [
+							"closeup_left",
+							0.44
+						],
+						"name": "camera",
+						"type": "command"
+					},
+					{
 						"character": "marek",
+						"side": "left",
 						"mood": "neutral",
 						"text": "Интересовался, как бизнесмен. Хотел узнать о местной промышленности.",
 						"type": "dialogue"
 					},
 					{
+						"args": [
+							"closeup_right",
+							0.44
+						],
+						"name": "camera",
+						"type": "command"
+					},
+					{
 						"character": "volkov",
+						"side": "right",
 						"mood": "serious",
 						"text": "Понятно. Но знайте - завод под особым контролем.",
 						"type": "dialogue"
@@ -372,13 +455,31 @@
 			{
 				"children": [
 					{
+						"args": [
+							"closeup_left",
+							0.44
+						],
+						"name": "camera",
+						"type": "command"
+					},
+					{
 						"character": "marek",
+						"side": "left",
 						"mood": "confused",
 						"text": "А что не так? Я просто бизнесмен.",
 						"type": "dialogue"
 					},
 					{
+						"args": [
+							"closeup_right",
+							0.44
+						],
+						"name": "camera",
+						"type": "command"
+					},
+					{
 						"character": "volkov",
+						"side": "right",
 						"mood": "neutral",
 						"text": "Ничего не так. Просто предупреждаю.",
 						"type": "dialogue"
@@ -398,13 +499,23 @@
 		"type": "choice"
 	},
 	{
+		"args": [
+			"wide",
+			0.5
+		],
+		"name": "camera",
+		"type": "command"
+	},
+	{
 		"character": "volkov",
+		"side": "right",
 		"text": "Что ж, спасибо за ответы. Документы в порядке.",
 		"translation_key": "ACT3_DANGER_44983841",
 		"type": "dialogue"
 	},
 	{
 		"character": "volkov",
+		"side": "right",
 		"text": "Приятного пребывания в Обояни, господин Ковальски.",
 		"translation_key": "ACT3_DANGER_089fd877",
 		"type": "dialogue"

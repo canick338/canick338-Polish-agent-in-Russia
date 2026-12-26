@@ -239,11 +239,27 @@
                                         "type": "dialogue"
                                     },
                                     {
+                                        "args": [
+                                            "closeup_right",
+                                            0.4
+                                        ],
+                                        "name": "camera",
+                                        "type": "command"
+                                    },
+                                    {
                                         "character": "jew",
                                         "side": "right",
                                         "expression": "neutral",
                                         "text": "Эй, Агент Ноль...",
                                         "type": "dialogue"
+                                    },
+                                    {
+                                        "args": [
+                                            "closeup_left",
+                                            0.28
+                                        ],
+                                        "name": "camera",
+                                        "type": "command"
                                     },
                                     {
                                         "character": "",
@@ -255,6 +271,14 @@
                                         "expression": "casual_worried",
                                         "text": "Что?! Как вы меня назвали?! Откуда вы знаете мой секретный позывной?!",
                                         "type": "dialogue"
+                                    },
+                                    {
+                                        "args": [
+                                            "wide",
+                                            0.45
+                                        ],
+                                        "name": "camera",
+                                        "type": "command"
                                     },
                                     {
                                         "character": "jew",

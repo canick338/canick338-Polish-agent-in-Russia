@@ -15,7 +15,9 @@ const VO_DIR := "res://Assets/Audio/VO/Intro/"
 
 const TEX_BOARD := "res://Assets/Textures/Intro/intro_01_board.jpg"
 const TEX_ORIGIN := "res://Assets/Textures/Intro/intro_02_origin.jpg"
-const TEX_EVIDENCE := "res://Assets/Textures/Intro/intro_03_evidence.jpg"
+const TEX_EP1_YARD := "res://Assets/Textures/Intro/intro_03a_yard.jpg"
+const TEX_EP2_CANTEEN := "res://Assets/Textures/Intro/intro_03b_canteen.jpg"
+const TEX_EP3_DISCIPLINE := "res://Assets/Textures/Intro/intro_03c_discipline.jpg"
 const TEX_SHOP_CAM := "res://Assets/Textures/Intro/intro_04b_shop_cam.jpg"
 const TEX_CCTV := "res://Assets/Textures/Intro/intro_04_cctv.jpg"
 const TEX_POLICE_WALL := "res://Assets/Textures/Intro/intro_04c_police_wall.jpg"
@@ -581,62 +583,119 @@ func _shot_2_orphanage_box_origin() -> void:
 
 
 # ---------------------------------------------------------
-# SHOT 3 (4.6s): RAPID EVIDENCE DESK WHIP-PAN MONTAGE!
+# SHOT 3 (5.4s): THREE FULL-BLEED ANIME-NOIR ORPHANAGE MEMORY CUTS!
 # ---------------------------------------------------------
 func _shot_3_evidence_montage() -> void:
 	_skip_shot = false
 	_clear_shot()
-	_load_art(TEX_EVIDENCE)
 	_rec_badge.text = "● МАТЕРИАЛЫ ДЕЛА  //  ПРИЮТ СВЯТОГО ЛАВРЕНТИЯ"
 	_rec_badge.visible = true
-	_handheld_amp = 2.5
+	_handheld_amp = 2.2
 
-	var dur_total := _try_play_vo("intro_03", 4.6)
+	var dur_total := _try_play_vo("intro_03", 5.4)
 	_set_subtitle("Три вещи, сформировавшие личность объекта: чужая обувь, столовая, в которой никто не выжил морально, и тяжёлая педагогика старой школы.")
 
-	var vp := _get_vp()
 	var clues := [
-		{"pos": Vector2(475.0, 15.0), "scale": 1.66, "rot": -4.0, "label": "ЭПИЗОД I  //  ДВОРОВАЯ ДИПЛОМАТИЯ", "t": dur_total * 0.32},
-		{"pos": Vector2(0.0, 10.0), "scale": 1.72, "rot": 3.0, "label": "ЭПИЗОД II  //  ГОСУДАРСТВЕННЫЙ РАЦИОН", "t": dur_total * 0.32},
-		{"pos": Vector2(-475.0, 15.0), "scale": 1.66, "rot": -3.4, "label": "ЭПИЗОД III  //  МЕТОДЫ ВОСПИТАНИЯ", "t": dur_total * 0.36},
+		{
+			"tex": TEX_EP1_YARD,
+			"num": "ЭПИЗОД I",
+			"title": "ДВОРОВАЯ ДИПЛОМАТИЯ",
+			"pos_start": Vector2(22.0, 8.0),
+			"pos_end": Vector2(-14.0, -6.0),
+			"scale_start": 1.05,
+			"scale_end": 1.13,
+			"rot_start": -1.2,
+			"rot_end": 0.3,
+			"t": dur_total * 0.33,
+		},
+		{
+			"tex": TEX_EP2_CANTEEN,
+			"num": "ЭПИЗОД II",
+			"title": "ГОСУДАРСТВЕННЫЙ РАЦИОН",
+			"pos_start": Vector2(-18.0, 10.0),
+			"pos_end": Vector2(12.0, -8.0),
+			"scale_start": 1.06,
+			"scale_end": 1.14,
+			"rot_start": 1.0,
+			"rot_end": -0.3,
+			"t": dur_total * 0.33,
+		},
+		{
+			"tex": TEX_EP3_DISCIPLINE,
+			"num": "ЭПИЗОД III",
+			"title": "МЕТОДЫ ВОСПИТАНИЯ",
+			"pos_start": Vector2(16.0, 6.0),
+			"pos_end": Vector2(-18.0, -8.0),
+			"scale_start": 1.04,
+			"scale_end": 1.15,
+			"rot_start": -0.8,
+			"rot_end": 0.6,
+			"t": dur_total * 0.34,
+		},
 	]
 
-	var badge := PanelContainer.new()
-	var bst := StyleBoxFlat.new()
-	bst.bg_color = Color(0.96, 0.80, 0.14)
-	bst.border_width_left = 4; bst.border_width_top = 4; bst.border_width_right = 4; bst.border_width_bottom = 4
-	bst.border_color = Color(0.08, 0.08, 0.08)
-	bst.content_margin_left = 22; bst.content_margin_right = 22; bst.content_margin_top = 8; bst.content_margin_bottom = 8
-	badge.add_theme_stylebox_override("panel", bst)
-	badge.position = Vector2(vp.x * 0.5 - 320, 68)
-	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var blbl := Label.new()
-	_apply_font(blbl, 25, Color(0.06, 0.06, 0.07))
-	badge.add_child(blbl)
-	_hud_layer.add_child(badge)
+	# Sleek Persona-Noir Episode Tag (clean obsidian + crimson tag + cream title — zero clipart!)
+	var tag_row := HBoxContainer.new()
+	tag_row.position = Vector2(44, 78)
+	tag_row.add_theme_constant_override("separation", 0)
+	tag_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hud_layer.add_child(tag_row)
+
+	var num_box := PanelContainer.new()
+	var nst := StyleBoxFlat.new()
+	nst.bg_color = Color(0.855, 0.125, 0.185, 0.96)
+	nst.content_margin_left = 14; nst.content_margin_right = 14; nst.content_margin_top = 7; nst.content_margin_bottom = 7
+	num_box.add_theme_stylebox_override("panel", nst)
+	num_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tag_row.add_child(num_box)
+
+	var num_lbl := Label.new()
+	_apply_font(num_lbl, 19, Color(0.96, 0.93, 0.86))
+	num_box.add_child(num_lbl)
+
+	var title_box := PanelContainer.new()
+	var tst := StyleBoxFlat.new()
+	tst.bg_color = Color(0.045, 0.048, 0.064, 0.92)
+	tst.border_width_top = 1; tst.border_width_right = 1; tst.border_width_bottom = 1
+	tst.border_color = Color(0.935, 0.895, 0.805, 0.28)
+	tst.content_margin_left = 18; tst.content_margin_right = 20; tst.content_margin_top = 7; tst.content_margin_bottom = 7
+	title_box.add_theme_stylebox_override("panel", tst)
+	title_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tag_row.add_child(title_box)
+
+	var title_lbl := Label.new()
+	_apply_font(title_lbl, 19, Color(0.94, 0.90, 0.81))
+	title_box.add_child(title_lbl)
 
 	for clue in clues:
 		if _skip_all or _skip_shot:
 			break
+		_load_art(str(clue["tex"]))
 		_play_event("intro_shutter")
-		_flash(0.75, 0.16)
-		_shake(15.0)
-		blbl.text = str(clue["label"])
-		badge.scale = Vector2(1.18, 1.18)
-		var btw := _track_tween(create_tween())
-		btw.tween_property(badge, "scale", Vector2.ONE, 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		_flash(0.72, 0.16)
+		_shake(12.0)
 
-		var target_scale: float = float(clue["scale"])
-		var target_rot: float = float(clue["rot"])
+		num_lbl.text = str(clue["num"])
+		title_lbl.text = str(clue["title"])
+		tag_row.modulate.a = 0.0
+		tag_row.position.x = 26.0
+		var btw := _track_tween(create_tween().set_parallel(true))
+		btw.tween_property(tag_row, "modulate:a", 1.0, 0.16).set_trans(Tween.TRANS_CUBIC)
+		btw.tween_property(tag_row, "position:x", 44.0, 0.18).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
+		var s0: float = float(clue["scale_start"])
+		var s1: float = float(clue["scale_end"])
+		var dur_c: float = float(clue["t"])
+		_base_cam_pos = clue["pos_start"]
+		_cam_rig.scale = Vector2(s0, s0)
+		_cam_rig.rotation_degrees = float(clue["rot_start"])
+
 		var ctw := _track_tween(create_tween().set_parallel(true))
-		ctw.tween_property(self, "_base_cam_pos", clue["pos"], 0.22).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
-		ctw.tween_property(_cam_rig, "scale", Vector2(target_scale, target_scale), 0.22).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
-		ctw.tween_property(_cam_rig, "rotation_degrees", target_rot, 0.22).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+		ctw.tween_property(self, "_base_cam_pos", clue["pos_end"], dur_c).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		ctw.tween_property(_cam_rig, "scale", Vector2(s1, s1), dur_c).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		ctw.tween_property(_cam_rig, "rotation_degrees", float(clue["rot_end"]), dur_c).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 
-		var creep := _track_tween(create_tween())
-		creep.tween_property(_cam_rig, "scale", Vector2(target_scale + 0.08, target_scale + 0.08), float(clue["t"])).set_delay(0.22).set_trans(Tween.TRANS_SINE)
-
-		await _wait_skippable(float(clue["t"]))
+		await _wait_skippable(dur_c)
 
 
 # ---------------------------------------------------------

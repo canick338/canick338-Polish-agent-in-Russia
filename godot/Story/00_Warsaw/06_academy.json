@@ -84,6 +84,14 @@
                 "type": "dialogue"
             },
             {
+                "args": [
+                    "closeup_right",
+                    0.45
+                ],
+                "name": "camera",
+                "type": "command"
+            },
+            {
                 "character": "chief",
                 "side": "right",
                 "expression": "chief_pointing_smile",
@@ -95,6 +103,29 @@
                     {
                         "text": "Я готов ко всему. Мне нужны деньги и цель.",
                         "children": [
+                            {
+                                "args": [
+                                    "closeup_left",
+                                    0.44
+                                ],
+                                "name": "camera",
+                                "type": "command"
+                            },
+                            {
+                                "character": "danila",
+                                "side": "left",
+                                "expression": "casual_determined",
+                                "text": "Мне не нужны смокинги и сказки. Мне нужны деньги и цель. Я готов ко всему.",
+                                "type": "dialogue"
+                            },
+                            {
+                                "args": [
+                                    "wide",
+                                    0.46
+                                ],
+                                "name": "camera",
+                                "type": "command"
+                            },
                             {
                                 "character": "chief",
                                 "side": "right",
@@ -108,11 +139,70 @@
                         "text": "А блондинки совсем не предусмотрены?",
                         "children": [
                             {
+                                "args": [
+                                    "closeup_left",
+                                    0.44
+                                ],
+                                "name": "camera",
+                                "type": "command"
+                            },
+                            {
+                                "character": "danila",
+                                "side": "left",
+                                "expression": "casual_smirk",
+                                "text": "Ну, смокинг — чёрт с ним, а вот насчёт блондинок... Они прям совсем-совсем не предусмотрены? Даже одной по профсоюзной путёвке?",
+                                "type": "dialogue"
+                            },
+                            {
+                                "args": [
+                                    "closeup_right",
+                                    0.5
+                                ],
+                                "name": "camera",
+                                "type": "command"
+                            },
+                            {
+                                "character": "chief",
+                                "side": "right",
+                                "expression": "chief_neutral",
+                                "text": "...",
+                                "type": "dialogue"
+                            },
+                            {
+                                "args": [
+                                    "closeup_left",
+                                    0.42
+                                ],
+                                "name": "camera",
+                                "type": "command"
+                            },
+                            {
+                                "character": "danila",
+                                "side": "left",
+                                "expression": "casual_awkward",
+                                "text": "...Ладно, понял. Хотя бы мартини?",
+                                "type": "dialogue"
+                            },
+                            {
+                                "args": [
+                                    "snap_right",
+                                    0.26
+                                ],
+                                "name": "camera",
+                                "type": "command"
+                            },
+                            {
                                 "character": "chief",
                                 "side": "right",
                                 "expression": "chief_furious",
-                                "text": "ТЫ ЧУВСТВО ЮМОРА СВОЁ В ДЕТДОМЕ ОСТАВЬ! У НАС ЗДЕСЬ СЕРЬЁЗНАЯ ОРГАНИЗАЦИЯ!",
-                                "type": "dialogue"
+                                "text": "ТЫ ЧУВСТВО ЮМОРА СВОЁ В ДЕТДОМЕ ОСТАВЬ! У НАС ЗДЕСЬ СЕРЬЁЗНАЯ ОРГАНИЗАЦИЯ! МАКСИМУМ, ЧТО ТЕБЕ ПОЛОЖЕНО ПО УСТАВУ — ЭТО СИНЯКИ ПОД ГЛАЗАМИ И СТРОГИЙ ВЫГОВОР!",
+                                "type": "dialogue",
+                                "event": {
+                                    "name": "shake_camera",
+                                    "args": [
+                                        0.45
+                                    ]
+                                }
                             },
                             {
                                 "args": [
@@ -123,9 +213,18 @@
                                 "type": "command"
                             },
                             {
+                                "args": [
+                                    "wide",
+                                    0.46
+                                ],
+                                "name": "camera",
+                                "type": "command"
+                            },
+                            {
                                 "character": "danila",
+                                "side": "left",
                                 "expression": "casual_awkward",
-                                "text": "(Мысли) Ой... Зря я это сказал. Он аж покраснел от злости.",
+                                "text": "(Мысли) Ой... Зря я про мартини добавил. У него аж вена на лбу выступила.",
                                 "type": "dialogue"
                             }
                         ]
@@ -272,10 +371,32 @@
                                 "text": "Применить психологическое давление (Орать)",
                                 "children": [
                                     {
+                                        "args": [
+                                            "closeup_left",
+                                            0.32
+                                        ],
+                                        "name": "camera",
+                                        "type": "command"
+                                    },
+                                    {
                                         "character": "danila",
                                         "expression": "angry",
                                         "text": "ГДЕ ДЕТОНАТОР?! КОМУ ТЫ ПРОДАЛ КОДЫ?! ГОВОРИ, ИЛИ Я ОТПРАВЛЮ ТВОЮ ДЕРЕВЯННУЮ МАТЬ НА ЛЕСОПИЛКУ!",
-                                        "type": "dialogue"
+                                        "type": "dialogue",
+                                        "event": {
+                                            "name": "shake_camera",
+                                            "args": [
+                                                0.35
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "args": [
+                                            "wide",
+                                            0.45
+                                        ],
+                                        "name": "camera",
+                                        "type": "command"
                                     },
                                     {
                                         "character": "chief",
@@ -290,16 +411,24 @@
                                 "text": "Избить манекен стулом (Физическое насилие)",
                                 "children": [
                                     {
-                                        "character": "",
-                                        "text": "Данила молча берет железный стул со спинкой и со всей силы обрушивает его на манекен. Голова манекена отлетает в стену.",
-                                        "type": "dialogue",
+                                        "args": [
+                                            "res://danilassets/location/PolishSecretOffice/cg_academy_dummy_chair.jpg",
+                                            "impact",
+                                            0.5
+                                        ],
+                                        "name": "cinematic",
+                                        "type": "command",
                                         "event": {
-                                            "name": "shake_and_play_event",
+                                            "name": "play_event",
                                             "args": [
-                                                0.65,
                                                 "chair_smash"
                                             ]
                                         }
+                                    },
+                                    {
+                                        "character": "",
+                                        "text": "Данила молча берет железный стул со спинкой и со всей силы обрушивает его на манекен. Голова манекена отлетает в стену.",
+                                        "type": "dialogue"
                                     },
                                     {
                                         "character": "danila",
@@ -313,6 +442,14 @@
                                         "expression": "chief_pointing_smile",
                                         "text": "БУКВАЛЬНО! Мне нравится твой подход! Жёстко, эффективно, травмоопасно!",
                                         "type": "dialogue"
+                                    },
+                                    {
+                                        "args": [
+                                            "hide",
+                                            0.45
+                                        ],
+                                        "name": "cinematic",
+                                        "type": "command"
                                     }
                                 ]
                             },
@@ -324,6 +461,14 @@
                                         "expression": "sad",
                                         "text": "Знаешь... у меня тоже было тяжёлое детство в лесу. Понимаю тебя. Давай просто всё честно обсудим. Куришь?",
                                         "type": "dialogue"
+                                    },
+                                    {
+                                        "args": [
+                                            "impact_zoom",
+                                            0.2
+                                        ],
+                                        "name": "camera",
+                                        "type": "command"
                                     },
                                     {
                                         "character": "chief",
@@ -409,6 +554,14 @@
                         "type": "dialogue"
                     },
                     {
+                        "args": [
+                            "closeup_right",
+                            0.45
+                        ],
+                        "name": "camera",
+                        "type": "command"
+                    },
+                    {
                         "character": "chief",
                         "side": "right",
                         "expression": "chief_pointing_smile",
@@ -421,16 +574,25 @@
                                 "text": "Внимательно изучить шрифты и водяные знаки",
                                 "children": [
                                     {
-                                        "character": "danila",
-                                        "expression": "thinking",
-                                        "text": "(Мысли) Шрифт на четвёртом паспорте чуть жирнее. Микротекст размыт. Бумага тоньше на ощупь, как будто другая фабрика.",
-                                        "type": "dialogue",
+                                        "args": [
+                                            "res://danilassets/location/PolishSecretOffice/cg_academy_passports_inspect.jpg",
+                                            "slow_zoom",
+                                            0.55
+                                        ],
+                                        "name": "cinematic",
+                                        "type": "command",
                                         "event": {
                                             "name": "play_event",
                                             "args": [
                                                 "paper_rustle"
                                             ]
                                         }
+                                    },
+                                    {
+                                        "character": "danila",
+                                        "expression": "thinking",
+                                        "text": "(Мысли) Шрифт на четвёртом паспорте чуть жирнее. Микротекст размыт. Бумага тоньше на ощупь, как будто другая фабрика.",
+                                        "type": "dialogue"
                                     },
                                     {
                                         "character": "danila",
@@ -444,12 +606,35 @@
                                         "expression": "chief_smug",
                                         "text": "Отлично! Глаз-алмаз! Детдомовские привычки пригодились — ты привык замечать, когда еду в тарелке подменяют.",
                                         "type": "dialogue"
+                                    },
+                                    {
+                                        "args": [
+                                            "hide",
+                                            0.45
+                                        ],
+                                        "name": "cinematic",
+                                        "type": "command"
                                     }
                                 ]
                             },
                             {
                                 "text": "Понюхать каждый паспорт",
                                 "children": [
+                                    {
+                                        "args": [
+                                            "res://danilassets/location/PolishSecretOffice/cg_academy_passport_sniff.jpg",
+                                            "breathing",
+                                            0.55
+                                        ],
+                                        "name": "cinematic",
+                                        "type": "command",
+                                        "event": {
+                                            "name": "play_event",
+                                            "args": [
+                                                "paper_rustle"
+                                            ]
+                                        }
+                                    },
                                     {
                                         "character": "danila",
                                         "expression": "thinking",
@@ -470,11 +655,27 @@
                                         ],
                                         "name": "set",
                                         "type": "command"
+                                    },
+                                    {
+                                        "args": [
+                                            "hide",
+                                            0.45
+                                        ],
+                                        "name": "cinematic",
+                                        "type": "command"
                                     }
                                 ]
                             }
                         ],
                         "type": "choice"
+                    },
+                    {
+                        "args": [
+                            "medium",
+                            0.55
+                        ],
+                        "name": "camera",
+                        "type": "command"
                     },
                     {
                         "character": "chief",
@@ -495,6 +696,14 @@
                         "expression": "thinking",
                         "text": "(Мысли) 'Чайные листья' — контрабанда. 'Заварка' — оружие. 'Молоко' — деньги. Запомнил. Звучит как меню сумасшедшего бариста.",
                         "type": "dialogue"
+                    },
+                    {
+                        "args": [
+                            "wide",
+                            0.5
+                        ],
+                        "name": "camera",
+                        "type": "command"
                     },
                     {
                         "character": "chief",
@@ -579,17 +788,25 @@
                                 "text": "Войти с видом начальника и орать про нарушения",
                                 "children": [
                                     {
-                                        "character": "danila",
-                                        "expression": "angry",
-                                        "text": "(Распахивает дверь) ТАК! Где ваш журнал техники безопасности?! Огнетушитель просрочен! Аварийный выход заблокирован! Я ЗАКРЫВАЮ ЭТО ЗДАНИЕ!",
-                                        "type": "dialogue",
+                                        "args": [
+                                            "res://danilassets/location/PolishSecretOffice/cg_academy_disguise_yell.jpg",
+                                            "impact",
+                                            0.5
+                                        ],
+                                        "name": "cinematic",
+                                        "type": "command",
                                         "event": {
-                                            "name": "shake_and_play_event",
+                                            "name": "play_event",
                                             "args": [
-                                                0.35,
                                                 "door_close"
                                             ]
                                         }
+                                    },
+                                    {
+                                        "character": "danila",
+                                        "expression": "angry",
+                                        "text": "(Распахивает дверь) ТАК! Где ваш журнал техники безопасности?! Огнетушитель просрочен! Аварийный выход заблокирован! Я ЗАКРЫВАЮ ЭТО ЗДАНИЕ!",
+                                        "type": "dialogue"
                                     },
                                     {
                                         "character": "",
@@ -602,12 +819,35 @@
                                         "expression": "chief_pointing_smile",
                                         "text": "Браво! Классика социальной инженерии. Паника — лучший растворитель критического мышления. Ты заставил профессионального агента паниковать!",
                                         "type": "dialogue"
+                                    },
+                                    {
+                                        "args": [
+                                            "hide",
+                                            0.45
+                                        ],
+                                        "name": "cinematic",
+                                        "type": "command"
                                     }
                                 ]
                             },
                             {
                                 "text": "Тихо зайти, представиться и вежливо попросить документы",
                                 "children": [
+                                    {
+                                        "args": [
+                                            "res://danilassets/location/PolishSecretOffice/cg_academy_disguise_polite.jpg",
+                                            "slow_zoom",
+                                            0.55
+                                        ],
+                                        "name": "cinematic",
+                                        "type": "command",
+                                        "event": {
+                                            "name": "play_event",
+                                            "args": [
+                                                "paper_rustle"
+                                            ]
+                                        }
+                                    },
                                     {
                                         "character": "danila",
                                         "expression": "neutral",
@@ -625,6 +865,14 @@
                                         "expression": "chief_neutral",
                                         "text": "Хм. Мягкий подход. Работает, но медленнее. В реальной операции у тебя не всегда будет время на вежливость. Но как начало — неплохо.",
                                         "type": "dialogue"
+                                    },
+                                    {
+                                        "args": [
+                                            "hide",
+                                            0.45
+                                        ],
+                                        "name": "cinematic",
+                                        "type": "command"
                                     }
                                 ]
                             }
@@ -639,6 +887,14 @@
                         "type": "dialogue"
                     },
                     {
+                        "args": [
+                            "tension",
+                            0.6
+                        ],
+                        "name": "camera",
+                        "type": "command"
+                    },
+                    {
                         "character": "chief",
                         "side": "right",
                         "expression": "chief_serious_dark",
@@ -650,6 +906,14 @@
                         "expression": "thinking",
                         "text": "(Мысли) Три следователя — и все провалились. Один пропал. Звучит так, будто Обломов не просто бизнесмен. Генерал точно знает больше, чем говорит.",
                         "type": "dialogue"
+                    },
+                    {
+                        "args": [
+                            "wide",
+                            0.5
+                        ],
+                        "name": "camera",
+                        "type": "command"
                     },
                     {
                         "character": "chief",
@@ -733,10 +997,27 @@
                         "text": "«Вы сказали 47 курсантов — я четвёртый день один в этом здании хожу.»",
                         "children": [
                             {
+                                "args": [
+                                    "closeup_left",
+                                    0.38
+                                ],
+                                "name": "camera",
+                                "type": "command"
+                            },
+                            {
                                 "character": "danila",
+                                "side": "left",
                                 "expression": "thinking",
                                 "text": "Генерал, при всём уважении, я за четыре дня не видел здесь ни одного другого курсанта. Тут вообще кто-то ещё учится?",
                                 "type": "dialogue"
+                            },
+                            {
+                                "args": [
+                                    "closeup_right",
+                                    0.44
+                                ],
+                                "name": "camera",
+                                "type": "command"
                             },
                             {
                                 "character": "chief",
@@ -746,10 +1027,27 @@
                                 "type": "dialogue"
                             },
                             {
+                                "args": [
+                                    "closeup_left",
+                                    0.44
+                                ],
+                                "name": "camera",
+                                "type": "command"
+                            },
+                            {
                                 "character": "danila",
+                                "side": "left",
                                 "expression": "tired",
                                 "text": "(Мысли) У него лицо человека, который действительно верит в то, что батарея сдаст зачёт на отлично. Спорить бесполезно.",
                                 "type": "dialogue"
+                            },
+                            {
+                                "args": [
+                                    "wide",
+                                    0.46
+                                ],
+                                "name": "camera",
+                                "type": "command"
                             }
                         ]
                     },
@@ -1309,6 +1607,14 @@
                 }
             },
             {
+                "args": [
+                    "closeup_right",
+                    0.5
+                ],
+                "name": "camera",
+                "type": "command"
+            },
+            {
                 "character": "chief",
                 "side": "right",
                 "expression": "chief_neutral",
@@ -1316,10 +1622,26 @@
                 "type": "dialogue"
             },
             {
+                "args": [
+                    "closeup_left",
+                    0.35
+                ],
+                "name": "camera",
+                "type": "command"
+            },
+            {
                 "character": "danila",
                 "expression": "surprised",
                 "text": "Подождите... тот старик у арки реально работал на вас?! Вы за мной ещё с приюта приглядывали?",
                 "type": "dialogue"
+            },
+            {
+                "args": [
+                    "wide",
+                    0.45
+                ],
+                "name": "camera",
+                "type": "command"
             },
             {
                 "character": "chief",
@@ -1339,6 +1661,14 @@
                 "character": "",
                 "text": "Генерал придвигает по столу тёмно-бордовое удостоверение с серебряным Белым Орлом и заносит над личным делом тяжёлую металлическую печать.",
                 "type": "dialogue"
+            },
+            {
+                "args": [
+                    "medium",
+                    0.5
+                ],
+                "name": "camera",
+                "type": "command"
             },
             {
                 "character": "chief",
@@ -1361,10 +1691,27 @@
                                 "type": "command"
                             },
                             {
+                                "args": [
+                                    "closeup_left",
+                                    0.4
+                                ],
+                                "name": "camera",
+                                "type": "command"
+                            },
+                            {
                                 "character": "danila",
+                                "side": "left",
                                 "expression": "serious",
                                 "text": "Я не верю в сказки про спасение мира. Мне нужны деньги, прикрытие и билет из этой нищеты. Вы даёте работу — я делаю её чисто.",
                                 "type": "dialogue"
+                            },
+                            {
+                                "args": [
+                                    "closeup_right",
+                                    0.45
+                                ],
+                                "name": "camera",
+                                "type": "command"
                             },
                             {
                                 "character": "chief",
@@ -1372,6 +1719,14 @@
                                 "expression": "chief_smile",
                                 "text": "Холодный расчёт! Аванс мы тебе, конечно, всё равно не выдадим — но за отсутствие соплей уважаю.",
                                 "type": "dialogue"
+                            },
+                            {
+                                "args": [
+                                    "wide",
+                                    0.42
+                                ],
+                                "name": "camera",
+                                "type": "command"
                             }
                         ]
                     },
@@ -1387,10 +1742,27 @@
                                 "type": "command"
                             },
                             {
+                                "args": [
+                                    "closeup_left",
+                                    0.4
+                                ],
+                                "name": "camera",
+                                "type": "command"
+                            },
+                            {
                                 "character": "danila",
+                                "side": "left",
                                 "expression": "thinking",
                                 "text": "Старик на улице предупреждал про Обломова. Вы сами говорили, что трое следователей сгинули. Мне надоело ходить втёмную — хочу понять, во что вообще влез.",
                                 "type": "dialogue"
+                            },
+                            {
+                                "args": [
+                                    "closeup_right",
+                                    0.45
+                                ],
+                                "name": "camera",
+                                "type": "command"
                             },
                             {
                                 "character": "chief",
@@ -1398,6 +1770,14 @@
                                 "expression": "chief_pointing_smile",
                                 "text": "Опасно любопытный! Трое до тебя тоже лезли к правде — один до сих пор охранником в торговом центре стоит. Посмотрим, окажешься ли ты живучее!",
                                 "type": "dialogue"
+                            },
+                            {
+                                "args": [
+                                    "wide",
+                                    0.42
+                                ],
+                                "name": "camera",
+                                "type": "command"
                             }
                         ]
                     },
@@ -1413,10 +1793,27 @@
                                 "type": "command"
                             },
                             {
+                                "args": [
+                                    "closeup_left",
+                                    0.4
+                                ],
+                                "name": "camera",
+                                "type": "command"
+                            },
+                            {
                                 "character": "danila",
+                                "side": "left",
                                 "expression": "angry",
                                 "text": "Мне пятнадцать лет объясняли, что моё место — в подворотне с пустыми карманами. Хватит. Если для того, чтобы вырваться, надо стать польским шпионом — значит, стану лучшим.",
                                 "type": "dialogue"
+                            },
+                            {
+                                "args": [
+                                    "closeup_right",
+                                    0.45
+                                ],
+                                "name": "camera",
+                                "type": "command"
                             },
                             {
                                 "character": "chief",
@@ -1424,11 +1821,27 @@
                                 "expression": "chief_crazy_pointing",
                                 "text": "ВОТ ЭТО ХВАТКА! Голодный зверь всегда опаснее сытого пса — особенно если у него в кармане лежит позавчерашний кебаб!",
                                 "type": "dialogue"
+                            },
+                            {
+                                "args": [
+                                    "wide",
+                                    0.42
+                                ],
+                                "name": "camera",
+                                "type": "command"
                             }
                         ]
                     }
                 ],
                 "type": "choice"
+            },
+            {
+                "args": [
+                    "impact_zoom",
+                    0.22
+                ],
+                "name": "camera",
+                "type": "command"
             },
             {
                 "character": "",

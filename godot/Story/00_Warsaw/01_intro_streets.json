@@ -167,6 +167,21 @@
                 "text": "Отдать последнюю мятую сигарету",
                 "children": [
                     {
+                        "args": [
+                            "res://danilassets/location/PolishSecretOffice/cg_hobo_alley_smoke.jpg",
+                            "slow_zoom",
+                            0.55
+                        ],
+                        "name": "cinematic",
+                        "type": "command",
+                        "event": {
+                            "name": "play_event",
+                            "args": [
+                                "lighter_smoke"
+                            ]
+                        }
+                    },
+                    {
                         "character": "danila",
                         "side": "left",
                         "expression": "casual_awkward",
@@ -186,6 +201,14 @@
                         "expression": "thoughtful",
                         "text": "Не похож ты на местного. Местные бы плюнули под ноги. Только со стен приюта слез, да? Воняет от тебя дешёвым гос-мылом и наивной безысходностью.",
                         "type": "dialogue"
+                    },
+                    {
+                        "args": [
+                            "hide",
+                            0.45
+                        ],
+                        "name": "cinematic",
+                        "type": "command"
                     }
                 ]
             },
@@ -251,6 +274,14 @@
         "type": "dialogue"
     },
     {
+        "args": [
+            "medium",
+            0.6
+        ],
+        "name": "camera",
+        "type": "command"
+    },
+    {
         "character": "hobo",
         "side": "right",
         "expression": "neutral",
@@ -276,6 +307,14 @@
         "expression": "fear",
         "text": "От его холодного взгляда местная мафия в лужи гадит. Те, кто пытался с ним бодаться за районы, потом находили свои машины начинёнными взрывчаткой, а свои склады — сожжёнными дотла.",
         "type": "dialogue"
+    },
+    {
+        "args": [
+            "wide",
+            0.55
+        ],
+        "name": "camera",
+        "type": "command"
     },
     {
         "character": "hobo",
